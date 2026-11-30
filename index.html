@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5df">
+  <meta name="description" content="Recurso interactivo de tildación para la redacción escolar La Tilde.">
+  <title>La Tilde — Redacción escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="datos.js" defer></script>
+  <script src="mensajes.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="paperhead">
+      <div class="masthead">
+        <div>
+          <p class="edition">EDICIÓN ESCOLAR <span aria-hidden="true">✦</span> COMUNICACIÓN</p>
+          <p class="newspaper-name">LA TILDE</p>
+          <p class="newspaper-tagline">La redacción donde las palabras tienen voz</p>
+        </div>
+        <div class="date-block">
+          <p id="edition-date" class="edition-date">DIARIO ESCOLAR</p>
+          <p class="issue-number">N.º 03 <span aria-hidden="true">/</span> AULA</p>
+        </div>
+      </div>
+      <div class="header-rule" aria-hidden="true"></div>
+      <div class="deskline">
+        <span class="desk-label">MESA DE REDACCIÓN</span>
+        <span class="desk-doodle" aria-hidden="true">✷ &nbsp; ¡TÚ EDITAS! &nbsp; ✷</span>
+        <span class="approval-stamp">A REVISAR</span>
+      </div>
+      <div id="compact-bar" class="compact-bar" hidden>
+        <span class="compact-logo">LA TILDE</span>
+        <span id="compact-page" class="compact-page">PÁG 1/5</span>
+        <span class="compact-score">✦ <strong id="score">0</strong></span>
+        <span class="compact-streak">🔥 <strong id="streak">0</strong></span>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
+      </div>
+      <div id="progress-track" class="progress-track" hidden role="progressbar" aria-label="Páginas del diario" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <span id="progress-fill" class="progress-fill"></span>
+        <span class="progress-spark" aria-hidden="true">✦</span>
+      </div>
+      <nav id="mission-menu" class="mission-menu" aria-label="Menú de la misión" hidden>
+        <p id="editor-name" class="menu-editor"></p>
+        <button id="errors-toggle" class="menu-item" type="button" aria-expanded="false" aria-controls="error-summary">Errores por clase</button>
+        <div id="error-summary" class="error-summary" hidden></div>
+        <button id="change-editor" class="menu-item" type="button">Cambiar de editor/a</button>
+        <button id="go-cover" class="menu-item" type="button">Portada</button>
+        <label class="motion-setting" for="reduce-motion-toggle">
+          <span>Reducir animaciones</span>
+          <input id="reduce-motion-toggle" type="checkbox">
+        </label>
+        <label id="demo-menu-item" class="menu-item demo-menu-item" for="demo-mission" hidden>
+          <span>Modo demo · Saltar a</span>
+          <select id="demo-mission" aria-label="Saltar a una misión"></select>
+        </label>
+        <button id="demo-reset" class="menu-item" type="button" hidden>Reiniciar todo</button>
+      </nav>
+    </header>
+
+    <main id="stage" class="stage" tabindex="-1">
+      <section class="welcome-card sticker">
+        <p class="kicker">NUEVA EDICIÓN, NUEVO/A EDITOR/A</p>
+        <h1>¿Cómo te llamas?</h1>
+      </section>
+    </main>
+
+    <footer id="page-footer" class="page-footer">
+      <span>LA TILDE <span aria-hidden="true">✦</span> APRENDER TAMBIÉN ES EDITAR</span>
+      <span>HECHO PARA LEER, PROBAR Y VOLVER A INTENTAR</span>
+    </footer>
+  </div>
+
+  <div id="action-bar" class="action-bar" hidden>
+    <button id="primary-action" class="button button-primary" type="button"></button>
+    <button id="secondary-action" class="button button-yellow" type="button" hidden></button>
+  </div>
+  <section id="feedback-sheet" class="feedback-sheet" aria-live="polite" aria-label="Retroalimentación" hidden></section>
+</body>
+</html>
