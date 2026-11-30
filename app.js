@@ -6,17 +6,60 @@ const fasesM2 = [
   { titulo: "Esdrújulas y sobreesdrújulas", ids: ["página", "sílaba", "lámpara", "número", "cuéntamelo", "regálamelo", "explícamelo"] },
   { titulo: "Mezcla con casos trampa", ids: ["reloj", "mesa", "joven", "lápiz"] }
 ];
+const M3_GUIADO_IDS = ["animal", "ventana", "médico"];
+const M3_HUECOS_IDS = ["ciudad", "lunes", "sábado"];
+const M3_PRUEBA_IDS = ["arroz", "brújula", "préstamelo"];
+const M1_IDS_BREVE = ["canción", "árbol", "teléfono", "dígamelo"];
+const fasesM2Breve = [
+  { titulo: "Titulares agudos", ids: ["café", "color"] },
+  { titulo: "Titulares graves", ids: ["fácil", "mochila"] },
+  { titulo: "Esdrújulas y sobreesdrújulas", ids: ["página", "número", "cuéntamelo", "regálamelo"] },
+  { titulo: "Mezcla con casos trampa", ids: ["reloj", "lápiz"] }
+];
+const M3_GUIADO_IDS_BREVE = ["animal", "médico"];
+const M3_HUECOS_IDS_BREVE = ["lunes", "sábado"];
+const M3_PRUEBA_IDS_BREVE = ["arroz", "brújula"];
+const M4_PARES_BREVES = [
+  "publico-audiencia",
+  "publico-pasado",
+  "termino-primera-persona",
+  "medico-profesion",
+  "practica-presente",
+  "practica-pasado"
+];
+const M3_TARJETAS = [
+  { id: "separo", texto: "Separo en sílabas" },
+  { id: "ubico", texto: "Ubico la sílaba tónica" },
+  { id: "cuento", texto: "Cuento desde el final" },
+  { id: "ultima", texto: "Última: aguda" },
+  { id: "penultima", texto: "Penúltima: grave" },
+  { id: "antepenultima", texto: "Antepenúltima: esdrújula" },
+  { id: "anterior", texto: "Anterior a la antepenúltima: sobreesdrújula" },
+  { id: "regla-aguda", texto: "Aguda: tilde si termina en n, s o vocal" },
+  { id: "regla-grave", texto: "Grave: tilde si NO termina en n, s o vocal" },
+  { id: "regla-esdrujula", texto: "Esdrújula y sobreesdrújula: siempre llevan tilde" },
+  { id: "distractor-aguda", texto: "Aguda: siempre lleva tilde" },
+  { id: "distractor-grave", texto: "Grave: lleva tilde si termina en vocal, n o s" }
+];
+const M3_CASILLAS = [
+  { titulo: "Proceso", ids: ["separo", "ubico", "cuento"] },
+  { titulo: "Ubico la fuerza", ids: ["ultima", "penultima", "antepenultima", "anterior"] },
+  { titulo: "Aplico la regla", ids: ["regla-aguda", "regla-grave", "regla-esdrujula"] }
+];
 const MISIONES = [
   { id: "mision1", titulo: "Titulares", render: renderizarMision1 },
   { id: "mision2", titulo: "Clasificar y decidir", render: renderizarMision2 },
-  { id: "mision3", titulo: "Manual de estilo", render: renderizarProximamente },
-  { id: "mision4", titulo: "Fe de erratas", render: renderizarProximamente },
-  { id: "mision5", titulo: "Tu nota", render: renderizarProximamente }
+  { id: "mision3", titulo: "Manual de estilo", render: renderizarMision3 },
+  { id: "mision4", titulo: "Fe de erratas", render: renderizarMision4 },
+  { id: "mision5", titulo: "Tu nota", render: renderizarMision5 }
 ];
 window.MISIONES = MISIONES;
 
 const STORE_KEY = "latilde:v1";
 const MOTION_KEY = "latilde:reduce-motion";
+const SHORT_MODE_KEY = "latilde:short-mode";
+const DEMO_PROFILE_ID = "editor/a demo";
+const MIN_PALABRAS_MANUAL_M3 = 30;
 const CLASES = ["aguda", "grave", "esdrújula", "sobreesdrújula"];
 const MISIONES_INICIALES = MISIONES.map((mision) => mision.id);
 const DEMO = new URLSearchParams(window.location.search).get("demo") === "1";
@@ -32,6 +75,7 @@ const state = {
   erroresPorClase: crearErroresVacios(),
   palabraM1: 0,
   palabraM2: 0,
+  palabrasFalladas: {},
   seleccionM1: null,
   misionesCompletadas: [],
   intentosM1: 0,
@@ -43,6 +87,49 @@ const state = {
   resueltaM2: false,
   feedbackM1: "",
   feedbackM2: "",
+  m3Fase: "guiado",
+  m3Indice: 0,
+  m3Paso: 0,
+  m3Tablero: Array(M3_TARJETAS.length - 2).fill(""),
+  m3TarjetaSeleccionada: "",
+  m3DiagramaCompleto: false,
+  m3TextoValido: false,
+  m3Clase: "",
+  m3Tilde: null,
+  m3Resuelta: false,
+  m4Parte: "pares",
+  m4Indice: 0,
+  m4Reparadas: [],
+  m4Pista: 0,
+  m4Resuelta: false,
+  m4Respuesta: false,
+  m4TargetId: "",
+  m4ErrorContado: false,
+  m4Seleccion: "",
+  m4SeleccionTilde: null,
+  m4Regla: "",
+  m4ProducePaso: "redactar",
+  m4TextoProduce: "",
+  m4ProduceResuelta: false,
+  m5Fase: "redactar",
+  m5Destinatario: "",
+  m5Proposito: "",
+  m5Titulo: "",
+  m5Cuerpo: "",
+  m5Checks: { tildes: false, destinatario: false, proposito: false },
+  m5Hallazgos: [],
+  m5HallazgoIndex: 0,
+  m5Paso: "significado",
+  m5CandidatoIndex: 0,
+  m5Tonica: null,
+  m5Terminacion: "",
+  m5Tilde: null,
+  m5TextoRevisado: "",
+  m5PracticaIndice: 0,
+  m5PracticaResuelta: false,
+  m5PracticaFeedback: "",
+  palabrasFalladas: {},
+  modoBreve: leerModoBreve(),
   ultimoMensaje: {},
   perfilEnVista: "",
   crearPerfilVisible: false,
@@ -50,9 +137,479 @@ const state = {
 };
 
 let store = leerStore();
-const stage = document.querySelector("#stage");
+const stage = document.querySelector("#stage-content");
 const errorSummary = document.querySelector("#error-summary");
 let pantallaRenderizada = "";
+let palabrasM1 = [];
+let palabrasM2 = [];
+let fasesM2Actuales = [];
+let m3GuiadoIdsActuales = [];
+let m3HuecosIdsActuales = [];
+let m3PruebaIdsActuales = [];
+
+function reconstruirListasDeEjercicios() {
+  const idsM1 = state.modoBreve ? M1_IDS_BREVE : M1_IDS;
+  fasesM2Actuales = state.modoBreve ? fasesM2Breve : fasesM2;
+  m3GuiadoIdsActuales = state.modoBreve ? M3_GUIADO_IDS_BREVE : M3_GUIADO_IDS;
+  m3HuecosIdsActuales = state.modoBreve ? M3_HUECOS_IDS_BREVE : M3_HUECOS_IDS;
+  m3PruebaIdsActuales = state.modoBreve ? M3_PRUEBA_IDS_BREVE : M3_PRUEBA_IDS;
+  palabrasM1 = idsM1.map(buscarPalabra);
+  palabrasM2 = fasesM2Actuales.flatMap((fase) => fase.ids.map(buscarPalabra));
+  const listas = [palabrasM1, palabrasM2, m3GuiadoIdsActuales, m3HuecosIdsActuales, m3PruebaIdsActuales];
+  if (listas.some((lista) => lista.some((palabra) => !palabra))) {
+    throw new Error("Hay una palabra de ejercicio que no existe en el banco.");
+  }
+}
+
+function reiniciarEstadoMision3() {
+  Object.assign(state, {
+    m3Fase: "guiado",
+    m3Indice: 0,
+    m3Paso: 0,
+    m3Tablero: Array(M3_TARJETAS.length - 2).fill(""),
+    m3TarjetaSeleccionada: "",
+    m3DiagramaCompleto: false,
+    m3TextoValido: false,
+    m3Clase: "",
+    m3Tilde: null,
+    m3Resuelta: false
+  });
+}
+
+function reiniciarEstadoMision4() {
+  Object.assign(state, {
+    m4Parte: "pares",
+    m4Indice: 0,
+    m4Reparadas: [],
+    m4Pista: 0,
+    m4Resuelta: false,
+    m4Respuesta: false,
+    m4TargetId: "",
+    m4Seleccion: "",
+    m4SeleccionTilde: null,
+    m4Regla: "",
+    m4ProducePaso: "redactar",
+    m4TextoProduce: textoProduceM4(),
+    m4ProduceResuelta: false
+  });
+}
+
+function instalarAjustesEscritorio() {
+  if (document.querySelector("#desktop-fit-styles")) return;
+  const styles = document.createElement("style");
+  styles.id = "desktop-fit-styles";
+  styles.textContent = `
+    @media (min-width: 880px) {
+      .page-shell.is-cover .page-footer { display: none; }
+      .page-shell.is-report .compact-bar,
+      .page-shell.is-report .progress-track { display: none !important; }
+      .welcome-card[data-screen="selected-profile"] {
+        margin: .1rem auto;
+        padding: .65rem .85rem;
+      }
+      .welcome-card[data-screen="selected-profile"] h1 {
+        font-size: clamp(1.45rem, 3vw, 2rem);
+      }
+      .welcome-card[data-screen="selected-profile"] .welcome-caption {
+        margin: .3rem 0;
+        font-size: .85rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .press-pass-preview {
+        min-height: 2.7rem;
+        margin: .35rem auto .1rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .35rem;
+        margin-top: .45rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button {
+        min-width: 0;
+        min-height: 2.4rem;
+        padding: .35rem .45rem;
+        font-size: .8rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .privacy-note {
+        margin-top: .35rem;
+      }
+      .mission-end[data-screen="report"] {
+        margin: .1rem auto;
+        padding: .3rem .8rem;
+      }
+      .mission-end[data-screen="report"] h1 {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        line-height: 1.05;
+      }
+      .mission-end[data-screen="report"] > p {
+        margin: .25rem 0;
+      }
+      .mission-end[data-screen="report"] .reaction {
+        grid-template-columns: 2.7rem minmax(0, 1fr);
+        gap: .4rem;
+        margin-bottom: .25rem;
+      }
+      .mission-end[data-screen="report"] .reaction-art {
+        width: 2.7rem;
+        height: 2.7rem;
+      }
+      .mission-end[data-screen="report"] .reaction-art svg {
+        width: 2.1rem;
+        height: 2.1rem;
+      }
+      .mission-end[data-screen="report"] .speech {
+        margin-bottom: .15rem;
+        padding: .3rem .5rem;
+      }
+      .mission-end[data-screen="report"] .end-score {
+        margin: .2rem 0;
+        padding: .3rem .55rem;
+      }
+      .mission-end[data-screen="report"] h2 {
+        margin: .35rem 0 .2rem;
+      }
+      .mission-end[data-screen="report"] .report-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .25rem;
+        margin: .2rem 0;
+      }
+      .mission-end[data-screen="report"] .report-list li {
+        min-width: 0;
+        padding: .2rem .4rem;
+      }
+      .mission-end[data-screen="report"] .history-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .2rem;
+        margin: .2rem 0;
+      }
+      .mission-end[data-screen="report"] .history-item {
+        padding: .3rem .4rem;
+        font-size: .75rem;
+        line-height: 1.15;
+      }
+      .mission-end[data-screen="report"] .history-item small {
+        font-size: .68rem;
+      }
+      .mission-end[data-screen="report"] .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .35rem;
+        margin: .35rem 0 0;
+      }
+      .mission-end[data-screen="report"] .profile-actions .button {
+        min-width: 0;
+        min-height: 2.4rem;
+        padding: .35rem .45rem;
+        font-size: .8rem;
+      }
+    }
+    .m3-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .55rem;
+      width: 100%;
+      max-width: 62rem;
+      margin: .15rem auto .7rem;
+      padding: .8rem;
+    }
+    .m3-card .mission-heading { margin-bottom: .1rem; }
+    .m3-word {
+      display: grid;
+      gap: .4rem;
+      justify-items: center;
+      padding: .55rem;
+      border: 2px dashed var(--ink);
+      border-radius: .9rem;
+      background: var(--yellow);
+    }
+    .m3-word strong {
+      font-size: clamp(1.7rem, 8vw, 2.5rem);
+      line-height: 1.05;
+    }
+    .m3-step {
+      margin: 0;
+      padding: .45rem .6rem;
+      border: 2px solid var(--ink);
+      border-radius: .7rem;
+      background: var(--hint-soft);
+      font-weight: 900;
+    }
+    .m3-choices, .m3-syllables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+      gap: .45rem;
+    }
+    .m3-choices .button, .m3-syllables .button {
+      min-width: 0;
+      min-height: 2.8rem;
+      padding: .45rem;
+    }
+    .m3-choices .button[aria-pressed="true"], .m3-card .button[aria-pressed="true"] {
+      background: var(--yellow);
+    }
+    .m3-count {
+      padding: .55rem;
+      border: 2px solid var(--ink);
+      border-radius: .75rem;
+      background: var(--white);
+      font-weight: 900;
+      text-align: center;
+    }
+    .m3-result {
+      padding: .7rem;
+      border: 3px solid currentColor;
+      border-radius: .9rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .m3-result.is-yes { background: var(--bad-soft); color: #8a2318; }
+    .m3-result.is-no { background: var(--ok-soft); color: #0f5a39; }
+    .m3-builder { display: grid; gap: .6rem; }
+    .m3-slot-group { margin: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; }
+    .m3-slot-group legend { padding: 0 .25rem; font-weight: 900; }
+    .m3-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .3rem; }
+    .m3-slot {
+      min-height: 2.6rem;
+      padding: .35rem;
+      border: 2px dashed var(--ink);
+      border-radius: .6rem;
+      background: var(--paper);
+      font-size: .78rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+    .m3-slot.is-filled { border-style: solid; background: var(--white); }
+    .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; }
+    .m3-card-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem; }
+    .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; }
+    .m3-card-token.is-placed { opacity: .48; }
+    .m3-checklist { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    .m3-checklist li { padding: .25rem .4rem; border-radius: .5rem; background: var(--paper-deep); font-weight: 800; }
+    .m3-checklist li[aria-checked="true"] { background: var(--ok-soft); color: #0f5a39; }
+    .m3-textarea { width: 100%; min-height: 9rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
+    .mission-card.m3-writing-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .45rem; margin-bottom: 0; padding: .7rem .7rem .3rem; }
+    .m3-writing-card > * { grid-column: 1 / -1; min-width: 0; }
+    .m3-writing-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; min-width: 0; }
+    .m3-writing-editor, .m3-writing-support { display: grid; align-content: start; gap: .45rem; min-width: 0; }
+    .m3-writing-support { padding: .7rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+    .m3-writing-support .helper-note { grid-column: auto; margin: 0; text-align: left; }
+    .m3-writing-support .m3-checklist { grid-column: auto; }
+    .m3-writing-editor .helper-note, .m3-writing-editor .attempt-note { grid-column: auto; margin: 0; text-align: left; }
+    .m3-writing-editor .m3-textarea { min-height: 11rem; }
+    .m3-card .mission-heading .m3-phase-label {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      overflow-wrap: normal;
+      word-break: normal;
+      text-wrap: pretty;
+    }
+    .m3-card .mission-heading .m3-phase-label::before { content: none; }
+    .m3-test-layout { display: grid; gap: .6rem; }
+    .m3-method-panel { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+    .m3-method-panel p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .m3-class-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .m3-class-grid .button { min-width: 0; padding: .4rem; font-size: .86rem; }
+    @media (min-width: 700px) {
+      .m3-card { padding: .85rem 1rem; }
+      .m3-builder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+      .m3-builder > .m3-step, .m3-builder > .m3-slots-area { grid-column: 1 / -1; }
+      .m3-builder > .m3-card-pool { grid-column: 1; grid-row: 3; }
+      .m3-builder > .m3-slots-area { grid-column: 2; grid-row: 3; }
+      .m3-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m3-test-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; }
+      .m3-test-layout > .m3-step { grid-column: 1 / -1; }
+      .m3-test-layout .choice-group { grid-column: auto; }
+      .m3-writing-layout { grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .85fr); align-items: start; gap: 1rem; }
+      .m3-writing-editor .m3-textarea { height: clamp(8.5rem, 20dvh, 12rem); min-height: 8.5rem; }
+      .m3-writing-support { gap: .35rem; padding: .55rem; }
+      .m3-writing-support .helper-note { font-size: .78rem; line-height: 1.2; }
+      .m3-writing-support .m3-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+      .m3-writing-support .m3-checklist li { padding: .25rem .35rem; font-size: .75rem; line-height: 1.15; }
+    }
+      .mission-card.m4-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .4rem; width: 100%; max-width: 70rem; margin: .1rem auto 0; padding: .5rem .7rem .2rem; }
+      .m4-card .mission-heading { gap: .4rem; }
+      .m4-card .mission-heading h1 { font-size: clamp(1.4rem, 2.8vw, 2rem); }
+      .m4-card .mission-heading h1, .m4-card .mission-heading .kicker { margin-block: .05rem; }
+      .m4-card .mission-heading .kicker { font-size: .68rem; }
+      .m4-card .mission-heading .m4-phase-label { font-size: .85rem; line-height: 1.2; white-space: normal; }
+      .m4-card > * { min-width: 0; grid-column: 1 / -1; }
+      .m4-card .mission-heading .m4-phase-label { display: block; width: fit-content; max-width: 100%; overflow-wrap: normal; word-break: normal; }
+      .m4-card .mission-heading .m4-phase-label::before { content: none; }
+      .m4-card .mission-heading .m4-phase-label { margin-top: 0; padding: .08rem .35rem; }
+      .m4-intro { margin: 0; color: var(--muted); font-weight: 800; }
+      .m4-layout { display: grid; gap: .45rem; min-width: 0; }
+      .m4-panel { min-width: 0; padding: .6rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--white); }
+      .m4-panel h2 { margin: 0 0 .4rem; font-size: 1.15rem; line-height: 1.15; }
+      .m4-prompt { margin: 0 0 .6rem; padding: .65rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--yellow); font-size: 1.15rem; font-weight: 900; line-height: 1.4; }
+      .m4-gap { display: inline-block; min-width: 4.2rem; border-bottom: 3px solid currentColor; text-align: center; }
+      .m4-options, .m4-rule-options, .m4-tilde-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+      .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; }
+      .m4-tilde-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m4-hint-note { margin: .45rem 0 0; padding: .5rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 800; }
+      .m4-form-analysis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .65rem; }
+      .m4-form-analysis article { min-width: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); text-align: center; }
+      .m4-form-analysis strong { display: block; font-size: 1.1rem; }
+      .m4-form-analysis small { display: block; margin-top: .25rem; color: var(--muted); font-weight: 900; }
+      .m4-form-analysis .syllable-map { justify-content: center; gap: .15rem; margin-top: .3rem; }
+      .m4-form-analysis .syllable-chip { min-width: 0; padding: .1rem .25rem; font-size: .78rem; }
+      .m4-form-analysis .syllable-chip small { display: none; }
+      .m4-news-layout { display: grid; gap: .7rem; }
+      .m4-news { display: grid; gap: .15rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--white); }
+      .m4-news h2 { margin: 0 0 .15rem; font-family: var(--display); font-size: 1.1rem; font-weight: 400; }
+      .m4-news-line { margin: 0; padding: .12rem .3rem; border-radius: .45rem; background: var(--paper); font-size: .92rem; line-height: 1.15; }
+      .m4-word-error { display: inline; padding: 0 .15rem; border: 0; border-radius: .25rem; background: var(--bad-soft); color: var(--ink); font: inherit; font-weight: 900; text-decoration: underline dotted; cursor: pointer; }
+      .m4-word-error[aria-pressed="true"] { outline: 2px solid var(--ink); }
+      .m4-word-error[data-fixed="true"] { background: var(--ok-soft); text-decoration: none; }
+      .m4-word-protected { font-weight: 900; text-decoration: underline dashed #16815a; text-decoration-thickness: 2px; }
+      .m4-empty-panel { display: grid; min-height: 100%; align-content: center; padding: 1rem; border: 2px dashed var(--ink); border-radius: .8rem; background: var(--hint-soft); text-align: center; }
+      .m4-empty-panel p { margin: .25rem 0; }
+      .m4-selected-word { margin: 0; font-size: 1.6rem; font-weight: 900; text-align: center; }
+      .m4-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+      .m4-rules .button { min-height: 2.75rem; padding: .35rem; font-size: .82rem; line-height: 1.15; }
+      .m4-rule-group { display: grid; gap: .2rem; margin-top: .3rem; }
+      .m4-rule-group > strong { font-size: .88rem; }
+      .m4-produced { display: block; width: 100%; min-height: 7rem; margin-top: .35rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
+      .m4-card label.m3-step { display: block; width: fit-content; max-width: 100%; margin-top: .65rem; font-size: 1.05rem; line-height: 1.2; }
+      .m4-own-sentence { margin: 0; padding: .7rem; border: 2px dashed var(--ink); border-radius: .75rem; background: var(--yellow); font-size: 1.1rem; font-weight: 900; line-height: 1.5; }
+      .m4-progress { margin: 0; color: var(--muted); font-size: .82rem; font-weight: 900; }
+      .m4-card .m4-progress { margin-top: .3rem; line-height: 1.2; }
+      @media (min-width: 760px) {
+        .mission-card.m4-card { gap: .35rem; padding: .4rem .8rem .15rem; }
+        .m4-intro { font-size: .82rem; line-height: 1; }
+        .m4-layout { grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr); align-items: stretch; gap: .8rem; }
+        .m4-panel { padding: .6rem; }
+        .m4-prompt { margin-bottom: .45rem; padding: .5rem; font-size: 1.05rem; }
+        .m4-news-layout { grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr); align-items: start; gap: .8rem; }
+        .m4-news { gap: .1rem; padding: .4rem; }
+        .m4-news-line { padding: .02rem .2rem; font-size: .78rem; line-height: 1.04; }
+        .m4-news h2 { font-size: 1.1rem; }
+        .m4-options .button, .m4-tilde-options .button { min-height: 2.7rem; }
+        .m4-tilde-options .button { min-height: 2.5rem; }
+        .m4-rules .button { min-height: 2.45rem; padding: .25rem; font-size: .78rem; line-height: 1.08; }
+        .m4-produced { min-height: 6rem; }
+      }
+      @media (max-width: 480px) {
+        .m4-options { grid-template-columns: 1fr; }
+        .m4-form-analysis { grid-template-columns: 1fr; }
+        .m4-news-line { font-size: .88rem; }
+        .m4-rules { grid-template-columns: 1fr; }
+      }
+      .m5-card { max-width: 72rem; }
+      .m5-card .mission-heading .m5-heading-label { font-size: .9rem; }
+      .m5-layout, .m5-review-layout { display: grid; gap: .65rem; min-width: 0; }
+      .m5-panel { min-width: 0; padding: .75rem; border: 2px solid var(--ink); border-radius: .9rem; background: var(--white); }
+      .m5-panel h2 { margin: 0 0 .45rem; font-size: 1.1rem; line-height: 1.15; }
+      .m5-panel p { margin: .35rem 0; }
+      .m5-fields { display: grid; gap: .55rem; }
+      .m5-fields label, .m5-field-label { display: block; margin-bottom: .2rem; font-weight: 900; }
+      .m5-fields select, .m5-fields input, .m5-fields textarea { width: 100%; min-width: 0; min-height: 2.8rem; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--paper); color: var(--ink); font: inherit; }
+      .m5-fields textarea { min-height: 9.5rem; resize: vertical; line-height: 1.4; }
+      .m5-recipient-purpose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .m5-counter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .55rem 0; }
+      .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
+      .m5-counter.is-met { background: var(--ok-soft); }
+      .m5-line-count { color: var(--muted); font-size: .85rem; font-weight: 900; }
+      .m5-privacy { padding: .5rem .65rem; border-radius: .65rem; background: var(--hint-soft); font-size: .85rem; font-weight: 800; }
+      .m5-checklist { display: grid; gap: .35rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+      .m5-checklist label { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem .5rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); font-weight: 800; }
+      .m5-checklist input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; accent-color: #16815a; }
+      .m5-review-status { padding: .55rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 900; }
+      .m5-finding-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+      .m5-finding-nav .button { min-height: 2.5rem; padding: .35rem .5rem; font-size: .82rem; }
+      .m5-finding-nav .is-current { background: var(--yellow); }
+      .m5-token { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--coral); font-size: 1.3rem; font-weight: 900; }
+      .m5-steps { display: grid; gap: .5rem; margin-top: .65rem; }
+      .m5-step-card { padding: .55rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--paper); }
+      .m5-step-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+      .m5-step-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+      .m5-step-options .button { min-width: 0; min-height: 2.75rem; padding: .35rem; font-size: .85rem; }
+      .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
+      .m5-step-feedback.is-good { color: #155c51; }
+      .m5-step-feedback.is-try { color: #8d291f; }
+      .m5-word-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+      .m5-word-actions .button { flex: 1 1 9rem; }
+      .m5-note-paper { padding: clamp(.8rem, 2vw, 1.5rem); border: 3px double var(--ink); background: var(--white); box-shadow: var(--shadow-sm); }
+      .m5-note-masthead { display: flex; justify-content: space-between; gap: .75rem; padding-bottom: .5rem; border-bottom: 3px double var(--ink); font-size: .82rem; font-weight: 900; }
+      .m5-note-paper h2 { margin: .8rem 0 .4rem; font-family: var(--display); font-size: clamp(1.35rem, 3vw, 2rem); }
+      .m5-note-body { white-space: pre-wrap; line-height: 1.55; }
+      .m5-seal-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0; }
+      .m5-seal { padding: .35rem .6rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); font-weight: 900; transform: rotate(-2deg); }
+      .report-bars { display: grid; gap: .45rem; margin: .5rem 0; }
+      .report-bar-row { display: grid; grid-template-columns: minmax(7rem, .45fr) minmax(0, 1fr) 2rem; align-items: center; gap: .5rem; font-weight: 900; }
+      .report-bar-track { height: 1.1rem; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); }
+      .report-bar-fill { height: 100%; min-width: 0; border-right: 2px solid var(--ink); background: var(--turquoise); }
+      .report-bar-row:nth-child(2) .report-bar-fill { background: var(--coral); }
+      .report-bar-row:nth-child(3) .report-bar-fill { background: var(--violet); }
+      .report-bar-row:nth-child(4) .report-bar-fill { background: var(--yellow); }
+      .m5-practice { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+      .m5-practice-word { margin: .25rem 0; font-size: 1.5rem; font-weight: 900; text-align: center; }
+      .m5-report-note { max-height: 15rem; overflow: auto; }
+      .m5-card .button { overflow-wrap: anywhere; }
+      .m5-rubric-note { margin: .55rem 0; padding: .65rem .8rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--hint-soft); }
+      .m5-rubric-note summary { font-weight: 900; cursor: pointer; }
+      .m5-rubric-note p, .m5-rubric-note li { line-height: 1.4; }
+      .mission-end[data-screen="report"] { max-width: 76rem; text-align: left; }
+      .mission-end[data-screen="report"] h1 { margin-bottom: .35rem; }
+      .mission-end[data-screen="report"] .reaction { max-width: 52rem; }
+      .m5-card { grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 760px) {
+        .m5-card { gap: .45rem; padding: .75rem; }
+        .m5-layout { grid-template-columns: minmax(0, 1.15fr) minmax(19rem, .85fr); align-items: start; gap: .8rem; }
+        .m5-review-layout { grid-template-columns: minmax(0, 1fr) minmax(20rem, .9fr); align-items: start; gap: .5rem; }
+        .m5-review-layout > aside { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .45rem; }
+        .m5-review-layout > aside .m5-panel { padding: .45rem; }
+        .m5-review-layout .m5-fields textarea { min-height: 6rem; }
+        .m5-panel { padding: .8rem; }
+        .m5-fields textarea { min-height: 11rem; }
+        .m5-step-options .button { font-size: .9rem; }
+      }
+      @media (max-width: 480px) {
+        .m5-recipient-purpose { grid-template-columns: 1fr; }
+        .m5-counter-grid { grid-template-columns: 1fr; }
+        .m5-step-options { grid-template-columns: 1fr; }
+        .report-bar-row { grid-template-columns: 6rem minmax(0, 1fr) 1.5rem; gap: .3rem; font-size: .8rem; }
+      }
+      @media print {
+        @page { margin: 1.5cm; }
+        html, body { width: auto; height: auto; overflow: visible; background: white !important; }
+        body * { visibility: hidden !important; }
+        #stage-content .m5-note-paper, #stage-content .m5-note-paper * { visibility: visible !important; }
+        #stage-content .m5-note-paper { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; border: 0; box-shadow: none; }
+        .m5-note-paper { border-color: #222; box-shadow: none; }
+      }
+      @media (max-width: 480px) {
+      .m3-card { padding: .65rem; gap: .4rem; }
+      .m3-slot-group { padding: .3rem; }
+      .m3-slots { gap: .22rem; }
+      .m3-slot { min-height: 2.35rem; font-size: .7rem; }
+      .m3-card-pool { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-height: 700px) {
+      .m3-card { gap: .25rem; margin: .05rem auto .3rem; padding: .35rem; }
+      .m3-card .mission-heading { align-items: center; gap: .25rem; }
+      .m3-card .mission-heading .kicker, .m3-card .phase-label { display: none; }
+      .m3-card .mission-heading h1 { font-size: 1.15rem; line-height: 1; }
+      .m3-card .mission-heading p:not(.kicker) { margin-top: .15rem; padding: .18rem .3rem; font-size: .72rem; }
+      .m3-card .page-sticker { padding: .2rem .3rem; font-size: .65rem; }
+      .m3-card .m3-word { gap: .15rem; padding: .3rem; }
+      .m3-card .m3-word strong { font-size: 1.55rem; }
+      .m3-card .m3-step { padding: .25rem .4rem; font-size: .8rem; }
+      .m3-method-panel { max-height: 5rem; overflow-y: auto; padding: .35rem; font-size: .75rem; }
+      .m3-class-grid .button { min-height: 2.75rem; padding: .25rem; font-size: .78rem; }
+      .m3-syllables { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .m3-syllables .button { min-width: 0; min-height: 2.75rem; padding: .25rem; }
+      .m3-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-height: 460px) {
+      .m3-card .page-sticker { display: none; }
+    }
+  `;
+  document.head.append(styles);
+}
 
 function leerPreferenciaMovimiento() {
   try {
@@ -60,6 +617,15 @@ function leerPreferenciaMovimiento() {
     return preference === null ? reduceMotion.matches : preference === "true";
   } catch (error) {
     return reduceMotion.matches;
+  }
+}
+
+function leerModoBreve() {
+  try {
+    return window.localStorage.getItem(SHORT_MODE_KEY) === "true";
+  } catch (error) {
+    console.warn("No se pudo leer el modo de ejercicios breves; se usará la versión completa.", error);
+    return false;
   }
 }
 
@@ -77,6 +643,9 @@ function crearProgresoVacio() {
     erroresPorClase: crearErroresVacios(),
     palabraM1: 0,
     palabraM2: 0,
+    m4Parte: "pares",
+    m4Indice: 0,
+    m4Reparadas: [],
     misionesCompletadas: []
   };
 }
@@ -135,8 +704,34 @@ function cargarPerfil(id) {
   state.racha = Number(progreso.racha) || 0;
   state.mejorRacha = Number(progreso.mejorRacha) || 0;
   state.erroresPorClase = { ...crearErroresVacios(), ...(progreso.erroresPorClase || {}) };
+  state.palabrasFalladas = { ...(progreso.palabrasFalladas || {}) };
   state.palabraM1 = Number(progreso.palabraM1) || 0;
   state.palabraM2 = Number(progreso.palabraM2) || 0;
+  state.m4Parte = ["pares", "texto", "produce", "fin"].includes(progreso.m4Parte) ? progreso.m4Parte : "pares";
+  state.m4Indice = Number(progreso.m4Indice) || 0;
+  state.m4Reparadas = Array.isArray(progreso.m4Reparadas) ? progreso.m4Reparadas : [];
+  state.m4TextoProduce = typeof perfil.textos?.feErratasPropia === "string" ? perfil.textos.feErratasPropia : "";
+  state.m4ProducePaso = progreso.m4ProducePaso === "reto" ? "reto" : "redactar";
+  state.m4Pista = 0;
+  state.m4Resuelta = false;
+  state.m4Respuesta = false;
+  state.m4TargetId = "";
+  state.m4Seleccion = "";
+  state.m4SeleccionTilde = null;
+  state.m4Regla = "";
+  state.m4ProduceResuelta = false;
+  const borradorM5 = perfil.textos?.notaBorrador;
+  state.m5Fase = perfil.textos?.notaPublicada && !perfil.textos?.notaEnEdicion ? "publicada" : "redactar";
+  state.m5Destinatario = borradorM5?.destinatario || "";
+  state.m5Proposito = borradorM5?.proposito || "";
+  state.m5Titulo = borradorM5?.titulo || "";
+  state.m5Cuerpo = borradorM5?.cuerpo || "";
+  state.m5Checks = {
+    tildes: false,
+    destinatario: Boolean(borradorM5?.checks?.destinatario),
+    proposito: Boolean(borradorM5?.checks?.proposito)
+  };
+  resetearRevisionM5();
   state.misionesCompletadas = Array.isArray(progreso.misionesCompletadas)
     ? progreso.misionesCompletadas.filter((idMision) => MISIONES_INICIALES.includes(idMision))
     : [];
@@ -150,6 +745,7 @@ function cargarPerfil(id) {
   state.resueltaM2 = false;
   state.feedbackM1 = "";
   state.feedbackM2 = "";
+  reiniciarEstadoMision3();
   state.ultimoMensaje = {};
   store.ultimoPerfil = id;
   perfil.ultimaVez = new Date().toISOString();
@@ -167,8 +763,13 @@ function guardarProgreso(opciones = {}) {
     racha: state.racha,
     mejorRacha: state.mejorRacha,
     erroresPorClase: { ...state.erroresPorClase },
+    palabrasFalladas: { ...state.palabrasFalladas },
     palabraM1: opciones.palabraM1 ?? state.palabraM1,
     palabraM2: opciones.palabraM2 ?? state.palabraM2,
+    m4Parte: state.m4Parte,
+    m4Indice: state.m4Indice,
+    m4Reparadas: [...state.m4Reparadas],
+    m4ProducePaso: state.m4ProducePaso,
     misionesCompletadas: [...state.misionesCompletadas]
   };
   store.ultimoPerfil = state.perfilId;
@@ -195,6 +796,16 @@ function reiniciarProgresoPerfil() {
     ultimoMensaje: {},
     seleccionM1: null
   });
+  state.m5Fase = "redactar";
+  state.m5Checks = { tildes: false, destinatario: false, proposito: false };
+  state.m5PracticaIndice = 0;
+  state.m5PracticaResuelta = false;
+  state.m5PracticaFeedback = "";
+  resetearRevisionM5();
+  perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+  if (perfil.textos.notaPublicada) perfil.textos.notaEnEdicion = true;
+  reiniciarEstadoMision3();
+  reiniciarEstadoMision4();
   guardarProgreso();
   irA("mision1");
 }
@@ -202,9 +813,6 @@ function reiniciarProgresoPerfil() {
 function buscarPalabra(texto) {
   return window.BANCO_PALABRAS.find((palabra) => palabra.palabra === texto);
 }
-
-const palabrasM1 = M1_IDS.map(buscarPalabra);
-const palabrasM2 = fasesM2.flatMap((fase) => fase.ids.map(buscarPalabra));
 
 function sinTildes(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -218,6 +826,15 @@ function escaparHTML(texto) {
 
 function claseBonita(clase) {
   return clase.charAt(0).toUpperCase() + clase.slice(1);
+}
+
+function mapaSilabico(palabra, conPosiciones = false) {
+  const posiciones = ["última", "penúltima", "antepenúltima", "anterior"];
+  return `<div class="syllable-map" aria-label="Mapa de sílabas de ${escaparHTML(palabra.palabra)}">${palabra.silabas.map((silaba, indice) => {
+    const distanciaAlFinal = palabra.silabas.length - indice - 1;
+    const posicion = posiciones[Math.min(distanciaAlFinal, posiciones.length - 1)];
+    return `<span class="syllable-chip${indice === palabra.tonica ? " is-tonic" : ""}">${escaparHTML(conPosiciones ? silaba : sinTildes(silaba))}${conPosiciones ? `<small>${posicion}</small>` : ""}</span>`;
+  }).join("")}</div>`;
 }
 
 function explicaTilde(palabra) {
@@ -347,11 +964,14 @@ function actualizarCabecera() {
   const ahora = new Intl.DateTimeFormat("es-PE", {
     day: "numeric", month: "long", year: "numeric", timeZone: "America/Lima"
   }).format(new Date());
-  document.querySelector("#edition-date").textContent = ahora.toLocaleUpperCase("es-PE");
+  document.querySelector("#edition-date").textContent = ahora;
   const activo = Boolean(state.perfilId);
   const shell = document.querySelector(".page-shell");
   shell.classList.toggle("is-mission", activo);
   shell.classList.toggle("is-cover", !activo);
+  shell.classList.toggle("is-report",
+    activo && state.misionActual === "mision5" && state.m5Fase === "informe"
+      && MISIONES.every((mision) => state.misionesCompletadas.includes(mision.id)));
   document.body.classList.toggle("reduce-motion", state.reduceMotion);
   document.querySelector("#compact-bar").hidden = !activo;
   document.querySelector("#progress-track").hidden = !activo;
@@ -360,7 +980,11 @@ function actualizarCabecera() {
   document.querySelector("#demo-reset").hidden = !DEMO;
   document.querySelector("#reduce-motion-toggle").checked = state.reduceMotion;
   document.querySelector("#mission-menu").hidden = !activo || document.querySelector("#menu-toggle").getAttribute("aria-expanded") !== "true";
-  if (!activo) return;
+  if (!activo) {
+    document.querySelector("#action-bar").hidden = true;
+    document.querySelector("#feedback-sheet").hidden = true;
+    return;
+  }
 
   document.querySelector("#editor-name").textContent = `CREDENCIAL: ${state.nombre}`;
   document.querySelector("#compact-page").textContent = `PÁG ${String(Math.max(indiceMision() + 1, 1)).padStart(2, "0")}/${MISIONES.length}`;
@@ -384,8 +1008,16 @@ function actualizarCabecera() {
     .join("");
   const demoSelect = document.querySelector("#demo-mission");
   if (DEMO && demoSelect && MISIONES.some((mision) => mision.id === state.misionActual)) {
-    demoSelect.value = state.misionActual;
+    demoSelect.value = destinoDemoActual();
   }
+}
+
+function destinoDemoActual() {
+  if (state.misionActual === "mision3") {
+    return `mision3:${state.misionesCompletadas.includes("mision3") ? "fin" : state.m3Fase}`;
+  }
+  if (state.misionActual === "mision4") return `mision4:${state.m4Parte}`;
+  return state.misionActual;
 }
 
 function actualizarPuntaje(anterior) {
@@ -421,6 +1053,8 @@ function actualizarPuntaje(anterior) {
 
 function establecerError(palabra) {
   state.erroresPorClase[palabra.clase] += 1;
+  const texto = String(palabra.palabra || "").toLocaleLowerCase("es-PE");
+  if (texto) state.palabrasFalladas[texto] = (state.palabrasFalladas[texto] || 0) + 1;
   state.racha = 0;
   guardarProgreso();
 }
@@ -457,7 +1091,7 @@ function transicionarRender(callback) {
   }
 }
 
-function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accionSecundaria = null, primarioDesactivado = false) {
+function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accionSecundaria = null, primarioDesactivado = false, secundarioDesactivado = false) {
   const bar = document.querySelector("#action-bar");
   const primary = document.querySelector("#primary-action");
   const secondary = document.querySelector("#secondary-action");
@@ -467,6 +1101,7 @@ function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accion
   secondary.hidden = !secundario;
   secondary.textContent = secundario;
   secondary.onclick = accionSecundaria;
+  secondary.disabled = Boolean(secundarioDesactivado);
   bar.hidden = !state.perfilId || Boolean(document.querySelector("#feedback-sheet:not([hidden])"));
 }
 
@@ -477,8 +1112,9 @@ function cerrarHoja() {
   actualizarBarraParaMision();
 }
 
-function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente") {
+function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "hint") {
   const sheet = document.querySelector("#feedback-sheet");
+  sheet.dataset.tone = tono;
   sheet.innerHTML = `${contenido}
     <div class="sheet-actions">
       ${siguiente ? `<button id="sheet-next" class="button button-primary" type="button">${etiqueta}</button>` : '<button id="sheet-close" class="button button-primary" type="button">Volver a la actividad</button>'}
@@ -510,20 +1146,129 @@ function actualizarBarraParaMision() {
     return;
   }
   if (state.misionActual === "mision1") {
-    actualizarBarraAccion(
-      "Revisar decisión",
-      () => responderMision1(state.seleccionM1),
-      "",
-      null,
-      state.seleccionM1 === null || state.resueltaM1
-    );
+    document.querySelector("#action-bar").hidden = true;
     return;
   }
-  if (state.misionActual === "mision3" || state.misionActual === "mision4" || state.misionActual === "mision5") {
-    actualizarBarraAccion(
-      state.misionesCompletadas.includes(state.misionActual) ? "Continuar →" : "Marcar como completada (temporal)",
-      completarMisionTemporal
-    );
+  if (state.misionActual === "mision3") {
+    if (state.misionesCompletadas.includes("mision3")) {
+      document.querySelector("#action-bar").hidden = true;
+      return;
+    }
+    if (state.m3Fase === "guiado") {
+      const listo = state.m3Paso === 2;
+      actualizarBarraAccion(
+        listo ? state.m3Indice < m3GuiadoIdsActuales.length - 1 ? "Siguiente palabra →" : "Seguir: con huecos →" : "Sigue el semáforo",
+        listo ? avanzarGuiadoM3 : () => {},
+        "",
+        null,
+        !listo
+      );
+    } else if (state.m3Fase === "huecos") {
+      const listo = state.m3Paso === 4;
+      actualizarBarraAccion(
+        listo ? state.m3Indice < m3HuecosIdsActuales.length - 1 ? "Siguiente palabra →" : "Armar mi diagrama →" : "Completa el paso",
+        listo ? avanzarHuecosM3 : () => {},
+        "",
+        null,
+        !listo
+      );
+    } else if (state.m3Fase === "construccion") {
+      actualizarBarraAccion(
+        state.m3DiagramaCompleto ? "Continuar al texto →" : "Revisar diagrama",
+        state.m3DiagramaCompleto ? avanzarAlTextoM3 : validarDiagramaM3,
+        "Vaciar casillas",
+        vaciarDiagramaM3,
+        !state.m3DiagramaCompleto && state.m3Tablero.some((id) => !id)
+      );
+    } else if (state.m3Fase === "texto") {
+      actualizarBarraAccion(
+        "Probar mi método →",
+        iniciarPruebaM3,
+        "",
+        null,
+        !state.m3TextoValido
+      );
+    } else if (state.m3Fase === "prueba") {
+      actualizarBarraAccion(
+        state.m3Resuelta ? state.m3Indice < m3PruebaIdsActuales.length - 1 ? "Siguiente palabra →" : "Cerrar misión →" : "Revisar decisión",
+        state.m3Resuelta ? avanzarPruebaM3 : comprobarPruebaM3,
+        "",
+        null,
+        !state.m3Resuelta && !(state.m3Clase && state.m3Tilde !== null)
+      );
+    }
+    return;
+  }
+  if (state.misionActual === "mision4") {
+    if (state.m4Parte === "pares") {
+      const done = state.m4Resuelta || state.m4Respuesta;
+      actualizarBarraAccion(
+        done ? "Siguiente frase →" : "Revisar respuesta",
+        done ? avanzarParMinimoM4 : comprobarParMinimoM4,
+        done ? "" : state.m4Pista < 3 ? "Dame una pista" : "Mostrar respuesta",
+        done ? null : state.m4Pista < 3 ? avanzarPistaM4 : revelarRespuestaM4,
+        !done && !state.m4Seleccion
+      );
+    } else if (state.m4Parte === "texto") {
+      const target = obtenerErrorTextoM4(state.m4TargetId);
+      if (!target) {
+        if (!erroresPendientesTextoM4().length) {
+          actualizarBarraAccion("Escribir mi oración →", pasarAProduceM4);
+        } else {
+          document.querySelector("#action-bar").hidden = true;
+        }
+      } else {
+        const done = state.m4Resuelta || state.m4Respuesta;
+        actualizarBarraAccion(
+          done ? "Siguiente palabra →" : "Revisar regla",
+          done ? avanzarCorreccionTextoM4 : comprobarCorreccionTextoM4,
+          done ? "" : state.m4Pista < 3 ? "Dame una pista" : "Mostrar respuesta",
+          done ? null : state.m4Pista < 3 ? avanzarPistaM4 : revelarRespuestaM4,
+          !done && (state.m4SeleccionTilde === null || !state.m4Regla)
+        );
+      }
+    } else if (state.m4Parte === "produce" && state.m4ProducePaso === "redactar") {
+      actualizarBarraAccion(
+        "Publicar oración →",
+        prepararRetoProduceM4,
+        "",
+        null,
+        !contieneFormaExacta(state.m4TextoProduce, "practicó")
+      );
+    } else if (state.m4Parte === "produce") {
+      actualizarBarraAccion(
+        state.m4ProduceResuelta ? "Cerrar misión →" : "Revisar respuesta",
+        state.m4ProduceResuelta ? terminarMision4 : comprobarRetoProduceM4,
+        "",
+        null,
+        !state.m4ProduceResuelta && !state.m4Seleccion
+      );
+    } else {
+      document.querySelector("#action-bar").hidden = true;
+    }
+    return;
+  }
+  if (state.misionActual === "mision5") {
+    if (state.m5Fase === "publicada" || state.m5Fase === "informe") {
+      document.querySelector("#action-bar").hidden = true;
+    } else if (state.m5Fase === "revisar") {
+      actualizarBarraAccion(
+        "Volver al borrador",
+        () => { state.m5Fase = "redactar"; renderizarBorradorM5(); },
+        "Publicar nota",
+        publicarNotaM5,
+        false,
+        !puedePublicarM5()
+      );
+    } else {
+      actualizarBarraAccion(
+        "Revisar texto",
+        revisarNotaM5,
+        "",
+        null,
+        !notaBaseLista()
+      );
+    }
     return;
   }
   document.querySelector("#action-bar").hidden = true;
@@ -578,7 +1323,7 @@ function renderizarMision1() {
 
   const palabra = palabrasM1[state.palabraM1];
   const silabas = palabra.silabas.map((silaba, indice) => `
-    <button class="syllable-button" type="button" data-syllable="${indice}" aria-pressed="${state.seleccionM1 === indice}" ${state.resueltaM1 ? "disabled" : ""}>
+    <button class="syllable-button" type="button" data-syllable="${indice}" ${state.resueltaM1 ? "disabled" : ""}>
       ${escaparHTML(sinTildes(silaba))}
     </button>`).join("");
   const intentoLabel = `Titular ${state.palabraM1 + 1} de ${palabrasM1.length}`;
@@ -590,9 +1335,9 @@ function renderizarMision1() {
     <section class="mission-card sticker">
       <header class="mission-heading">
         <div>
-          <p class="kicker">PÁGINA 01 · ${escaparHTML(MISIONES[0].titulo.toUpperCase())}</p>
+          <p class="kicker">Página 1 · ${escaparHTML(MISIONES[0].titulo)}</p>
           <h1 tabindex="-1">¿Dónde suena más fuerte?</h1>
-          <p>La palabra está sin tilde. Toca la sílaba tónica.</p>
+          <p>Toca la sílaba que suena con más fuerza.</p>
         </div>
         <span class="page-sticker">${intentoLabel}</span>
       </header>
@@ -608,10 +1353,7 @@ function renderizarMision1() {
     boton.addEventListener("click", () => {
       if (state.resueltaM1) return;
       state.seleccionM1 = Number(boton.dataset.syllable);
-      stage.querySelectorAll("[data-syllable]").forEach((opcion) => {
-        opcion.setAttribute("aria-pressed", String(Number(opcion.dataset.syllable) === state.seleccionM1));
-      });
-      actualizarBarraParaMision();
+      responderMision1(state.seleccionM1, boton);
     });
   });
   actualizarCabecera();
@@ -625,6 +1367,7 @@ function responderMision1(seleccion, botonElegido) {
   botonElegido = botonElegido || stage.querySelector(`[data-syllable="${seleccion}"]`);
   state.intentosM1 += 1;
   if (seleccion === palabra.tonica) {
+    botonElegido.dataset.state = "correct";
     const anterior = state.puntaje;
     state.racha += 1;
     state.mejorRacha = Math.max(state.mejorRacha, state.racha);
@@ -635,18 +1378,23 @@ function responderMision1(seleccion, botonElegido) {
     guardarProgreso({ palabraM1: state.palabraM1 });
     celebrar(true, state.puntaje - anterior, botonElegido);
     actualizarPuntaje(anterior);
-    abrirHoja(`${state.feedbackM1}<div class="hint-card answer-reveal"><strong>¡Bien visto!</strong>La sílaba tónica es «${palabra.silabas[palabra.tonica]}».</div>`,
-      avanzarMision1, state.palabraM1 === palabrasM1.length - 1 ? "Cerrar misión →" : "Siguiente titular →");
+    abrirHoja(`${state.feedbackM1}${mapaSilabico(palabra, true)}<div class="hint-card answer-reveal"><strong>¡Bien visto!</strong>La sílaba tónica es «${palabra.silabas[palabra.tonica]}».</div>`,
+      avanzarMision1, state.palabraM1 === palabrasM1.length - 1 ? "Cerrar misión →" : "Siguiente titular →", "ok");
   } else {
+    botonElegido.dataset.state = "wrong";
     establecerError(palabra);
     const intentoFinal = state.intentosM1 >= 2;
     const tipo = intentoFinal ? "error_repetido" : "error_leve";
     const pista = obtenerPistaM1(palabra, state.intentosM1);
     state.feedbackM1 = `${retroalimentacion(tipo, intentoFinal ? "Ya tienes la respuesta: vuelve a escucharla en la siguiente palabra." : "Prueba otra vez; cada lectura ayuda a encontrar el golpe de voz.")}<div class="hint-card ${intentoFinal ? "answer-reveal" : ""}"><strong>${intentoFinal ? "Respuesta editorial" : "Pista"}</strong>${escaparHTML(pista)}</div>`;
-    if (intentoFinal) state.resueltaM1 = true;
+    if (intentoFinal) {
+      state.resueltaM1 = true;
+      stage.querySelector(`[data-syllable="${palabra.tonica}"]`).dataset.state = "answer";
+    }
     celebrar(false, 0, botonElegido);
     guardarProgreso({ palabraM1: state.palabraM1 });
-    abrirHoja(`${state.feedbackM1}`, intentoFinal ? avanzarMision1 : null);
+    abrirHoja(`${state.feedbackM1}${intentoFinal ? mapaSilabico(palabra, true) : ""}`,
+      intentoFinal ? avanzarMision1 : null, "Siguiente titular →", intentoFinal ? "answer" : "error");
   }
   if (state.resueltaM1) {
     stage.querySelectorAll("[data-syllable]").forEach((boton) => { boton.disabled = true; });
@@ -678,7 +1426,7 @@ function avanzarMision1() {
 function renderizarFinMision1() {
   stage.innerHTML = `
     <section class="mission-end sticker">
-      <p class="kicker">PÁGINA 01 · CERRADA</p>
+      <p class="kicker">Página 1 · Cerrada</p>
       <h1 tabindex="-1">¡Titulares revisados!</h1>
       <p>Ya escuchaste dónde cae la fuerza de voz. La siguiente página trae decisiones de edición.</p>
       ${retroalimentacion("mision_completada", `Sumaste ${state.puntaje} puntos hasta aquí. Si algo costó, tus errores solo cuentan como pistas para practicar.`)}
@@ -691,11 +1439,11 @@ function renderizarFinMision1() {
 /* 5. Misión 2: clasificación y tres pistas antes de revelar */
 function faseActualM2() {
   let acumulado = 0;
-  for (const fase of fasesM2) {
+  for (const fase of fasesM2Actuales) {
     acumulado += fase.ids.length;
     if (state.palabraM2 < acumulado) return fase;
   }
-  return fasesM2[fasesM2.length - 1];
+  return fasesM2Actuales[fasesM2Actuales.length - 1];
 }
 
 function renderizarMision2() {
@@ -719,23 +1467,24 @@ function renderizarMision2() {
     <section class="mission-card sticker">
       <header class="mission-heading">
         <div>
-          <p class="kicker">PÁGINA 02 · ${escaparHTML(MISIONES[1].titulo.toUpperCase())}</p>
+          <p class="kicker">Página 2 · ${escaparHTML(MISIONES[1].titulo)}</p>
           <h1 tabindex="-1">Mesa de corrección</h1>
-          <p>¿Qué clase es y necesita tilde?</p>
+          <p>Decide qué clase de palabra es y si lleva tilde.</p>
         </div>
         <span class="page-sticker">${state.palabraM2 + 1} / ${palabrasM2.length}</span>
       </header>
-      <p class="phase-label">SECCIÓN: ${escaparHTML(fase.titulo)}</p>
+      <p class="phase-label">Sección: ${escaparHTML(fase.titulo.toLocaleLowerCase("es-PE"))}</p>
       <div class="word-banner">
         <small>VERSIÓN DEL BORRADOR, SIN TILDE</small>
         <span class="word">${escaparHTML(sinTildes(palabra.palabra))}</span>
+        ${meterPistasMarkup()}
       </div>
       <fieldset class="choice-group" ${state.resueltaM2 || state.respuestaM2 ? "disabled" : ""}>
-        <legend>1. Clasifica la palabra</legend>
+        <legend><span class="step-badge">1</span>Clasifica la palabra</legend>
         <div class="choice-row">${opcionesClase}</div>
       </fieldset>
       <fieldset class="choice-group" ${state.resueltaM2 || state.respuestaM2 ? "disabled" : ""}>
-        <legend>2. ¿Lleva tilde?</legend>
+        <legend><span class="step-badge">2</span>¿Lleva tilde?</legend>
         <div class="choice-row">${opcionesTilde}</div>
       </fieldset>
     </section>`;
@@ -757,6 +1506,22 @@ function renderizarMision2() {
   terminarRender(`mision2:${state.palabraM2}`);
 }
 
+function meterPistasMarkup() {
+  const puntos = Array.from({ length: 3 }, (_, indice) =>
+    `<span class="dot${indice < state.pistaM2 ? " is-used" : ""}" aria-hidden="true"></span>`
+  ).join("");
+  return `<div class="hint-meter" aria-label="Pistas usadas: ${state.pistaM2} de 3"><span>Pistas</span>${puntos}</div>`;
+}
+
+function actualizarMedidorPistas() {
+  const meter = stage.querySelector(".hint-meter");
+  if (!meter) return;
+  meter.setAttribute("aria-label", `Pistas usadas: ${state.pistaM2} de 3`);
+  meter.querySelectorAll(".dot").forEach((dot, indice) => {
+    dot.classList.toggle("is-used", indice < state.pistaM2);
+  });
+}
+
 function actualizarSeleccionM2() {
   const bloqueado = state.resueltaM2 || state.respuestaM2;
   stage.querySelectorAll("[data-class]").forEach((boton) => {
@@ -773,14 +1538,31 @@ function actualizarSeleccionM2() {
 function avanzarPistaM2() {
   if (state.pistaM2 >= 3 || state.resueltaM2 || state.respuestaM2) return;
   state.pistaM2 += 1;
+  actualizarMedidorPistas();
   const palabra = palabrasM2[state.palabraM2];
   const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
-  abrirHoja(`${retroalimentacion("error_leve", "Una pista más para revisar la edición.")}${pista}`);
+  const mapa = state.pistaM2 === 3 ? mapaSilabico(palabra) : "";
+  abrirHoja(`${retroalimentacion("error_leve", "Una pista más para revisar la edición.")}${pista}${mapa}`,
+    null, "Volver a la actividad", "hint");
+}
+
+function marcarOpcionesM2(palabra, revelar = false) {
+  const opcionClase = stage.querySelector(`[data-class="${state.seleccionClase}"]`);
+  const opcionTilde = stage.querySelector(`[data-tilde="${state.seleccionTilde}"]`);
+  if (opcionClase) opcionClase.dataset.state = state.seleccionClase === palabra.clase ? "correct" : "wrong";
+  if (opcionTilde) opcionTilde.dataset.state = state.seleccionTilde === palabra.lleva_tilde ? "correct" : "wrong";
+  if (revelar) {
+    const claseCorrecta = stage.querySelector(`[data-class="${palabra.clase}"]`);
+    const tildeCorrecta = stage.querySelector(`[data-tilde="${palabra.lleva_tilde}"]`);
+    if (claseCorrecta) claseCorrecta.dataset.state = "answer";
+    if (tildeCorrecta) tildeCorrecta.dataset.state = "answer";
+  }
 }
 
 function revelarRespuestaM2(contarError = true) {
   if (state.respuestaM2 || state.resueltaM2) return;
   const palabra = palabrasM2[state.palabraM2];
+  marcarOpcionesM2(palabra, true);
   if (contarError) establecerError(palabra);
   state.respuestaM2 = true;
   state.seleccionClase = "";
@@ -789,14 +1571,15 @@ function revelarRespuestaM2(contarError = true) {
   state.feedbackM2 = retroalimentacion("error_repetido", "Aquí está la decisión correcta y la razón. Sigue sin perder puntos.");
   celebrar(false);
   actualizarBarraParaMision();
-  abrirHoja(`${state.feedbackM2}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(obtenerPista(palabra, 4))}</div>`,
-    avanzarMision2, "Siguiente palabra →");
+  abrirHoja(`${state.feedbackM2}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(obtenerPista(palabra, 4))}</div>${mapaSilabico(palabra, true)}`,
+    avanzarMision2, "Siguiente palabra →", "answer");
 }
 
 function comprobarMision2() {
   if (state.respuestaM2 || state.resueltaM2) return;
   const palabra = palabrasM2[state.palabraM2];
   const acerto = state.seleccionClase === palabra.clase && state.seleccionTilde === palabra.lleva_tilde;
+  marcarOpcionesM2(palabra);
   if (acerto) {
     const anterior = state.puntaje;
     state.racha += 1;
@@ -810,7 +1593,7 @@ function comprobarMision2() {
     guardarProgreso({ palabraM2: state.palabraM2 });
     celebrar(true, state.puntaje - anterior, stage.querySelector(`[data-class="${state.seleccionClase}"]`));
     actualizarPuntaje(anterior);
-    abrirHoja(state.feedbackM2, avanzarMision2, "Siguiente palabra →");
+    abrirHoja(`${state.feedbackM2}${mapaSilabico(palabra, true)}`, avanzarMision2, "Siguiente palabra →", "ok");
   } else {
     const elegido = stage.querySelector(`[data-class="${state.seleccionClase}"]`);
     establecerError(palabra);
@@ -820,8 +1603,10 @@ function comprobarMision2() {
       state.seleccionTilde = null;
       state.feedbackM2 = retroalimentacion("error_leve", "Tienes otra oportunidad; usa la pista para afinar la decisión.");
       const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
+      actualizarMedidorPistas();
       celebrar(false, 0, elegido);
-      abrirHoja(`${state.feedbackM2}${pista}`);
+      const mapa = state.pistaM2 === 3 ? mapaSilabico(palabra) : "";
+      abrirHoja(`${state.feedbackM2}${pista}${mapa}`, null, "Volver a la actividad", "error");
     } else {
       revelarRespuestaM2(false);
     }
@@ -851,22 +1636,1614 @@ function avanzarMision2() {
 function renderizarFinMision2() {
   stage.innerHTML = `
     <section class="mission-end sticker">
-      <p class="kicker">PÁGINA 02 · CERRADA</p>
+      <p class="kicker">Página 2 · Cerrada</p>
       <h1 tabindex="-1">¡Corrección aprobada!</h1>
-      <p>Completaste la clasificación. Las siguientes páginas del diario llegarán pronto.</p>
-      ${retroalimentacion("mision_completada", `Sumaste ${state.puntaje} puntos. La redacción sigue con la siguiente misión.`)}
+      <p>Completaste la clasificación. Ahora toca crear tu propio manual de estilo.</p>
+      ${retroalimentacion("mision_completada", `Sumaste ${state.puntaje} puntos. En la siguiente página explicarás cómo decides si una palabra lleva tilde.`)}
     </section>`;
   actualizarBarraAccion("Abrir página 3 →", () => irA("mision3"));
   actualizarCabecera();
   terminarRender("mision2:completed");
 }
 
-/* 6. Misión 3-5, informe final y resumen histórico */
+/* 6. Misión 3: explicar y poner a prueba un método propio */
+function m3Posicion(palabra) {
+  const lugares = ["última", "penúltima", "antepenúltima", "anterior a la antepenúltima"];
+  const distancia = palabra.silabas.length - palabra.tonica - 1;
+  return lugares[Math.min(distancia, lugares.length - 1)];
+}
+
+function m3GrupoTerminacion(palabra) {
+  const letra = sinTildes(palabra.termina).toLocaleLowerCase("es-PE");
+  if ("aeiou".includes(letra)) return "vocal";
+  if (letra === "n" || letra === "s") return "ns";
+  return "consonante";
+}
+
+function m3TerminacionMarkup() {
+  return `<div class="m3-choices" role="group" aria-label="Tipo de terminación">
+    <button class="button button-primary" type="button" data-m3-ending="vocal">Vocal</button>
+    <button class="button button-primary" type="button" data-m3-ending="ns">N o s</button>
+    <button class="button button-primary" type="button" data-m3-ending="consonante">Otra consonante</button>
+  </div>`;
+}
+
+function m3CabeceraMarkup(tituloFase, indice, total) {
+  return `<header class="mission-heading">
+    <div>
+      <p class="kicker">Página 3 · Manual de estilo</p>
+      <h1 tabindex="-1">Semáforo de la tilde</h1>
+      <p class="m3-phase-label">${escaparHTML(tituloFase)}</p>
+    </div>
+    <span class="page-sticker">${indice + 1} / ${total}</span>
+  </header>`;
+}
+
+function m4CabeceraMarkup(tituloFase, indice, total) {
+  return `<header class="mission-heading">
+    <div>
+      <p class="kicker">Página 4 · Fe de erratas</p>
+      <h1 tabindex="-1">Fe de erratas</h1>
+      <p class="m4-phase-label">${escaparHTML(tituloFase)}</p>
+    </div>
+    <span class="page-sticker">${indice + 1} / ${total}</span>
+  </header>`;
+}
+
+function m3MostrarFeedback(tipo, explicacion, tono = tipo === "acierto" || tipo === "racha" ? "ok" : "error") {
+  abrirHoja(retroalimentacion(tipo, explicacion), cerrarHoja, "Volver al manual", tono);
+}
+
+function m3ContarError(palabra) {
+  establecerError(palabra);
+}
+
+function renderizarMision3() {
+  if (state.misionesCompletadas.includes("mision3")) {
+    renderizarFinMision3();
+    return;
+  }
+  if (state.m3Fase === "guiado") {
+    renderizarGuiadoM3();
+  } else if (state.m3Fase === "huecos") {
+    renderizarHuecosM3();
+  } else if (state.m3Fase === "construccion") {
+    renderizarConstruccionM3();
+  } else if (state.m3Fase === "texto") {
+    renderizarTextoM3();
+  } else if (state.m3Fase === "prueba") {
+    renderizarPruebaM3();
+  } else {
+    renderizarFinMision3();
+  }
+}
+
+function renderizarGuiadoM3() {
+  const palabra = buscarPalabra(m3GuiadoIdsActuales[state.m3Indice]);
+  const silabas = palabra.silabas.map((silaba, indice) =>
+    `<button class="button button-primary" type="button" data-m3-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`
+  ).join("");
+  const paso = state.m3Paso === 0
+    ? `<p class="m3-step">1. Separa en sílabas.</p>
+     <div class="m3-syllables" role="group" aria-label="Sílabas de ${escaparHTML(sinTildes(palabra.palabra))}">${silabas}</div>
+     <p class="m3-step">2. Toca la sílaba que suena con más fuerza.</p>`
+    : state.m3Paso === 1
+    ? `<p class="m3-step">3. Contando desde el final: última / penúltima / antepenúltima.</p>
+         ${mapaSilabico(palabra)}
+         <div class="m3-count">La fuerza cae en la ${escaparHTML(m3Posicion(palabra))}.</div>
+         <p class="m3-step">4. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`
+      : `<p class="m3-step">5. Resultado del semáforo</p>
+         <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
+         <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
+  stage.innerHTML = `<section class="mission-card sticker m3-card">
+    ${m3CabeceraMarkup("A) Guiado · sigue los pasos con la app.", state.m3Indice, m3GuiadoIdsActuales.length)}
+    <p class="phase-label">Sección: semáforo guiado</p>
+    <div class="m3-word"><small>PALABRA DEL BANCO</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
+    ${paso}
+  </section>`;
+
+  stage.querySelectorAll("[data-m3-tonic]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (Number(boton.dataset.m3Tonic) !== palabra.tonica) {
+        m3ContarError(palabra);
+        m3MostrarFeedback("error_leve", "Escucha cada parte despacio: la sílaba tónica es la que suena con más fuerza.");
+        return;
+      }
+      state.m3Paso = 1;
+      renderizarGuiadoM3();
+      m3MostrarFeedback("acierto", `¡La fuerza está en «${palabra.silabas[palabra.tonica]}»! Contando desde el final: ${m3Posicion(palabra)}.`, "ok");
+    });
+  });
+  stage.querySelectorAll("[data-m3-ending]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (boton.dataset.m3Ending !== m3GrupoTerminacion(palabra)) {
+        m3ContarError(palabra);
+        m3MostrarFeedback("error_leve", `Revisa la última letra de «${palabra.palabra}»: termina en «${palabra.termina}».`);
+        return;
+      }
+      state.m3Paso = 2;
+      renderizarGuiadoM3();
+      m3MostrarFeedback("acierto", `¡Bien observado! Termina en «${palabra.termina}». El resultado aparece en el semáforo.`, "ok");
+    });
+  });
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision3:guiado:${state.m3Indice}:${state.m3Paso}`);
+}
+
+function avanzarGuiadoM3() {
+  if (state.m3Paso !== 2) return;
+  state.m3Indice += 1;
+  state.m3Paso = 0;
+  if (state.m3Indice >= m3GuiadoIdsActuales.length) {
+    state.m3Fase = "huecos";
+    state.m3Indice = 0;
+  }
+  renderizarMision3();
+}
+
+function m3PosicionPorClase(clase) {
+  return {
+    aguda: "última",
+    grave: "penúltima",
+    esdrújula: "antepenúltima",
+    sobreesdrújula: "anterior a la antepenúltima"
+  }[clase];
+}
+
+function m3OpcionesClaseMarkup() {
+  return `<div class="m3-choices" role="group" aria-label="Clase de palabra">
+    ${CLASES.map((clase) => `<button class="button button-primary" type="button" data-m3-class="${escaparHTML(clase)}">${escaparHTML(claseBonita(clase))}</button>`).join("")}
+  </div>`;
+}
+
+function m3OpcionTildeMarkup() {
+  return `<div class="m3-choices" role="group" aria-label="Decisión de tilde">
+    <button class="button button-primary" type="button" data-m3-tilde="true">Sí lleva tilde</button>
+    <button class="button button-primary" type="button" data-m3-tilde="false">No lleva tilde</button>
+  </div>`;
+}
+
+function renderizarHuecosM3() {
+  const palabra = buscarPalabra(m3HuecosIdsActuales[state.m3Indice]);
+  let pasoMarkup = "";
+  if (state.m3Paso === 0) {
+    pasoMarkup = `<p class="m3-step">1. Paso tapado: separa en sílabas y ubica la tónica.</p>
+      <div class="m3-syllables" role="group" aria-label="Opciones de sílaba tónica">
+        ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-m3-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`).join("")}
+      </div>`;
+  } else if (state.m3Paso === 1) {
+    pasoMarkup = `<p class="m3-step">2. Paso tapado: cuenta desde el final y elige la clase.</p>${m3OpcionesClaseMarkup()}`;
+  } else if (state.m3Paso === 2) {
+    pasoMarkup = `<p class="m3-step">3. Paso tapado: ¿cómo termina la palabra?</p>${m3TerminacionMarkup()}`;
+  } else if (state.m3Paso === 3) {
+    pasoMarkup = `<p class="m3-step">4. Paso tapado: con esa clase y terminación, ¿lleva tilde?</p>${m3OpcionTildeMarkup()}`;
+  } else {
+    pasoMarkup = `<p class="m3-step">5. Semáforo completo</p>
+      <div class="m3-count">Contando desde el final: ${escaparHTML(m3Posicion(palabra))}.</div>
+      <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
+      <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
+  }
+  stage.innerHTML = `<section class="mission-card sticker m3-card">
+    ${m3CabeceraMarkup("B) Con huecos · completa las pistas que faltan.", state.m3Indice, m3HuecosIdsActuales.length)}
+    <p class="phase-label">Sección: arma el semáforo</p>
+    <div class="m3-word"><small>PALABRA NUEVA</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
+    ${pasoMarkup}
+  </section>`;
+
+  stage.querySelectorAll("[data-m3-tonic]").forEach((boton) => {
+    boton.addEventListener("click", () => validarHuecoM3(palabra, Number(boton.dataset.m3Tonic) === palabra.tonica));
+  });
+  stage.querySelectorAll("[data-m3-class]").forEach((boton) => {
+    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Class === palabra.clase));
+  });
+  stage.querySelectorAll("[data-m3-ending]").forEach((boton) => {
+    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Ending === m3GrupoTerminacion(palabra)));
+  });
+  stage.querySelectorAll("[data-m3-tilde]").forEach((boton) => {
+    boton.addEventListener("click", () => validarHuecoM3(palabra, (boton.dataset.m3Tilde === "true") === palabra.lleva_tilde));
+  });
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision3:huecos:${state.m3Indice}:${state.m3Paso}`);
+}
+
+function validarHuecoM3(palabra, correcto) {
+  if (!correcto) {
+    m3ContarError(palabra);
+    m3MostrarFeedback("error_leve", "Ese espacio todavía no encaja. Revisa la palabra y vuelve a probar; puedes intentarlo las veces que necesites.");
+    return;
+  }
+  state.m3Paso += 1;
+  renderizarHuecosM3();
+  const explicaciones = [
+    `¡Encontraste la sílaba tónica «${palabra.silabas[palabra.tonica]}»!`,
+    `¡Correcto! Desde el final, la fuerza cae en la ${m3Posicion(palabra)}.`,
+    `¡Bien! La palabra termina en «${palabra.termina}».`,
+    `¡El paso final encaja! ${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde.`
+  ];
+  m3MostrarFeedback("acierto", explicaciones[state.m3Paso - 1], "ok");
+}
+
+function avanzarHuecosM3() {
+  if (state.m3Paso !== 4) return;
+  state.m3Indice += 1;
+  state.m3Paso = 0;
+  if (state.m3Indice >= m3HuecosIdsActuales.length) {
+    state.m3Fase = "construccion";
+    state.m3Indice = 0;
+    state.m3Tablero = Array(M3_TARJETAS.length - 2).fill("");
+    state.m3TarjetaSeleccionada = "";
+    state.m3DiagramaCompleto = false;
+  }
+  renderizarMision3();
+}
+
+function renderizarConstruccionM3() {
+  const tarjetas = M3_TARJETAS.map((tarjeta) => {
+    const colocada = state.m3Tablero.includes(tarjeta.id);
+    return `<button class="button button-primary m3-card-token${colocada ? " is-placed" : ""}" type="button"
+      draggable="true" data-m3-card="${tarjeta.id}" aria-pressed="${state.m3TarjetaSeleccionada === tarjeta.id}">${escaparHTML(tarjeta.texto)}</button>`;
+  }).join("");
+  const grupos = M3_CASILLAS.map((grupo) => `<fieldset class="m3-slot-group">
+    <legend>${escaparHTML(grupo.titulo)}</legend>
+    <div class="m3-slots">${grupo.ids.map((idTarjeta) => {
+      const indice = M3_CASILLAS.slice(0, M3_CASILLAS.indexOf(grupo))
+        .reduce((total, anterior) => total + anterior.ids.length, 0) + grupo.ids.indexOf(idTarjeta);
+      const idEnCasilla = state.m3Tablero[indice];
+      const tarjeta = M3_TARJETAS.find((opcion) => opcion.id === idTarjeta);
+      const valor = idEnCasilla ? M3_TARJETAS.find((opcion) => opcion.id === idEnCasilla)?.texto : "";
+      return `<button class="m3-slot${idEnCasilla ? " is-filled" : ""}" type="button" data-m3-slot="${indice}"
+        aria-label="Casilla ${indice + 1}, ${escaparHTML(grupo.titulo)}${valor ? `: ${escaparHTML(valor)}` : ", vacía"}">
+        ${valor ? escaparHTML(valor) : `Casilla ${indice + 1}: toca o suelta una tarjeta`}
+      </button>`;
+    }).join("")}</div>
+  </fieldset>`).join("");
+  stage.innerHTML = `<section class="mission-card sticker m3-card m3-builder">
+    ${m3CabeceraMarkup("C) Construcción · arma el diagrama en el orden correcto.", 0, 1)}
+    <p class="m3-step">Toca una tarjeta y luego una casilla, o arrástrala. Los dos distractores no pertenecen al método.</p>
+    <div class="m3-card-pool" role="group" aria-label="Tarjetas para el diagrama">${tarjetas}</div>
+    <div class="m3-slots-area">${grupos}</div>
+  </section>`;
+
+  stage.querySelectorAll("[data-m3-card]").forEach((boton) => {
+    boton.addEventListener("click", () => seleccionarTarjetaM3(boton.dataset.m3Card));
+    boton.addEventListener("dragstart", (evento) => {
+      evento.dataTransfer.setData("text/plain", boton.dataset.m3Card);
+      evento.dataTransfer.effectAllowed = "move";
+    });
+  });
+  stage.querySelectorAll("[data-m3-slot]").forEach((casilla) => {
+    casilla.addEventListener("click", () => activarCasillaM3(Number(casilla.dataset.m3Slot)));
+    casilla.addEventListener("dragover", (evento) => evento.preventDefault());
+    casilla.addEventListener("drop", (evento) => {
+      evento.preventDefault();
+      colocarTarjetaM3(evento.dataTransfer.getData("text/plain"), Number(casilla.dataset.m3Slot));
+    });
+  });
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender("mision3:construccion");
+}
+
+function seleccionarTarjetaM3(id) {
+  if (state.m3DiagramaCompleto) return;
+  const indiceExistente = state.m3Tablero.indexOf(id);
+  if (indiceExistente !== -1) state.m3Tablero[indiceExistente] = "";
+  state.m3TarjetaSeleccionada = state.m3TarjetaSeleccionada === id ? "" : id;
+  actualizarTableroM3();
+}
+
+function activarCasillaM3(indice) {
+  if (state.m3DiagramaCompleto) return;
+  if (state.m3TarjetaSeleccionada) {
+    colocarTarjetaM3(state.m3TarjetaSeleccionada, indice);
+    return;
+  }
+  state.m3Tablero[indice] = "";
+  actualizarTableroM3();
+}
+
+function colocarTarjetaM3(id, indice) {
+  if (!id || state.m3DiagramaCompleto) return;
+  const casillaActual = state.m3Tablero.indexOf(id);
+  if (casillaActual !== -1) state.m3Tablero[casillaActual] = "";
+  state.m3Tablero[indice] = id;
+  state.m3TarjetaSeleccionada = "";
+  actualizarTableroM3();
+}
+
+function actualizarTableroM3() {
+  stage.querySelectorAll("[data-m3-card]").forEach((boton) => {
+    const id = boton.dataset.m3Card;
+    boton.classList.toggle("is-placed", state.m3Tablero.includes(id));
+    boton.setAttribute("aria-pressed", String(state.m3TarjetaSeleccionada === id));
+  });
+  stage.querySelectorAll("[data-m3-slot]").forEach((casilla) => {
+    const indice = Number(casilla.dataset.m3Slot);
+    const id = state.m3Tablero[indice];
+    const tarjeta = M3_TARJETAS.find((opcion) => opcion.id === id);
+    casilla.textContent = tarjeta ? tarjeta.texto : `Casilla ${indice + 1}: toca o suelta una tarjeta`;
+    casilla.classList.toggle("is-filled", Boolean(tarjeta));
+    casilla.setAttribute("aria-label", `Casilla ${indice + 1}${tarjeta ? `: ${tarjeta.texto}` : ", vacía"}`);
+  });
+  actualizarBarraParaMision();
+}
+
+function validarDiagramaM3() {
+  if (state.m3Tablero.some((id) => !id)) return;
+  const esperado = M3_CASILLAS.flatMap((grupo) => grupo.ids);
+  if (!state.m3Tablero.every((id, indice) => id === esperado[indice])) {
+    m3MostrarFeedback("error_leve", "Hay tarjetas que todavía no encajan o se coló un distractor. Revisa el orden y las casillas con calma.");
+    return;
+  }
+  state.m3DiagramaCompleto = true;
+  actualizarBarraParaMision();
+  m3MostrarFeedback("acierto", "¡Diagrama aprobado! Primero separas, luego ubicas la fuerza, cuentas desde el final y aplicas la regla de la clase.", "ok");
+}
+
+function vaciarDiagramaM3() {
+  if (state.m3DiagramaCompleto) return;
+  state.m3Tablero = Array(M3_TARJETAS.length - 2).fill("");
+  state.m3TarjetaSeleccionada = "";
+  actualizarTableroM3();
+}
+
+function avanzarAlTextoM3() {
+  if (!state.m3DiagramaCompleto) return;
+  state.m3Fase = "texto";
+  state.m3Indice = 0;
+  const texto = textoManualM3();
+  state.m3TextoValido = evaluarTextoManualM3(texto).cantidad >= MIN_PALABRAS_MANUAL_M3;
+  renderizarMision3();
+}
+
+function textoManualM3() {
+  const textos = perfilActual()?.textos;
+  return textos && typeof textos.manual === "string" ? textos.manual : "";
+}
+
+function evaluarTextoManualM3(texto) {
+  const normalizado = texto.toLocaleLowerCase("es-PE").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const palabras = texto.trim() ? texto.trim().split(/\s+/).filter(Boolean).length : 0;
+  return {
+    cantidad: palabras,
+    conectores: ["primero", "luego", "despues", "finalmente"].every((conector) =>
+      new RegExp(`\\b${conector}\\b`).test(normalizado)
+    ),
+    tonica: /\bsilaba\s+tonica\b/.test(normalizado),
+    clases: ["aguda", "grave", "esdrujula", "sobreesdrujula"].every((clase) => new RegExp(`\\b${clase}s?\\b`).test(normalizado)),
+    terminacion: /\b(termina|terminan|terminacion|terminaciones|vocal|consonante|final)\b/.test(normalizado)
+  };
+}
+
+function renderizarTextoM3() {
+  const texto = textoManualM3();
+  const revision = evaluarTextoManualM3(texto);
+  const checklist = [
+    ["conectores", "Usa conectores de secuencia (primero, luego, después, finalmente)."],
+    ["tonica", "Menciona la sílaba tónica."],
+    ["clases", "Menciona las cuatro clases de palabras."],
+    ["terminacion", "Menciona la terminación de la palabra."]
+  ].map(([clave, etiqueta]) => `<li data-manual-check="${clave}" aria-checked="${revision[clave]}">${revision[clave] ? "✓" : "○"} ${etiqueta}</li>`).join("");
+  stage.innerHTML = `<section class="mission-card sticker m3-card m3-writing-card">
+    ${m3CabeceraMarkup("D) Texto instructivo · escribe tu propio método.", 0, 1)}
+    <div class="m3-writing-layout">
+      <div class="m3-writing-editor">
+        <label class="m3-step" for="m3-manual-text">Explícale a un compañero de primero cómo saber si una palabra lleva tilde.</label>
+        <p class="helper-note">Puedes escribirlo como una receta: indica qué haces primero, cómo encuentras la sílaba tónica, cómo nombras la clase y qué revisas al final de la palabra.</p>
+        <textarea id="m3-manual-text" class="m3-textarea" maxlength="4000" aria-describedby="m3-word-count m3-check-note m3-writing-guide">${escaparHTML(texto)}</textarea>
+        <p id="m3-word-count" class="attempt-note">${revision.cantidad} palabras · Mínimo: ${MIN_PALABRAS_MANUAL_M3}</p>
+      </div>
+      <aside class="m3-writing-support" aria-label="Guía para revisar tu explicación">
+        <p id="m3-writing-guide" class="helper-note">Guía: usa «primero», «luego», «después» y «finalmente»; explica agudas, graves, esdrújulas y sobreesdrújulas, y menciona vocal, n o s.</p>
+        <p id="m3-check-note" class="helper-note">La lista se marca sola y no tiene nota. Puedes reescribir cuantas veces quieras.</p>
+        <ul class="m3-checklist" aria-label="Lista de verificación">${checklist}</ul>
+      </aside>
+    </div>
+  </section>`;
+  const area = stage.querySelector("#m3-manual-text");
+  area.addEventListener("input", () => {
+    const perfil = perfilActual();
+    if (!perfil) return;
+    perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+    perfil.textos.manual = area.value;
+    perfil.ultimaVez = new Date().toISOString();
+    guardarStore();
+    const datos = evaluarTextoManualM3(area.value);
+    state.m3TextoValido = datos.cantidad >= MIN_PALABRAS_MANUAL_M3;
+    stage.querySelector("#m3-word-count").textContent = `${datos.cantidad} palabras · Mínimo: ${MIN_PALABRAS_MANUAL_M3}`;
+    stage.querySelectorAll("[data-manual-check]").forEach((item) => {
+      const cumple = Boolean(datos[item.dataset.manualCheck]);
+      item.setAttribute("aria-checked", String(cumple));
+      item.textContent = `${cumple ? "✓" : "○"} ${item.textContent.replace(/^[✓○]\s*/, "")}`;
+    });
+    actualizarBarraParaMision();
+  });
+  actualizarCabecera();
+  state.m3TextoValido = revision.cantidad >= MIN_PALABRAS_MANUAL_M3;
+  actualizarBarraParaMision();
+  terminarRender("mision3:texto");
+}
+
+function iniciarPruebaM3() {
+  if (!state.m3TextoValido) return;
+  state.m3Fase = "prueba";
+  state.m3Indice = 0;
+  state.m3Clase = "";
+  state.m3Tilde = null;
+  state.m3Resuelta = false;
+  renderizarMision3();
+}
+
+function renderizarPruebaM3() {
+  const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
+  const texto = textoManualM3();
+  const clases = CLASES.map((clase) => `<button class="button button-primary" type="button" data-m3-test-class="${escaparHTML(clase)}" aria-pressed="${state.m3Clase === clase}">${escaparHTML(claseBonita(clase))}</button>`).join("");
+  const tilde = [true, false].map((valor) => `<button class="button button-primary" type="button" data-m3-test-tilde="${valor}" aria-pressed="${state.m3Tilde === valor}">${valor ? "Sí lleva tilde" : "No lleva tilde"}</button>`).join("");
+  stage.innerHTML = `<section class="mission-card sticker m3-card">
+    ${m3CabeceraMarkup("E) Prueba de tu método · úsalo con palabras nuevas.", state.m3Indice, m3PruebaIdsActuales.length)}
+    <div class="m3-test-layout">
+      <p class="m3-step">Aplica los pasos que explicaste. Tu texto sigue visible para consultarlo.</p>
+      <aside class="m3-method-panel"><strong>Tu método</strong><p>${escaparHTML(texto)}</p></aside>
+      <div class="m3-word"><small>PALABRA NUEVA, SIN TILDE</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
+      <fieldset class="choice-group">
+        <legend><span class="step-badge">1</span>Clasifica la palabra</legend>
+        <div class="m3-class-grid">${clases}</div>
+      </fieldset>
+      <fieldset class="choice-group">
+        <legend><span class="step-badge">2</span>¿Lleva tilde?</legend>
+        <div class="m3-class-grid">${tilde}</div>
+      </fieldset>
+    </div>
+  </section>`;
+  stage.querySelectorAll("[data-m3-test-class]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (state.m3Resuelta) return;
+      state.m3Clase = boton.dataset.m3TestClass;
+      actualizarSeleccionPruebaM3();
+    });
+  });
+  stage.querySelectorAll("[data-m3-test-tilde]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (state.m3Resuelta) return;
+      state.m3Tilde = boton.dataset.m3TestTilde === "true";
+      actualizarSeleccionPruebaM3();
+    });
+  });
+  actualizarCabecera();
+  actualizarSeleccionPruebaM3();
+  terminarRender(`mision3:prueba:${state.m3Indice}`);
+}
+
+function actualizarSeleccionPruebaM3() {
+  stage.querySelectorAll("[data-m3-test-class]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", String(boton.dataset.m3TestClass === state.m3Clase));
+    boton.disabled = state.m3Resuelta;
+  });
+  stage.querySelectorAll("[data-m3-test-tilde]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", String((boton.dataset.m3TestTilde === "true") === state.m3Tilde));
+    boton.disabled = state.m3Resuelta;
+  });
+  actualizarBarraParaMision();
+}
+
+function comprobarPruebaM3() {
+  if (state.m3Resuelta || !state.m3Clase || state.m3Tilde === null) return;
+  const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
+  if (state.m3Clase !== palabra.clase || state.m3Tilde !== palabra.lleva_tilde) {
+    m3ContarError(palabra);
+    m3MostrarFeedback("error_leve", "Compara tu decisión con los pasos de tu método y vuelve a intentarlo.");
+    return;
+  }
+  state.m3Resuelta = true;
+  celebrar(true);
+  actualizarSeleccionPruebaM3();
+  m3MostrarFeedback("acierto", `${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`, "ok");
+}
+
+function avanzarPruebaM3() {
+  if (!state.m3Resuelta) return;
+  state.m3Indice += 1;
+  state.m3Clase = "";
+  state.m3Tilde = null;
+  state.m3Resuelta = false;
+  if (state.m3Indice >= m3PruebaIdsActuales.length) {
+    state.m3Fase = "fin";
+    completarMision("mision3");
+    renderizarFinMision3();
+    return;
+  }
+  renderizarPruebaM3();
+}
+
+function renderizarFinMision3() {
+  stage.innerHTML = `<section class="mission-end sticker">
+    <p class="kicker">Página 3 · Cerrada</p>
+    <h1 tabindex="-1">¡Manual aprobado!</h1>
+    <p>Construiste un método, lo explicaste con tus palabras y lo probaste con palabras nuevas.</p>
+    ${retroalimentacion("mision_completada", "Tu explicación ahora puede ayudar a otra persona a revisar la tildación.")}
+  </section>`;
+  actualizarCabecera();
+  actualizarBarraAccion("Abrir página 4 →", () => irA("mision4"));
+  terminarRender("mision3:completed");
+}
+
+/* 7. Misión 4: detectar, corregir y producir tildes en contexto */
+function paresM4Actuales() {
+  const pares = window.PARES_MINIMOS;
+  return state.modoBreve
+    ? pares.filter((par) => M4_PARES_BREVES.includes(par.id))
+    : pares;
+}
+
+function parM4Actual() {
+  return paresM4Actuales()[state.m4Indice];
+}
+
+function formaM4(par, forma) {
+  return { forma, ...par.datosFormas[forma] };
+}
+
+function reglaM4(palabra) {
+  if (palabra.clase === "aguda") return palabra.lleva_tilde ? "aguda-con-tilde" : "aguda-sin-tilde";
+  if (palabra.clase === "grave") return palabra.lleva_tilde ? "grave-con-tilde" : "grave-sin-tilde";
+  return palabra.clase === "esdrújula" ? "esdrujula-siempre" : "sobreesdrujula-siempre";
+}
+
+const REGLAS_M4 = [
+  { id: "aguda-con-tilde", texto: "Aguda: tilde si termina en vocal, n o s." },
+  { id: "aguda-sin-tilde", texto: "Aguda: sin tilde si termina en otra consonante." },
+  { id: "grave-con-tilde", texto: "Grave: tilde si NO termina en vocal, n ni s." },
+  { id: "grave-sin-tilde", texto: "Grave: sin tilde si termina en vocal, n o s." },
+  { id: "esdrujula-siempre", texto: "Esdrújula: siempre lleva tilde." },
+  { id: "sobreesdrujula-siempre", texto: "Sobreesdrújula: siempre lleva tilde." }
+];
+
+function m4MapaFormasMarkup(par) {
+  return `<div class="m4-form-analysis" aria-label="Sílabas tónicas y clases de las formas">
+    ${par.formas.map((forma) => {
+    const palabra = formaM4(par, forma);
+    return `<article>
+        <strong>${escaparHTML(forma)}</strong>
+        ${mapaSilabico({ palabra: forma, silabas: palabra.silabas, tonica: palabra.tonica }, false)}
+        <small>${claseBonita(palabra.clase)}</small>
+      </article>`;
+  }).join("")}
+  </div>`;
+}
+
+function renderizarParesM4() {
+  const pares = paresM4Actuales();
+  if (state.m4Indice >= pares.length) {
+    state.m4Parte = "texto";
+    state.m4Indice = 0;
+    state.m4TargetId = "";
+    guardarProgreso();
+    renderizarMision4();
+    return;
+  }
+  const par = parM4Actual();
+  const hueco = escaparHTML(par.frase).replace("______", '<span class="m4-gap" aria-label="espacio en blanco">______</span>');
+  const opciones = par.formas.map((forma) => `<button class="button button-primary" type="button" data-m4-pair="${escaparHTML(forma)}"
+    aria-pressed="${state.m4Seleccion === forma}" ${state.m4Resuelta || state.m4Respuesta ? "disabled" : ""}>${escaparHTML(forma)}</button>`).join("");
+  stage.innerHTML = `<section class="mission-card sticker m4-card">
+    ${m4CabeceraMarkup("A) Pares mínimos · elige la forma que encaja con el sentido.", state.m4Indice, pares.length)}
+    <p class="m4-intro">Lee la frase completa. Las tres formas se parecen, pero el contexto ayuda a decidir.</p>
+    <div class="m4-layout">
+      <section class="m4-panel">
+        <h2>¿Qué forma completa el titular?</h2>
+        <p class="m4-prompt">${hueco}</p>
+        <div class="m4-options" role="group" aria-label="Formas para completar la frase">${opciones}</div>
+        ${state.m4Resuelta || state.m4Respuesta ? m4MapaFormasMarkup(par) : ""}
+      </section>
+      <aside class="m4-panel">
+        <h2>Lee el sentido</h2>
+        <p class="m4-hint-note">${escaparHTML(par.pistaSentido)}</p>
+        <p class="m4-progress">Frase ${state.m4Indice + 1} de ${pares.length} · Pistas: ${state.m4Pista} de 3</p>
+        <p class="helper-note">Después de acertar verás la sílaba tónica y la clase de cada forma.</p>
+      </aside>
+    </div>
+  </section>`;
+  stage.querySelectorAll("[data-m4-pair]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (state.m4Resuelta || state.m4Respuesta) return;
+      state.m4Seleccion = boton.dataset.m4Pair;
+      stage.querySelectorAll("[data-m4-pair]").forEach((opcion) => {
+        opcion.setAttribute("aria-pressed", String(opcion === boton));
+      });
+      actualizarBarraParaMision();
+    });
+  });
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision4:pares:${state.m4Indice}`);
+}
+
+function comprobarParMinimoM4() {
+  if (state.m4Resuelta || state.m4Respuesta || !state.m4Seleccion) return;
+  const par = parM4Actual();
+  if (state.m4Seleccion === par.correcta) {
+    const correcta = formaM4(par, par.correcta);
+    const puntosAnteriores = state.puntaje;
+    state.racha += 1;
+    state.mejorRacha = Math.max(state.mejorRacha, state.racha);
+    state.puntaje += [15, 12, 9, 6][state.m4Pista];
+    state.m4Resuelta = true;
+    guardarProgreso();
+    celebrar(true, state.puntaje - puntosAnteriores, stage.querySelector(`[data-m4-pair="${CSS.escape(state.m4Seleccion)}"]`));
+    actualizarPuntaje(puntosAnteriores);
+    renderizarParesM4();
+    abrirHoja(`${retroalimentacion(tipoAcierto(), `¡Encaja con el sentido! «${par.correcta}» completa la frase. Mira cómo cambia la fuerza de voz en las tres formas.`)}${mapaSilabico({ palabra: correcta.forma, silabas: correcta.silabas, tonica: correcta.tonica }, true)}`,
+      avanzarParMinimoM4, "Siguiente frase →", "ok");
+    return;
+  }
+  registrarErrorM4(formaM4(par, par.correcta));
+  state.m4ErrorContado = true;
+  state.m4Seleccion = "";
+  if (state.m4Pista < 3) {
+    renderizarParesM4();
+    avanzarPistaM4();
+    return;
+  }
+  revelarRespuestaM4(false);
+}
+
+function avanzarParMinimoM4() {
+  if (!state.m4Resuelta && !state.m4Respuesta) return;
+  cerrarHoja();
+  state.m4Indice += 1;
+  resetearIntentoM4();
+  if (state.m4Indice >= paresM4Actuales().length) {
+    state.m4Parte = "texto";
+    state.m4Indice = 0;
+  }
+  guardarProgreso();
+  renderizarMision4();
+}
+
+function listaErroresTextoM4() {
+  return window.TEXTO_FE_ERRATAS.lineas.flat()
+    .filter((item) => typeof item === "object" && item.error);
+}
+
+function obtenerErrorTextoM4(id) {
+  return listaErroresTextoM4().find((item) => item.id === id);
+}
+
+function erroresPendientesTextoM4() {
+  return listaErroresTextoM4().filter((item) => !state.m4Reparadas.includes(item.id));
+}
+
+function renderizarNoticiaM4() {
+  const reparadas = new Set(state.m4Reparadas);
+  return `<section class="m4-news" aria-label="Noticia escolar para corregir">
+    <h2>${escaparHTML(window.TEXTO_FE_ERRATAS.titulo)}</h2>
+    ${window.TEXTO_FE_ERRATAS.lineas.map((linea, indice) => `<p class="m4-news-line"><strong>${indice + 1}.</strong> ${linea.map((item) => {
+    if (typeof item === "string") return escaparHTML(item);
+    if (!item.error) return `<span class="m4-word-protected" title="Esta palabra ya está bien escrita y no se modifica">${escaparHTML(item.t)}</span>`;
+    const corregida = reparadas.has(item.id);
+    const texto = corregida ? item.correcta : item.t;
+    return `<button class="m4-word-error" type="button" data-m4-word="${escaparHTML(item.id)}" data-fixed="${corregida}" aria-pressed="${state.m4TargetId === item.id}" ${corregida ? "disabled" : ""}>${escaparHTML(texto)}</button>`;
+  }).join("")}</p>`).join("")}
+  </section>`;
+}
+
+function panelCorreccionM4() {
+  const target = obtenerErrorTextoM4(state.m4TargetId);
+  if (!target) {
+    const pendientes = erroresPendientesTextoM4().length;
+    return `<aside class="m4-empty-panel">
+      <h2>${pendientes ? "Elige una palabra para revisar" : "¡Noticia revisada!"}</h2>
+      <p>${pendientes
+      ? "Toca una palabra marcada y decide si lleva tilde y qué regla explica el caso."
+      : "Ya corregiste las ocho palabras. Las dos palabras subrayadas en verde estaban bien desde el inicio."}</p>
+    </aside>`;
+  }
+  const tildeOpciones = [
+    { value: "true", text: "Sí lleva tilde" },
+    { value: "false", text: "No lleva tilde" }
+  ].map((opcion) => `<button class="button button-primary" type="button" data-m4-tilde="${opcion.value}"
+    aria-pressed="${String(state.m4SeleccionTilde) === opcion.value}" ${state.m4Resuelta || state.m4Respuesta ? "disabled" : ""}>${opcion.text}</button>`).join("");
+  const reglas = REGLAS_M4.map((regla) => `<button class="button button-primary" type="button" data-m4-rule="${regla.id}"
+    aria-pressed="${state.m4Regla === regla.id}" ${state.m4Resuelta || state.m4Respuesta ? "disabled" : ""}>${escaparHTML(regla.texto)}</button>`).join("");
+  return `<aside class="m4-panel" aria-label="Panel de corrección">
+    <h2>¿Lleva tilde? ¿Por qué?</h2>
+    <p class="m4-selected-word">${escaparHTML(state.m4Resuelta || state.m4Respuesta ? target.correcta : target.t)}</p>
+    <div class="m4-tilde-options" role="group" aria-label="Decide si lleva tilde">${tildeOpciones}</div>
+    <div class="m4-rule-group">
+      <strong>Elige la regla que lo explica:</strong>
+      <div class="m4-rules" role="group" aria-label="Reglas de tildación">${reglas}</div>
+    </div>
+    <p class="m4-progress">Palabras corregidas: ${state.m4Reparadas.length} de ${listaErroresTextoM4().length} · Pistas: ${state.m4Pista} de 3</p>
+    ${state.m4Resuelta || state.m4Respuesta
+      ? `<p class="m4-hint-note">${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</p>${mapaSilabico(palabraCorregidaM4(target), true)}`
+      : ""}
+  </aside>`;
+}
+
+function renderizarCorreccionTextoM4() {
+  stage.innerHTML = `<section class="mission-card sticker m4-card">
+    ${m4CabeceraMarkup("B) Corrige la noticia", state.m4Reparadas.length, listaErroresTextoM4().length)}
+    <p class="m4-intro">Hay ocho errores de tildación y dos palabras correctas que no debes tocar. Selecciona una palabra marcada.</p>
+    <p class="m4-progress">Corregidas: ${state.m4Reparadas.length} de ${listaErroresTextoM4().length}</p>
+    <div class="m4-news-layout">
+      ${renderizarNoticiaM4()}
+      ${panelCorreccionM4()}
+    </div>
+  </section>`;
+  stage.querySelectorAll("[data-m4-word]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      state.m4TargetId = boton.dataset.m4Word;
+      resetearIntentoM4();
+      renderizarCorreccionTextoM4();
+    });
+  });
+  stage.querySelectorAll("[data-m4-tilde]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      state.m4SeleccionTilde = boton.dataset.m4Tilde === "true";
+      stage.querySelectorAll("[data-m4-tilde]").forEach((opcion) => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+      actualizarBarraParaMision();
+    });
+  });
+  stage.querySelectorAll("[data-m4-rule]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      state.m4Regla = boton.dataset.m4Rule;
+      stage.querySelectorAll("[data-m4-rule]").forEach((opcion) => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+      actualizarBarraParaMision();
+    });
+  });
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision4:texto:${state.m4Reparadas.length}:${state.m4TargetId}`);
+}
+
+function palabraCorregidaM4(target) {
+  return {
+    palabra: target.correcta,
+    clase: target.clase,
+    lleva_tilde: target.lleva_tilde,
+    silabas: target.silabas,
+    tonica: target.tonica,
+    termina: target.correcta.slice(-1)
+  };
+}
+
+function textoProduceM4() {
+  const perfil = perfilActual();
+  return typeof perfil?.textos?.feErratasPropia === "string" ? perfil.textos.feErratasPropia : "";
+}
+
+function contieneFormaExacta(texto, forma) {
+  return (String(texto).toLocaleLowerCase("es-PE").match(/\p{L}+/gu) || [])
+    .includes(forma.toLocaleLowerCase("es-PE"));
+}
+
+function renderizarProduceM4() {
+  const par = window.PARES_MINIMOS.find((item) => item.id === "practica-pasado");
+  if (state.m4ProducePaso === "reto") {
+    const frase = escaparHTML(state.m4TextoProduce).replace(/\p{L}+/gu, (palabra) =>
+      palabra.toLocaleLowerCase("es-PE") === "practicó" ? '<span class="m4-gap">______</span>' : palabra
+    );
+    stage.innerHTML = `<section class="mission-card sticker m4-card">
+      ${m4CabeceraMarkup("C) Produce · pon una forma en una oración propia.", 0, 1)}
+      <p class="m4-intro">Ahora otra persona lee tu oración y elige qué forma completa el espacio.</p>
+      <div class="m4-layout">
+        <section class="m4-panel">
+          <h2>Tu oración convertida en reto</h2>
+          <p class="m4-own-sentence">${frase}</p>
+          <p class="m4-hint-note">¿Qué forma escribiste exactamente en tu oración?</p>
+          <div class="m4-options" role="group" aria-label="Opciones para completar tu oración">
+            ${par.formas.map((forma) => `<button class="button button-primary" type="button" data-m4-pair="${escaparHTML(forma)}" aria-pressed="${state.m4Seleccion === forma}">${escaparHTML(forma)}</button>`).join("")}
+          </div>
+        </section>
+        <aside class="m4-panel">
+          <h2>Oración original</h2>
+          <p class="m4-own-sentence">${escaparHTML(state.m4TextoProduce)}</p>
+          <p class="helper-note">El reto se acepta si tu oración contiene exactamente la forma «practicó», con la tilde donde corresponde.</p>
+        </aside>
+      </div>
+    </section>`;
+    stage.querySelectorAll("[data-m4-pair]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        state.m4Seleccion = boton.dataset.m4Pair;
+        stage.querySelectorAll("[data-m4-pair]").forEach((opcion) => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+        actualizarBarraParaMision();
+      });
+    });
+  } else {
+    stage.innerHTML = `<section class="mission-card sticker m4-card">
+      ${m4CabeceraMarkup("C) Produce · escribe una oración propia.", 0, 1)}
+      <div class="m4-layout">
+        <section class="m4-panel">
+          <h2>Usa exactamente «practicó»</h2>
+          <p class="m4-intro">Escribe una oración que ayude a otra persona a entender el sentido de esa forma.</p>
+          <label class="m3-step" for="m4-own-sentence">Tu oración</label>
+          <textarea id="m4-own-sentence" class="m4-produced" maxlength="300" aria-describedby="m4-produce-note">${escaparHTML(state.m4TextoProduce)}</textarea>
+          <p id="m4-produce-note" class="m4-progress">La forma «practicó» debe aparecer completa, con tilde y como palabra independiente.</p>
+        </section>
+        <aside class="m4-panel">
+          <h2>Al publicar, se crea un ejercicio con hueco</h2>
+          <p class="m4-own-sentence">Ayer, el equipo ______ para el torneo escolar.</p>
+          <p class="helper-note">La otra persona elegirá entre práctica / practica / practicó.</p>
+        </aside>
+      </div>
+    </section>`;
+    const area = stage.querySelector("#m4-own-sentence");
+    area.addEventListener("input", () => {
+      state.m4TextoProduce = area.value;
+      const perfil = perfilActual();
+      if (perfil) {
+        perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+        perfil.textos.feErratasPropia = area.value;
+        guardarStore();
+      }
+      actualizarBarraParaMision();
+    });
+  }
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision4:produce:${state.m4ProducePaso}`);
+}
+
+function prepararRetoProduceM4() {
+  if (!contieneFormaExacta(state.m4TextoProduce, "practicó")) return;
+  state.m4ProducePaso = "reto";
+  state.m4Seleccion = "";
+  guardarProgreso();
+  renderizarProduceM4();
+}
+
+function comprobarRetoProduceM4() {
+  if (state.m4ProduceResuelta || !state.m4Seleccion) return;
+  if (state.m4Seleccion === "practicó") {
+    const anterior = state.puntaje;
+    state.puntaje += 15;
+    state.racha += 1;
+    state.mejorRacha = Math.max(state.mejorRacha, state.racha);
+    state.m4ProduceResuelta = true;
+    guardarProgreso();
+    actualizarPuntaje(anterior);
+    renderizarProduceM4();
+    abrirHoja(`${retroalimentacion(tipoAcierto(), "¡El hueco conserva la forma exacta que escribiste! La tilde ayuda a distinguirla de práctica y practica.")}${m4MapaFormasMarkup(parM4Produccion())}`,
+      terminarMision4, "Cerrar misión →", "ok");
+    return;
+  }
+  const par = parM4Produccion();
+  registrarErrorM4(formaM4(par, state.m4Seleccion));
+  state.m4Seleccion = "";
+  renderizarProduceM4();
+  abrirHoja(retroalimentacion("error_leve", "Casi. Compara el sentido de la oración con las tres formas y vuelve a elegir."),
+    null, "Volver al reto", "error");
+}
+
+function parM4Produccion() {
+  return window.PARES_MINIMOS.find((item) => item.id === "practica-pasado");
+}
+
+function pasarAProduceM4() {
+  if (erroresPendientesTextoM4().length) return;
+  state.m4Parte = "produce";
+  state.m4ProducePaso = "redactar";
+  state.m4TextoProduce = textoProduceM4();
+  state.m4ProduceResuelta = false;
+  guardarProgreso();
+  renderizarMision4();
+}
+
+function terminarMision4() {
+  cerrarHoja();
+  state.m4Parte = "fin";
+  completarMision("mision4");
+  renderizarFinMision4();
+}
+
+function renderizarFinMision4() {
+  stage.innerHTML = `<section class="mission-end sticker">
+    <p class="kicker">Página 4 · Cerrada</p>
+    <h1 tabindex="-1">¡Fe de erratas aprobada!</h1>
+    <p>Leíste el contexto, justificaste las tildes y creaste un reto propio para otra persona.</p>
+    ${retroalimentacion("mision_completada", `Corregiste ${listaErroresTextoM4().length} errores y practicaste cómo cambia el sentido con la sílaba tónica.`)}
+  </section>`;
+  actualizarCabecera();
+  actualizarBarraAccion("Abrir página 5 →", () => irA("mision5"));
+  terminarRender("mision4:completed");
+}
+
+function renderizarMision4() {
+  if (state.misionesCompletadas.includes("mision4") && !DEMO) {
+    renderizarFinMision4();
+    return;
+  }
+  if (state.m4Parte === "pares") renderizarParesM4();
+  else if (state.m4Parte === "texto") renderizarCorreccionTextoM4();
+  else if (state.m4Parte === "produce") renderizarProduceM4();
+  else renderizarFinMision4();
+  document.querySelector("#stage").scrollTop = 0;
+}
+
+function resetearIntentoM4() {
+  state.m4Pista = 0;
+  state.m4Resuelta = false;
+  state.m4Respuesta = false;
+  state.m4Seleccion = "";
+  state.m4SeleccionTilde = null;
+  state.m4Regla = "";
+  state.m4ErrorContado = false;
+}
+
+function registrarErrorM4(palabra) {
+  establecerError(palabra);
+  state.m4ErrorContado = true;
+}
+
+function pistaActualM4() {
+  if (state.m4Parte === "pares") {
+    const par = parM4Actual();
+    return [
+      "Lee la frase completa y piensa qué sentido necesita.",
+      "Fíjate quién realiza la acción y cuándo ocurre.",
+      par.pistaSentido
+    ][state.m4Pista - 1];
+  }
+  const target = state.m4Parte === "texto"
+    ? obtenerErrorTextoM4(state.m4TargetId)
+    : palabraCorregidaM4({ ...parM4Produccion().datosFormas.practicó, correcta: "practicó" });
+  if (!target) return "Vuelve a leer la frase con atención.";
+  if (state.m4Pista === 1) return "Lee el contexto y pronuncia la palabra despacio.";
+  if (state.m4Pista === 2) return obtenerPista({ clase: target.clase }, 2);
+  return `La sílaba que suena con más fuerza es «${target.silabas[target.tonica]}».`;
+}
+
+function abrirPistaM4() {
+  const tipo = state.m4Pista >= 3 ? "error_repetido" : "error_leve";
+  abrirHoja(`${retroalimentacion(tipo, "Una pista amable para ayudarte a mirar el contexto.")}<div class="hint-card"><strong>Pista ${state.m4Pista} de 3</strong>${escaparHTML(pistaActualM4())}</div>`,
+    null, "Volver a la actividad", "hint");
+}
+
+function avanzarPistaM4() {
+  if (state.m4Pista >= 3 || state.m4Resuelta || state.m4Respuesta) return;
+  state.m4Pista += 1;
+  abrirPistaM4();
+}
+
+function revelarRespuestaM4(contarError = true) {
+  if (state.m4Resuelta || state.m4Respuesta) return;
+  if (contarError && !state.m4ErrorContado) {
+    if (state.m4Parte === "pares") {
+      const par = parM4Actual();
+      registrarErrorM4(formaM4(par, par.correcta));
+    } else {
+      const target = obtenerErrorTextoM4(state.m4TargetId);
+      if (target) registrarErrorM4(target);
+    }
+  }
+  state.m4Respuesta = true;
+  if (state.m4Parte === "pares") {
+    const par = parM4Actual();
+    renderizarParesM4();
+    abrirHoja(`${retroalimentacion("error_repetido", "Ya tienes la respuesta y el sentido que la acompaña. Continúa cuando quieras.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(par.correcta)} completa la frase.</div>${m4MapaFormasMarkup(par)}`,
+      avanzarParMinimoM4, "Siguiente frase →", "answer");
+  } else if (state.m4Parte === "texto") {
+    const target = obtenerErrorTextoM4(state.m4TargetId);
+    if (!target) return;
+    state.m4Resuelta = true;
+    state.m4Reparadas = [...new Set([...state.m4Reparadas, target.id])];
+    guardarProgreso();
+    renderizarCorreccionTextoM4();
+    abrirHoja(`${retroalimentacion("error_repetido", "Encontraste una palabra difícil; aquí tienes la corrección y su razón.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(target.t)} → ${escaparHTML(target.correcta)}. ${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</div>${mapaSilabico(palabraCorregidaM4(target), true)}`,
+      avanzarCorreccionTextoM4, "Siguiente palabra →", "answer");
+  }
+}
+
+function comprobarCorreccionTextoM4() {
+  if (state.m4Resuelta || state.m4Respuesta) return;
+  const target = obtenerErrorTextoM4(state.m4TargetId);
+  if (!target || state.m4SeleccionTilde === null || !state.m4Regla) return;
+  if (state.m4SeleccionTilde === target.lleva_tilde && state.m4Regla === reglaM4(target)) {
+    const anterior = state.puntaje;
+    state.puntaje += [15, 12, 9, 6][state.m4Pista];
+    state.racha += 1;
+    state.mejorRacha = Math.max(state.mejorRacha, state.racha);
+    state.m4Resuelta = true;
+    state.m4Reparadas = [...new Set([...state.m4Reparadas, target.id])];
+    guardarProgreso();
+    actualizarPuntaje(anterior);
+    renderizarCorreccionTextoM4();
+    abrirHoja(`${retroalimentacion(tipoAcierto(), `¡Corrección lista! «${target.correcta}»: ${explicaTilde(palabraCorregidaM4(target))}`)}${mapaSilabico(palabraCorregidaM4(target), true)}`,
+      avanzarCorreccionTextoM4, "Siguiente palabra →", "ok");
+    return;
+  }
+  registrarErrorM4(target);
+  state.m4SeleccionTilde = null;
+  state.m4Regla = "";
+  if (state.m4Pista < 3) {
+    avanzarPistaM4();
+    renderizarCorreccionTextoM4();
+  } else {
+    revelarRespuestaM4(false);
+  }
+}
+
+function avanzarCorreccionTextoM4() {
+  cerrarHoja();
+  resetearIntentoM4();
+  state.m4TargetId = "";
+  if (!erroresPendientesTextoM4().length) {
+    state.m4TargetId = "";
+  }
+  guardarProgreso();
+  renderizarCorreccionTextoM4();
+}
+
+function m4IrAParte(parte) {
+  state.m4Parte = parte;
+  state.m4Indice = 0;
+  state.m4TargetId = "";
+  resetearIntentoM4();
+  guardarProgreso();
+  renderizarMision4();
+}
+
+/* 8. Misión 5: escritura autónoma y revisión sin corrección automática */
+function resetearRevisionM5() {
+  state.m5Hallazgos = [];
+  state.m5HallazgoIndex = 0;
+  state.m5Paso = "significado";
+  state.m5CandidatoIndex = 0;
+  state.m5Tonica = null;
+  state.m5Terminacion = "";
+  state.m5Tilde = null;
+  state.m5TextoRevisado = "";
+}
+
+function firmaNotaM5() {
+  return `${state.m5Titulo.trim()}\n${state.m5Cuerpo.trim()}`;
+}
+
+function guardarBorradorM5() {
+  const perfil = perfilActual();
+  if (!perfil) return;
+  perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+  perfil.textos.notaBorrador = {
+    destinatario: state.m5Destinatario,
+    proposito: state.m5Proposito,
+    titulo: state.m5Titulo,
+    cuerpo: state.m5Cuerpo,
+    checks: { ...state.m5Checks }
+  };
+  perfil.ultimaVez = new Date().toISOString();
+  guardarStore();
+}
+
+function palabrasNotaM5() {
+  const resultado = [];
+  const fuente = [
+    { campo: "titulo", texto: state.m5Titulo },
+    { campo: "cuerpo", texto: state.m5Cuerpo }
+  ];
+  for (const item of fuente) {
+    const expresion = /\p{L}+/gu;
+    let coincidencia;
+    while ((coincidencia = expresion.exec(item.texto))) {
+      resultado.push({
+        campo: item.campo,
+        texto: coincidencia[0],
+        inicio: coincidencia.index,
+        fin: coincidencia.index + coincidencia[0].length
+      });
+    }
+  }
+  return resultado;
+}
+
+function indiceVigiladas() {
+  const indice = new Map();
+  for (const palabra of window.LISTA_VIGILADA) {
+    const base = sinTildes(palabra.palabra).toLocaleLowerCase("es-PE");
+    const grupo = indice.get(base) || [];
+    if (!grupo.some((item) => item.palabra.toLocaleLowerCase("es-PE") === palabra.palabra.toLocaleLowerCase("es-PE"))) {
+      grupo.push(palabra);
+      indice.set(base, grupo);
+    } else {
+      const existente = grupo.find((item) => item.palabra.toLocaleLowerCase("es-PE") === palabra.palabra.toLocaleLowerCase("es-PE"));
+      if (!existente.sentido && palabra.sentido) existente.sentido = palabra.sentido;
+    }
+  }
+  return indice;
+}
+
+function detectarHallazgosM5() {
+  const indice = indiceVigiladas();
+  return palabrasNotaM5().flatMap((token) => {
+    const base = sinTildes(token.texto).toLocaleLowerCase("es-PE");
+    const candidatos = indice.get(base) || [];
+    if (!candidatos.length) return [];
+    if (candidatos.length > 1) {
+      return [{ ...token, tipo: "ambiguo", candidatos, estado: "pendiente" }];
+    }
+    const candidata = candidatos[0];
+    if (token.texto.toLocaleLowerCase("es-PE") === candidata.palabra.toLocaleLowerCase("es-PE")) return [];
+    return [{
+      ...token,
+      tipo: candidata.lleva_tilde ? "tilde-faltante" : "tilde-de-mas",
+      candidatos,
+      estado: "pendiente"
+    }];
+  });
+}
+
+function lineasNotaM5() {
+  return state.m5Cuerpo.split(/\r?\n/).map((linea) => linea.trim()).filter(Boolean);
+}
+
+function contarRequisitosNotaM5() {
+  const indice = indiceVigiladas();
+  const conteos = { aguda: 0, grave: 0, esdrújula: 0 };
+  for (const token of palabrasNotaM5()) {
+    const candidatas = (indice.get(sinTildes(token.texto).toLocaleLowerCase("es-PE")) || [])
+      .filter((item) => item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE"));
+    for (const candidata of candidatas) {
+      if (candidata.clase === "aguda" || candidata.clase === "grave") conteos[candidata.clase] += 1;
+      if (candidata.clase === "esdrújula" && candidata.lleva_tilde) conteos.esdrújula += 1;
+    }
+  }
+  return conteos;
+}
+
+function requisitosNotaListos() {
+  const conteos = contarRequisitosNotaM5();
+  return conteos.aguda > 0 && conteos.grave > 0 && conteos.esdrújula > 0;
+}
+
+function notaBaseLista() {
+  const lineas = lineasNotaM5();
+  return Boolean(state.m5Destinatario && state.m5Proposito && state.m5Titulo.trim() && lineas.length >= 4 && lineas.length <= 6);
+}
+
+function hallazgosResueltosM5() {
+  return state.m5Hallazgos.every((hallazgo) => hallazgo.estado !== "pendiente");
+}
+
+function puedePublicarM5() {
+  return state.m5Fase === "revisar"
+    && firmaNotaM5() === state.m5TextoRevisado
+    && hallazgosResueltosM5()
+    && Object.values(state.m5Checks).every(Boolean)
+    && notaBaseLista()
+    && requisitosNotaListos();
+}
+
+function markupRequisitosNotaM5() {
+  const conteos = contarRequisitosNotaM5();
+  return `<div class="m5-counter-grid" aria-label="Requisitos de tildación">
+    ${[
+      ["aguda", "Una palabra aguda"],
+      ["grave", "Una palabra grave"],
+      ["esdrújula", "Una esdrújula con tilde"]
+    ].map(([clase, texto]) => `<div class="m5-counter${conteos[clase] > 0 ? " is-met" : ""}" aria-live="polite">
+      ${conteos[clase] > 0 ? "✓" : "○"} ${texto}: ${conteos[clase]}
+    </div>`).join("")}
+  </div>`;
+}
+
+function markupChecklistM5() {
+  const items = [
+    ["tildes", "¿Revisé las tildes?", !state.m5TextoRevisado || !hallazgosResueltosM5()],
+    ["destinatario", "¿Mi texto se entiende para mi destinatario?", false],
+    ["proposito", "¿Cumple mi propósito?", false]
+  ];
+  return `<fieldset class="m5-panel">
+    <legend class="m5-field-label">Lista de revisión</legend>
+    <ul class="m5-checklist">${items.map(([id, texto, bloqueada]) => `<li>
+      <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""} ${bloqueada ? "disabled" : ""}>
+      <span>${escaparHTML(texto)}</span></label>
+    </li>`).join("")}</ul>
+  </fieldset>`;
+}
+
+function enlazarChecklistM5() {
+  stage.querySelectorAll("[data-m5-check]").forEach((casilla) => {
+    casilla.addEventListener("change", () => {
+      state.m5Checks[casilla.dataset.m5Check] = casilla.checked;
+      guardarBorradorM5();
+      actualizarBarraParaMision();
+    });
+  });
+}
+
+function enlazarCamposNotaM5() {
+  const destinatario = stage.querySelector("#m5-recipient");
+  const proposito = stage.querySelector("#m5-purpose");
+  const titulo = stage.querySelector("#m5-title");
+  const cuerpo = stage.querySelector("#m5-body");
+  const actualizar = () => {
+    if (destinatario) state.m5Destinatario = destinatario.value;
+    if (proposito) state.m5Proposito = proposito.value;
+    state.m5Titulo = titulo.value;
+    state.m5Cuerpo = cuerpo.value;
+    if (state.m5Fase === "revisar" || state.m5TextoRevisado) {
+      state.m5Fase = "redactar";
+      state.m5Checks.tildes = false;
+      resetearRevisionM5();
+      const actual = stage.querySelector("#m5-current-finding");
+      if (actual) actual.hidden = true;
+      const aviso = stage.querySelector("#m5-review-stale");
+      if (aviso) {
+        aviso.hidden = false;
+        aviso.textContent = "Editaste tu nota. Los hallazgos anteriores ya no corresponden; vuelve a pulsar «Revisar texto».";
+      }
+    }
+    guardarBorradorM5();
+    actualizarContadoresM5();
+    actualizarBarraParaMision();
+  };
+  [destinatario, proposito, titulo, cuerpo].filter(Boolean).forEach((campo) => {
+    campo.addEventListener("input", actualizar);
+    campo.addEventListener("change", actualizar);
+  });
+}
+
+function actualizarContadoresM5() {
+  const contenedor = stage.querySelector("#m5-counters");
+  if (contenedor) contenedor.innerHTML = markupRequisitosNotaM5();
+  const lineas = stage.querySelector("#m5-line-count");
+  if (lineas) {
+    const cantidad = lineasNotaM5().length;
+    lineas.textContent = `${cantidad} de 4 a 6 líneas · ${notaBaseLista() ? "Extensión lista" : "Completa el título y las decisiones para continuar"}`;
+  }
+}
+
+function markupFormularioM5() {
+  const destinatarios = ["Compañeros de 3.º", "La directora", "Las familias"];
+  const propositos = ["Informar", "Invitar", "Agradecer"];
+  return `<section class="m5-panel m5-fields">
+    <h2>Redacta para alguien y con una intención</h2>
+    <div class="m5-recipient-purpose">
+      <div><label for="m5-recipient">¿A quién escribes?</label>
+        <select id="m5-recipient"><option value="">Elige destinatario</option>${destinatarios.map((opcion) => `<option ${state.m5Destinatario === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
+      </div>
+      <div><label for="m5-purpose">¿Para qué escribes?</label>
+        <select id="m5-purpose"><option value="">Elige propósito</option>${propositos.map((opcion) => `<option ${state.m5Proposito === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
+      </div>
+    </div>
+    <div><label for="m5-title">Título de la nota</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}" placeholder="Escribe un titular claro"></div>
+    <div><label for="m5-body">Nota o crónica breve · 4 a 6 líneas</label>
+      <textarea id="m5-body" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
+      <p id="m5-line-count" class="m5-line-count"></p>
+    </div>
+    <p class="m5-privacy" id="m5-privacy">Tu borrador y la revisión permanecen en este navegador; el texto no se envía ni sale de este dispositivo.</p>
+  </section>`;
+}
+
+function renderizarBorradorM5() {
+  stage.innerHTML = `<section class="mission-card sticker m5-card">
+    ${m5CabeceraMarkup("Escribe, revisa y publica una nota propia.")}
+    <p class="m4-intro">Elige a quién le escribes y qué quieres lograr. La revisión te hace preguntas; tú decides y editas.</p>
+    <div class="m5-layout">
+      ${markupFormularioM5()}
+      <div class="m5-fields">
+        <section class="m5-panel"><h2>Checklist de tildación en vivo</h2>
+          <p>Incluye palabras de estas clases. Escribe cada una con la tilde correcta cuando corresponda.</p>
+          <div id="m5-counters">${markupRequisitosNotaM5()}</div>
+          <p class="m5-privacy">Las palabras se comparan localmente con una lista vigilada; no se corrigen ni se envían.</p>
+        </section>
+        ${markupChecklistM5()}
+      </div>
+    </div>
+  </section>`;
+  enlazarCamposNotaM5();
+  enlazarChecklistM5();
+  actualizarContadoresM5();
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender("mision5:write");
+}
+
+function m5CabeceraMarkup(etiqueta) {
+  return `<header class="mission-heading">
+    <div><p class="kicker">Página 5 · Tu nota</p><h1 tabindex="-1">Tu nota</h1>
+    <p class="m5-heading-label">${escaparHTML(etiqueta)}</p></div>
+    <span class="page-sticker">5 / ${MISIONES.length}</span>
+  </header>`;
+}
+
+function revisarNotaM5() {
+  if (!notaBaseLista()) return;
+  state.m5Fase = "revisar";
+  state.m5Checks.tildes = false;
+  resetearRevisionM5();
+  state.m5Hallazgos = detectarHallazgosM5();
+  if (!state.m5Hallazgos.length) state.m5TextoRevisado = firmaNotaM5();
+  state.m5HallazgoIndex = buscarHallazgoPendienteM5(0);
+  state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
+  guardarBorradorM5();
+  renderizarRevisionM5();
+}
+
+function buscarHallazgoPendienteM5(desde) {
+  const cantidad = state.m5Hallazgos.length;
+  for (let desplazamiento = 0; desplazamiento < cantidad; desplazamiento += 1) {
+    const indice = (desde + desplazamiento) % cantidad;
+    if (state.m5Hallazgos[indice].estado === "pendiente") return indice;
+  }
+  return -1;
+}
+
+function hallazgoM5Actual() {
+  return state.m5Hallazgos[state.m5HallazgoIndex] || null;
+}
+
+function candidatoM5Actual(hallazgo = hallazgoM5Actual()) {
+  return hallazgo?.candidatos[state.m5CandidatoIndex] || hallazgo?.candidatos[0] || null;
+}
+
+function terminoPalabraM5(palabra) {
+  const letra = sinTildes(palabra.palabra.slice(-1)).toLocaleLowerCase("es-PE");
+  if ("aeiou".includes(letra)) return "vocal";
+  if (letra === "n") return "n";
+  if (letra === "s") return "s";
+  return "otra consonante";
+}
+
+function irAPalabraM5(hallazgo) {
+  const selector = hallazgo.campo === "titulo" ? "#m5-title" : "#m5-body";
+  const campo = stage.querySelector(selector);
+  if (!campo) return;
+  campo.focus({ preventScroll: true });
+  campo.setSelectionRange(hallazgo.inicio, hallazgo.fin);
+  campo.scrollIntoView({ block: "nearest", behavior: state.reduceMotion ? "auto" : "smooth" });
+}
+
+function avanzarHallazgoM5() {
+  const siguiente = buscarHallazgoPendienteM5(state.m5HallazgoIndex + 1);
+  state.m5HallazgoIndex = siguiente;
+  state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
+  state.m5CandidatoIndex = 0;
+  state.m5Tonica = null;
+  state.m5Terminacion = "";
+  state.m5Tilde = null;
+  if (siguiente < 0) {
+    state.m5TextoRevisado = firmaNotaM5();
+    state.m5Checks.tildes = true;
+  }
+  renderizarRevisionM5();
+}
+
+function seleccionarSignificadoM5(indice) {
+  state.m5CandidatoIndex = indice;
+  state.m5Paso = "tonica";
+  state.m5Tonica = null;
+  renderizarRevisionM5();
+}
+
+function responderTonicaM5(indice) {
+  const candidata = candidatoM5Actual();
+  if (indice === candidata.tonica) {
+    state.m5Tonica = indice;
+    state.m5Paso = "terminacion";
+    state.m5Feedback = `¡Eso es! La fuerza cae en «${candidata.silabas[indice]}».`;
+  } else {
+    establecerError(candidata);
+    state.m5Feedback = "Casi. Escucha otra vez la palabra y prueba otra sílaba.";
+  }
+  renderizarRevisionM5();
+}
+
+function responderTerminacionM5(respuesta) {
+  const candidata = candidatoM5Actual();
+  if (respuesta === terminoPalabraM5(candidata)) {
+    state.m5Terminacion = respuesta;
+    state.m5Paso = "tilde";
+    state.m5Feedback = `Correcto: termina en ${respuesta}.`;
+  } else {
+    establecerError(candidata);
+    state.m5Feedback = "Revisa la última letra escrita en esa palabra.";
+  }
+  renderizarRevisionM5();
+}
+
+function responderTildeM5(respuesta) {
+  const candidata = candidatoM5Actual();
+  if (respuesta === candidata.lleva_tilde) {
+    const hallazgo = hallazgoM5Actual();
+    hallazgo.estado = "resuelto";
+    state.m5Tilde = respuesta;
+    state.m5Feedback = "¡Bien revisado! Ahora tú decides si editas la palabra en tu nota.";
+    avanzarHallazgoM5();
+  } else {
+    establecerError(candidata);
+    state.m5Feedback = "Vuelve a mirar la clase y la terminación antes de decidir.";
+    renderizarRevisionM5();
+  }
+}
+
+function ignorarHallazgoM5() {
+  const hallazgo = hallazgoM5Actual();
+  if (!hallazgo) return;
+  hallazgo.estado = "ignorado";
+  hallazgo.notaIgnorado = true;
+  state.m5Feedback = "Anotado. La palabra queda en tu texto; no haremos ningún cambio.";
+  avanzarHallazgoM5();
+}
+
+function mapaPreguntaTonicaM5(candidata) {
+  return `<div class="m5-step-options" role="group" aria-label="Elige la sílaba tónica">
+    ${candidata.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-m5-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`).join("")}
+  </div>`;
+}
+
+function markupPasoHallazgoM5(hallazgo) {
+  const candidata = candidatoM5Actual(hallazgo);
+  if (!candidata) return "";
+  if (state.m5Paso === "significado" && hallazgo.tipo === "ambiguo") {
+    return `<section class="m5-step-card"><h3>¿Qué quisiste decir con «${escaparHTML(hallazgo.texto)}»?</h3>
+      <div class="m5-step-options" role="group" aria-label="Elige el sentido de la palabra">
+        ${hallazgo.candidatos.map((opcion, indice) => `<button class="button button-primary" type="button" data-m5-meaning="${indice}">
+          ${escaparHTML(opcion.palabra)}${opcion.sentido ? ` · ${escaparHTML(opcion.sentido)}` : ` · ${claseBonita(opcion.clase)}`}
+        </button>`).join("")}
+      </div></section>`;
+  }
+  if (state.m5Paso === "tonica") {
+    return `<section class="m5-step-card"><h3>1. Toca la sílaba que suena con más fuerza</h3>${mapaPreguntaTonicaM5(candidata)}</section>`;
+  }
+  if (state.m5Paso === "terminacion") {
+    return `<section class="m5-step-card"><h3>2. ¿Cómo termina «${escaparHTML(candidata.palabra)}»?</h3>
+      <div class="m5-step-options">${["vocal", "n", "s", "otra consonante"].map((opcion) => `<button class="button button-primary" type="button" data-m5-ending="${opcion}">${claseBonita(opcion)}</button>`).join("")}</div></section>`;
+  }
+  return `<section class="m5-step-card"><h3>3. Con esa sílaba y terminación, ¿lleva tilde?</h3>
+    <div class="m5-step-options">
+      <button class="button button-primary" type="button" data-m5-tilde="true">Sí lleva tilde</button>
+      <button class="button button-primary" type="button" data-m5-tilde="false">No lleva tilde</button>
+    </div></section>`;
+}
+
+function markupNavegacionHallazgosM5() {
+  return `<nav class="m5-finding-nav" aria-label="Hallazgos del corrector">
+    ${state.m5Hallazgos.map((hallazgo, indice) => `<button class="button${indice === state.m5HallazgoIndex ? " is-current" : ""}" type="button" data-m5-finding="${indice}" aria-label="Hallazgo ${indice + 1}: ${hallazgo.estado}" ${hallazgo.estado !== "pendiente" ? "disabled" : ""}>
+      ${indice + 1}. ${escaparHTML(hallazgo.texto)}${hallazgo.estado === "resuelto" ? " ✓" : hallazgo.estado === "ignorado" ? " ↷" : ""}
+    </button>`).join("")}
+  </nav>`;
+}
+
+function renderizarRevisionM5() {
+  const hallazgo = hallazgoM5Actual();
+  const finalizada = state.m5TextoRevisado === firmaNotaM5() && hallazgosResueltosM5();
+  stage.innerHTML = `<section class="mission-card sticker m5-card">
+    ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
+    <div class="m5-review-layout">
+      <section class="m5-panel">
+        <h2>Tu texto se queda en tus manos</h2>
+        <div class="m5-fields">
+          <label for="m5-title">Título · puedes editarlo aquí</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}">
+          <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
+        </div>
+        <div id="m5-current-finding" ${state.m5Fase !== "revisar" ? "hidden" : ""}>
+        ${state.m5Hallazgos.length ? markupNavegacionHallazgosM5() : ""}
+        ${hallazgo ? `<p>Revisa <span class="m5-token">${escaparHTML(hallazgo.texto)}</span>
+          · ${hallazgo.tipo === "ambiguo" ? "posible palabra ambigua" : hallazgo.tipo === "tilde-faltante" ? "posible tilde faltante" : "posible tilde de más"}.</p>
+          ${markupPasoHallazgoM5(hallazgo)}
+          ${state.m5Feedback ? `<p class="m5-step-feedback">${escaparHTML(state.m5Feedback)}</p>` : ""}
+          <div class="m5-word-actions">
+            <button class="button" id="m5-go-word" type="button">Ir a la palabra</button>
+            <button class="button button-yellow" id="m5-ignore" type="button">Ignorar (nombres propios)</button>
+          </div>`
+          : `<p class="m5-review-status">${finalizada ? "Revisión guiada completa. No cambiamos ninguna palabra: si decides editar, vuelve a tu borrador." : "No se encontraron coincidencias en la lista vigilada. Revisa también palabras no incluidas."}</p>`}
+        </div>
+        <p id="m5-review-stale" class="m5-review-status" hidden></p>
+        <p class="m5-privacy">Revisión local: tu texto no sale de este navegador y nunca se corrige automáticamente.</p>
+      </section>
+      <aside class="m5-fields">
+        ${markupChecklistM5()}
+        <section class="m5-panel"><h2>Requisitos de tildación</h2><p id="m5-line-count" class="m5-line-count"></p><div id="m5-counters">${markupRequisitosNotaM5()}</div>
+          <p>Las formas se comparan con el banco local. El corrector no interpreta el contexto de toda la oración.</p>
+        </section>
+      </aside>
+    </div>
+  </section>`;
+  enlazarCamposNotaM5();
+  enlazarChecklistM5();
+  actualizarContadoresM5();
+  stage.querySelector("#m5-go-word")?.addEventListener("click", () => irAPalabraM5(hallazgo));
+  stage.querySelector("#m5-ignore")?.addEventListener("click", ignorarHallazgoM5);
+  stage.querySelectorAll("[data-m5-finding]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      state.m5HallazgoIndex = Number(boton.dataset.m5Finding);
+      state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
+      state.m5CandidatoIndex = 0;
+      state.m5Feedback = "";
+      renderizarRevisionM5();
+    });
+  });
+  stage.querySelectorAll("[data-m5-meaning]").forEach((boton) => boton.addEventListener("click", () => seleccionarSignificadoM5(Number(boton.dataset.m5Meaning))));
+  stage.querySelectorAll("[data-m5-tonic]").forEach((boton) => boton.addEventListener("click", () => responderTonicaM5(Number(boton.dataset.m5Tonic))));
+  stage.querySelectorAll("[data-m5-ending]").forEach((boton) => boton.addEventListener("click", () => responderTerminacionM5(boton.dataset.m5Ending)));
+  stage.querySelectorAll("[data-m5-tilde]").forEach((boton) => boton.addEventListener("click", () => responderTildeM5(boton.dataset.m5Tilde === "true")));
+  actualizarCabecera();
+  actualizarBarraParaMision();
+  terminarRender(`mision5:review:${state.m5HallazgoIndex}:${state.m5Paso}`);
+}
+
+function publicarNotaM5() {
+  if (!puedePublicarM5()) return;
+  const perfil = perfilActual();
+  if (!perfil) return;
+  perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+  perfil.textos.notaPublicada = {
+    destinatario: state.m5Destinatario,
+    proposito: state.m5Proposito,
+    titulo: state.m5Titulo.trim(),
+    cuerpo: state.m5Cuerpo.trim(),
+    fecha: new Date().toISOString()
+  };
+  delete perfil.textos.notaEnEdicion;
+  state.m5Fase = "publicada";
+  state.misionesCompletadas = [...new Set([...state.misionesCompletadas, "mision5"])];
+  registrarCierreSiCompleto();
+  guardarProgreso();
+  renderizarPublicacionM5();
+}
+
+function markupNotaPublicadaM5(nota, clase = "") {
+  if (!nota) return "";
+  return `<article class="m5-note-paper m5-published-note ${clase}">
+    <header class="m5-note-masthead"><span>LA TILDE · NOTA ESCOLAR</span><span>${escaparHTML(fechaVisible(nota.fecha))}</span></header>
+    <p><strong>Para:</strong> ${escaparHTML(nota.destinatario)} · <strong>Propósito:</strong> ${escaparHTML(nota.proposito.toLocaleLowerCase("es-PE"))}</p>
+    <h2>${escaparHTML(nota.titulo)}</h2>
+    <p class="m5-note-body">${escaparHTML(nota.cuerpo)}</p>
+    <footer class="m5-note-masthead"><span>Credencial de prensa · ${escaparHTML(state.nombre)}</span><span>LA TILDE ✦</span></footer>
+  </article>`;
+}
+
+function renderizarPublicacionM5() {
+  const perfil = perfilActual();
+  const nota = perfil?.textos?.notaPublicada;
+  stage.innerHTML = `<section class="mission-card sticker m5-card">
+    ${m5CabeceraMarkup("Nota publicada en la edición escolar.")}
+    <p class="m5-review-status">¡Publicada! La nota queda guardada en este navegador y no se comparte fuera del dispositivo.</p>
+    ${markupNotaPublicadaM5(nota)}
+    <div class="button-row">
+      <button class="button button-primary" id="m5-print" type="button">Imprimir o guardar como PDF</button>
+      <button class="button" id="m5-report" type="button">Ver informe del editor</button>
+      <button class="button button-yellow" id="m5-edit-published" type="button">Volver a editar</button>
+    </div>
+  </section>`;
+  stage.querySelector("#m5-print").addEventListener("click", () => window.print());
+  stage.querySelector("#m5-report").addEventListener("click", () => {
+    state.m5Fase = "informe";
+    renderizarInforme();
+  });
+  stage.querySelector("#m5-edit-published").addEventListener("click", () => {
+    state.m5Fase = "redactar";
+    state.misionesCompletadas = state.misionesCompletadas.filter((id) => id !== "mision5");
+    state.m5Checks = { tildes: false, destinatario: false, proposito: false };
+    const perfil = perfilActual();
+    if (perfil?.textos) perfil.textos.notaEnEdicion = true;
+    guardarBorradorM5();
+    guardarProgreso();
+    renderizarBorradorM5();
+  });
+  actualizarCabecera();
+  document.querySelector("#action-bar").hidden = true;
+  terminarRender("mision5:published");
+}
+
+function renderizarMision5() {
+  if (state.m5Fase === "publicada" || state.m5Fase === "informe") {
+    renderizarPublicacionM5();
+  } else if (state.m5Fase === "revisar") {
+    renderizarRevisionM5();
+  } else {
+    renderizarBorradorM5();
+  }
+}
+
+/* 8. Misiones 5, informe final y resumen histórico */
 function renderizarProximamente() {
   const mision = MISIONES[indiceMision()];
   stage.innerHTML = `
     <section class="mission-end sticker">
-      <p class="kicker">PÁGINA 0${indiceMision() + 1} · ${escaparHTML(mision.titulo.toUpperCase())}</p>
+      <p class="kicker">Página ${indiceMision() + 1} · ${escaparHTML(mision.titulo)}</p>
       <h1 tabindex="-1">${escaparHTML(mision.titulo)}</h1>
       <p>Esta sección llegará en una próxima etapa. Tu progreso anterior sigue guardado.</p>
       ${retroalimentacion("mision_completada", "La redacción conserva tus páginas mientras preparamos esta nueva misión.")}
@@ -924,28 +3301,129 @@ function historialMarkup(perfil) {
   }).join("")}</ul>`;
 }
 
+function palabrasParaPracticarM5() {
+  const frecuentes = Object.entries(state.palabrasFalladas)
+    .sort((a, b) => b[1] - a[1])
+    .map(([base]) => {
+      const entrada = window.LISTA_VIGILADA.find((item) => item.palabra.toLocaleLowerCase("es-PE") === base);
+      return entrada || null;
+    })
+    .filter(Boolean);
+  const resultado = [...frecuentes];
+  for (const palabra of ["árbol", "canción", "música"]) {
+    if (resultado.length >= 3) break;
+    const entrada = window.LISTA_VIGILADA.find((item) => item.palabra === palabra);
+    if (entrada && !resultado.some((item) => item.palabra === entrada.palabra)) resultado.push(entrada);
+  }
+  return resultado.slice(0, 3);
+}
+
+function markupMiniPracticaInforme() {
+  const palabras = palabrasParaPracticarM5();
+  const palabra = palabras[state.m5PracticaIndice];
+  if (!palabra) {
+    return `<section class="m5-practice"><h3>Mini práctica completada</h3><p>¡Tres toques editoriales listos!</p></section>`;
+  }
+  return `<section class="m5-practice">
+    <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
+    <h3>¿Dónde cae la fuerza?</h3>
+    <p class="m5-practice-word">${escaparHTML(sinTildes(palabra.palabra))}</p>
+    <div class="m5-step-options">
+      ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
+    </div>
+    ${state.m5PracticaFeedback ? `<p class="m5-step-feedback">${escaparHTML(state.m5PracticaFeedback)}</p>` : ""}
+    ${state.m5PracticaResuelta ? '<button id="report-practice-next" class="button button-yellow button-wide" type="button">Siguiente palabra →</button>' : ""}
+  </section>`;
+}
+
+function conectarMiniPracticaInforme() {
+  const palabra = palabrasParaPracticarM5()[state.m5PracticaIndice];
+  stage.querySelectorAll("[data-report-tonic]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const acierto = Number(boton.dataset.reportTonic) === palabra.tonica;
+      if (acierto) {
+        state.m5PracticaResuelta = true;
+        state.m5PracticaFeedback = `¡Sí! ${palabra.silabas[palabra.tonica]} lleva la fuerza. ${explicaTilde(palabra)}`;
+      } else {
+        establecerError(palabra);
+        state.m5PracticaFeedback = "Casi. Prueba otra sílaba: aquí practicamos sin apuro.";
+      }
+      renderizarInforme();
+    });
+  });
+  stage.querySelector("#report-practice-next")?.addEventListener("click", () => {
+    state.m5PracticaIndice += 1;
+    state.m5PracticaResuelta = false;
+    state.m5PracticaFeedback = "";
+    renderizarInforme();
+  });
+}
+
+function markupBarrasInforme() {
+  const entradas = Object.entries(state.erroresPorClase);
+  const maximo = Math.max(1, ...entradas.map(([, total]) => Number(total) || 0));
+  return `<div class="report-bars" role="list" aria-label="Errores por clase">
+    ${entradas.map(([clase, total]) => {
+      const cantidad = Number(total) || 0;
+      const ancho = cantidad ? Math.max(4, Math.round(cantidad / maximo * 100)) : 0;
+      return `<div class="report-bar-row" role="listitem">
+        <span>${claseBonita(clase)}</span>
+        <span class="report-bar-track" role="meter" aria-label="${claseBonita(clase)}: ${cantidad} errores" aria-valuemin="0" aria-valuemax="${maximo}" aria-valuenow="${cantidad}">
+          <span class="report-bar-fill" style="display:block;width:${ancho}%"></span>
+        </span>
+        <strong>${cantidad}</strong>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function markupLogrosInforme() {
+  const logros = [
+    ["📰 Nota publicada", Boolean(perfilActual()?.textos?.notaPublicada)],
+    ["🎯 Cinco misiones", MISIONES.every((mision) => state.misionesCompletadas.includes(mision.id))],
+    ["🔥 Racha de tres", state.mejorRacha >= 3],
+    ["🧐 Revisión consciente", Boolean(perfilActual()?.textos?.notaPublicada)]
+  ];
+  return `<div class="m5-seal-row" aria-label="Logros editoriales">${logros.filter(([, logrado]) => logrado).map(([texto]) => `<span class="m5-seal">${texto}</span>`).join("")}</div>`;
+}
+
 function renderizarInforme() {
   const perfil = perfilActual();
   if (!perfil || !MISIONES.every((mision) => state.misionesCompletadas.includes(mision.id))) {
     volverAPortada();
     return;
   }
-  const filas = Object.entries(state.erroresPorClase)
-    .map(([clase, total]) => `<li><span>${claseBonita(clase)}</span><strong>${total}</strong></li>`)
-    .join("");
+  const nota = perfil.textos?.notaPublicada;
   stage.innerHTML = `
-    <section class="mission-end sticker">
-      <p class="kicker">PÁGINA 05 · CIERRE DE EDICIÓN</p>
+    <section class="mission-end sticker" data-screen="report">
+      <p class="kicker">Cierre de edición</p>
       <h1 tabindex="-1">Informe del editor/a</h1>
-      <p>Buen trabajo, ${escaparHTML(state.nombre)}. Cada revisión suma experiencia.</p>
+      <p>Buen trabajo, ${escaparHTML(state.nombre)}. Escribiste para ${escaparHTML(nota?.destinatario || "tu comunidad")} y revisaste sin perder tu voz.</p>
       ${retroalimentacion("mision_completada", `Puntaje final: ${state.puntaje}. Los errores no restan puntos; muestran qué conviene seguir practicando.`)}
       <div class="end-score">PUNTAJE FINAL: ${state.puntaje} · MEJOR RACHA: ${state.mejorRacha}</div>
+      ${markupLogrosInforme()}
       <h2>Errores por clase</h2>
-      <ul class="error-summary report-list">${filas}</ul>
+      ${markupBarrasInforme()}
+      <h2>Palabras para practicar</h2>
+      <p>Practica tres sílabas con un toque en cada palabra. La explicación aparece después de tu intento.</p>
+      ${markupMiniPracticaInforme()}
       <h2>Ediciones anteriores</h2>
       ${historialMarkup(perfil)}
-      <button id="return-cover" class="button" type="button">Portada</button>
+      <h2>Nota publicada</h2>
+      ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
+      <details class="m5-rubric-note">
+        <summary>Fundamento didáctico y aplicación en aula</summary>
+        <p>La secuencia avanza de reconocer la sílaba tónica a explicar reglas, revisar una noticia y producir una nota para un destinatario y propósito elegidos. El corrector guía con preguntas y deja la decisión y la edición en manos del estudiante.</p>
+        <ul>
+          <li>Contexto: estudiantes de 3.º de secundaria; la nota se dirige a compañeros, dirección o familias.</li>
+          <li>Personalización: destinatario, propósito, borrador local, pista paso a paso, modo breve y reducción de movimiento.</li>
+          <li>Uso responsable: la revisión es local, no envía texto a servicios externos y no aplica cambios automáticos.</li>
+          <li>Aplicación viable: el docente puede modelar una palabra, revisar el texto con su autor y ofrecer lectura en pareja; si una palabra no aparece en la lista, se conversa y se consulta un diccionario.</li>
+        </ul>
+      </details>
       <div class="button-row profile-actions">
+        <button id="return-cover" class="button" type="button">Portada</button>
+        ${nota ? '<button id="report-print" class="button button-primary" type="button">Imprimir nota / PDF</button>' : ""}
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
         <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
       </div>
@@ -957,18 +3435,20 @@ function renderizarInforme() {
     }
   });
   stage.querySelector("#delete-profile").addEventListener("click", borrarPerfilActual);
+  stage.querySelector("#report-print")?.addEventListener("click", () => window.print());
+  conectarMiniPracticaInforme();
   actualizarCabecera();
   document.querySelector("#action-bar").hidden = true;
   terminarRender("report");
 }
 
 /* 7. Portada, perfiles, borrado y modo demo */
-function listaPerfilesMarkup() {
+function listaPerfilesMarkup(mostrarTitulo = true) {
   const perfiles = Object.entries(store.perfiles)
     .sort(([, a], [, b]) => String(b.ultimaVez).localeCompare(String(a.ultimaVez)));
   if (!perfiles.length) return "";
   return `<div class="profile-picker">
-    <h2>¿Quién edita hoy?</h2>
+    ${mostrarTitulo ? "<h2>¿Quién edita hoy?</h2>" : ""}
     <div class="profile-list">${perfiles.map(([id, perfil]) => {
       const puntaje = Number(perfil.progreso?.puntaje) || 0;
       return `<button class="button button-primary" type="button" data-profile="${escaparHTML(id)}">
@@ -976,6 +3456,15 @@ function listaPerfilesMarkup() {
       </button>`;
     }).join("")}</div>
   </div>`;
+}
+
+function comoFuncionaMarkup() {
+  return `<ul class="how-it-works">
+    <li class="how-step"><span>👀</span><span>Lee la palabra</span></li>
+    <li class="how-step"><span>🧩</span><span>Decide la clase</span></li>
+    <li class="how-step"><span>💡</span><span>Aprende con pistas</span></li>
+    <li class="how-step"><span>📰</span><span>Publica tu nota</span></li>
+  </ul>`;
 }
 
 function renderizarPortada() {
@@ -988,9 +3477,9 @@ function renderizarPortada() {
       || Number(progreso.palabraM2) > 0
       || (Array.isArray(progreso.misionesCompletadas) && progreso.misionesCompletadas.length > 0);
     stage.innerHTML = `
-      <section class="welcome-card sticker">
+      <section class="welcome-card sticker" data-screen="selected-profile">
         <div class="welcome-spark" aria-hidden="true">✦</div>
-        <p class="kicker">CREDENCIAL DE PRENSA</p>
+        <p class="kicker">Credencial de prensa</p>
         <h1 tabindex="-1">Bienvenido/a, editor/a ${escaparHTML(perfil.nombre)}</h1>
         <p class="welcome-caption">Puntaje guardado: ${Number(progreso.puntaje) || 0} · Última vez: ${fechaVisible(perfil.ultimaVez)}</p>
         <div class="press-pass-preview" role="img" aria-label="Credencial de prensa de La Tilde a nombre de ${escaparHTML(perfil.nombre)}">
@@ -1001,9 +3490,8 @@ function renderizarPortada() {
           ${tieneProgreso ? '<button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>' : ""}
           <button id="new-profile-from-selected" class="button" type="button">Nuevo/a editor/a</button>
           <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
+          <button id="delete-all" class="button button-coral" type="button">Borrar todo</button>
         </div>
-        ${listaPerfilesMarkup()}
-        <button id="delete-all" class="button button-coral button-wide" type="button">Borrar todo</button>
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelector("#continue-profile").addEventListener("click", () => {
@@ -1031,9 +3519,9 @@ function renderizarPortada() {
     stage.innerHTML = `
       <section class="welcome-card sticker">
         <div class="welcome-spark" aria-hidden="true">✦</div>
-        <p class="kicker">MESA DE REDACCIÓN</p>
+        <p class="kicker">Mesa de redacción</p>
         <h1 tabindex="-1">¿Quién edita hoy?</h1>
-        ${listaPerfilesMarkup()}
+        ${listaPerfilesMarkup(false)}
         <button id="new-profile" class="button button-coral button-wide" type="button">Nuevo/a editor/a</button>
         <button id="delete-all" class="button button-wide" type="button">Borrar todo</button>
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
@@ -1048,7 +3536,7 @@ function renderizarPortada() {
     stage.innerHTML = `
       <section class="welcome-card sticker">
         <div class="welcome-spark" aria-hidden="true">✦</div>
-        <p class="kicker">NUEVA EDICIÓN, NUEVO/A EDITOR/A</p>
+        <p class="kicker">Nueva edición, nuevo/a editor/a</p>
         <h1 tabindex="-1">${state.crearPerfilVisible ? "Nuevo/a editor/a" : "¿Cómo te llamas?"}</h1>
         <p class="welcome-caption">Tu credencial de prensa empieza aquí.</p>
         <form id="welcome-form" class="welcome-form">
@@ -1059,6 +3547,7 @@ function renderizarPortada() {
           ${state.crearPerfilVisible ? '<button id="welcome-back" class="button button-wide" type="button">Volver a perfiles</button>' : ""}
           <div class="press-pass-preview" role="img" aria-label="Credencial de prensa de La Tilde"><span>PRENSA</span><strong>LA TILDE</strong><small id="press-pass-name">EDITOR/A</small></div>
         ${Object.keys(store.perfiles).length ? '<button id="delete-all" class="button button-coral button-wide" type="button">Borrar todo</button>' : ""}
+        ${comoFuncionaMarkup()}
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelectorAll("[data-profile]").forEach((boton) => {
@@ -1110,6 +3599,14 @@ function renderizarPortada() {
       renderizarPortada();
     });
   });
+  if (DEMO) {
+    const botonDemo = document.createElement("button");
+    botonDemo.className = "button button-yellow button-wide";
+    botonDemo.type = "button";
+    botonDemo.textContent = "Entrar al modo demo";
+    botonDemo.addEventListener("click", () => seleccionarMisionDemo("mision1"));
+    stage.querySelector(".privacy-note")?.before(botonDemo);
+  }
   actualizarCabecera();
   prepararDemo();
   terminarRender(perfil ? `cover-profile:${id}` : state.crearPerfilVisible ? "cover:new" : "cover:profiles");
@@ -1159,28 +3656,199 @@ function borrarTodo() {
 function prepararDemo() {
   if (!DEMO) return;
   const select = document.querySelector("#demo-mission");
-  select.innerHTML = MISIONES.map((mision) =>
-    `<option value="${mision.id}">${escaparHTML(mision.titulo)}</option>`
-  ).join("");
-  select.value = MISIONES.some((mision) => mision.id === state.misionActual)
-    ? state.misionActual
-    : MISIONES[0].id;
-  select.onchange = () => {
-    if (!state.perfilId) {
-      const nombreDemo = "Editor/a demo";
-      const id = normalizarNombre(nombreDemo);
-      if (!store.perfiles[id]) {
-        const ahora = new Date().toISOString();
-        store.perfiles[id] = {
-          nombre: nombreDemo, creado: ahora, ultimaVez: ahora,
-          progreso: crearProgresoVacio(), textos: {}, historial: []
-        };
-      }
-      cargarPerfil(id);
+  select.innerHTML = `
+    <optgroup label="Misiones">
+      ${MISIONES.filter((mision) => !["mision3", "mision4"].includes(mision.id))
+    .map((mision) => `<option value="${mision.id}">${escaparHTML(mision.titulo)}</option>`).join("")}
+    </optgroup>
+    <optgroup label="Misión 3 · Manual de estilo">
+      <option value="mision3:guiado">A) Semáforo guiado</option>
+      <option value="mision3:huecos">B) Semáforo con huecos</option>
+      <option value="mision3:construccion">C) Construcción del diagrama</option>
+      <option value="mision3:texto">D) Texto instructivo</option>
+      <option value="mision3:prueba">E) Prueba del método</option>
+      <option value="mision3:fin">Cierre de la misión</option>
+    </optgroup>
+    <optgroup label="Misión 4 · Fe de erratas">
+      <option value="mision4:pares">A) Pares mínimos</option>
+      <option value="mision4:texto">B) Corregir un texto</option>
+      <option value="mision4:produce">C) Produce</option>
+      <option value="mision4:fin">Cierre de la misión</option>
+    </optgroup>
+    <optgroup label="Misión 5 · Tu nota">
+      <option value="mision5:review">Revisión guiada</option>
+      <option value="mision5:published">Vista de nota publicada</option>
+      <option value="mision5:report">Informe del editor/a</option>
+    </optgroup>`;
+  select.value = destinoDemoActual();
+  if (!select.value) select.value = MISIONES[0].id;
+  select.onchange = () => seleccionarMisionDemo(select.value);
+  document.querySelector("#demo-reset").onclick = reiniciarDemo;
+}
+
+function asegurarPerfilDemo() {
+  if (!store.perfiles[DEMO_PROFILE_ID]) {
+    const ahora = new Date().toISOString();
+    store.perfiles[DEMO_PROFILE_ID] = {
+      nombre: "Editor/a demo",
+      creado: ahora,
+      ultimaVez: ahora,
+      progreso: crearProgresoVacio(),
+      textos: {},
+      historial: []
+    };
+    guardarStore();
+  }
+  return store.perfiles[DEMO_PROFILE_ID];
+}
+
+function prepararNotaDemoM5() {
+  if (notaBaseLista()) return;
+  state.m5Destinatario = "Compañeros de 3.º";
+  state.m5Proposito = "Invitar";
+  state.m5Titulo = "Avisos de la feria escolar";
+  state.m5Cuerpo = [
+    "La canción abre la mañana.",
+    "El arbol dará sombra.",
+    "La música suena en el patio.",
+    "El árbol cuida el recreo.",
+    "Publico una invitación para la comunidad."
+  ].join("\n");
+  guardarBorradorM5();
+}
+
+function asegurarNotaPublicadaDemoM5() {
+  const perfil = perfilActual();
+  if (!perfil) return;
+  perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
+  if (!perfil.textos.notaPublicada) {
+    prepararNotaDemoM5();
+    perfil.textos.notaPublicada = {
+      destinatario: state.m5Destinatario,
+      proposito: state.m5Proposito,
+      titulo: state.m5Titulo,
+      cuerpo: state.m5Cuerpo,
+      fecha: new Date().toISOString()
+    };
+  }
+  delete perfil.textos.notaEnEdicion;
+  state.misionesCompletadas = [...new Set([...state.misionesCompletadas, "mision5"])];
+  state.m5Fase = "publicada";
+}
+
+function seleccionarMisionDemo(idMision) {
+  const [misionId, submision] = idMision.split(":");
+  if (!DEMO || !MISIONES.some((mision) => mision.id === misionId)) return;
+  asegurarPerfilDemo();
+  if (state.perfilId !== DEMO_PROFILE_ID) cargarPerfil(DEMO_PROFILE_ID);
+  const indice = indiceMision(misionId);
+  state.misionesCompletadas = MISIONES.slice(0, indice).map((mision) => mision.id);
+  state.palabraM1 = 0;
+  state.palabraM2 = 0;
+  state.misionActual = misionId;
+  state.intentosM1 = 0;
+  state.resueltaM1 = false;
+  state.seleccionM1 = null;
+  state.pistaM2 = 0;
+  state.respuestaM2 = false;
+  state.seleccionClase = "";
+  state.seleccionTilde = null;
+  state.resueltaM2 = false;
+  state.feedbackM1 = "";
+  state.feedbackM2 = "";
+  reiniciarEstadoMision3();
+  if (misionId === "mision3" && ["guiado", "huecos", "construccion", "texto", "prueba", "fin"].includes(submision)) {
+    state.m3Fase = submision;
+    if (submision === "fin") state.misionesCompletadas.push("mision3");
+    if (submision === "texto") {
+      state.m3TextoValido = evaluarTextoManualM3(textoManualM3()).cantidad >= MIN_PALABRAS_MANUAL_M3;
     }
-    irA(select.value);
-  };
-  document.querySelector("#demo-reset").onclick = borrarTodo;
+  }
+  reiniciarEstadoMision4();
+  if (misionId === "mision4" && ["pares", "texto", "produce", "fin"].includes(submision)) {
+    state.m4Parte = submision;
+    if (submision === "fin") state.misionesCompletadas.push("mision4");
+  }
+  if (misionId === "mision5") {
+    if (submision === "review") {
+      prepararNotaDemoM5();
+      state.m5Fase = "redactar";
+      document.querySelector("#mission-menu").hidden = true;
+      document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
+      document.querySelector("#menu-toggle").setAttribute("aria-label", "Abrir menú");
+      guardarProgreso();
+      cerrarHoja();
+      revisarNotaM5();
+      return;
+    }
+    if (submision === "published" || submision === "report") asegurarNotaPublicadaDemoM5();
+  }
+  document.querySelector("#mission-menu").hidden = true;
+  document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
+  document.querySelector("#menu-toggle").setAttribute("aria-label", "Abrir menú");
+  guardarProgreso();
+  cerrarHoja();
+  if (misionId === "mision5" && submision === "report") renderizarInforme();
+  else renderizar({ focusTitle: true, entering: true });
+}
+
+function reiniciarDemo() {
+  if (!DEMO || !window.confirm("¿Reiniciar el perfil demo? Los demás perfiles no se modificarán.")) return;
+  delete store.perfiles[DEMO_PROFILE_ID];
+  if (store.ultimoPerfil === DEMO_PROFILE_ID) {
+    store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
+  }
+  if (state.perfilId === DEMO_PROFILE_ID) {
+    state.perfilId = "";
+    state.nombre = "";
+  }
+  state.perfilEnVista = "";
+  state.crearPerfilVisible = false;
+  state.misionActual = "portada";
+  guardarStore();
+  renderizarPortada();
+}
+
+function instalarControlModoBreve() {
+  const menu = document.querySelector("#mission-menu");
+  if (menu.querySelector("#short-mode-toggle")) return;
+  const label = document.createElement("label");
+  label.className = "motion-setting";
+  label.htmlFor = "short-mode-toggle";
+  label.innerHTML = '<span>Mitad de ejercicios por misión</span><input id="short-mode-toggle" type="checkbox">';
+  menu.querySelector(".motion-setting")?.after(label);
+  label.querySelector("input").checked = state.modoBreve;
+  label.querySelector("input").addEventListener("change", (evento) => {
+    state.modoBreve = evento.currentTarget.checked;
+    try {
+      window.localStorage.setItem(SHORT_MODE_KEY, String(state.modoBreve));
+    } catch (error) {
+      console.warn("No se pudo guardar la preferencia de práctica breve.", error);
+    }
+    reconstruirListasDeEjercicios();
+    if (state.misionActual === "mision1") {
+      state.palabraM1 = 0;
+      state.intentosM1 = 0;
+      state.resueltaM1 = false;
+      state.seleccionM1 = null;
+    } else if (state.misionActual === "mision2") {
+      state.palabraM2 = 0;
+      state.pistaM2 = 0;
+      state.respuestaM2 = false;
+      state.seleccionClase = "";
+      state.seleccionTilde = null;
+      state.resueltaM2 = false;
+    } else if (state.misionActual === "mision3") {
+      reiniciarEstadoMision3();
+    } else if (state.misionActual === "mision4") {
+      if (state.m4Parte === "pares") state.m4Indice = 0;
+      state.m4TargetId = "";
+      resetearIntentoM4();
+    }
+    state.misionesCompletadas = state.misionesCompletadas.filter((id) => id !== state.misionActual);
+    guardarProgreso();
+    renderizar();
+  });
 }
 
 /* 8. Enrutamiento central por registro de misiones */
@@ -1195,8 +3863,8 @@ function renderizar() {
     volverAPortada();
     return;
   }
-  if (MISIONES.every((item) => state.misionesCompletadas.includes(item.id))) {
-    state.misionActual = "mision5";
+  if (!DEMO && state.misionActual === "mision5" && state.m5Fase === "informe"
+      && MISIONES.every((item) => state.misionesCompletadas.includes(item.id))) {
     guardarProgreso();
     renderizarInforme();
     return;
@@ -1231,4 +3899,7 @@ document.querySelector("#reduce-motion-toggle").addEventListener("change", (even
   }
 });
 
+reconstruirListasDeEjercicios();
+instalarControlModoBreve();
+instalarAjustesEscritorio();
 renderizar();

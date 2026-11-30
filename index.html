@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="styles.css">
   <script src="datos.js" defer></script>
   <script src="mensajes.js" defer></script>
+  <script src="pares.js" defer></script>
+  <script src="textos.js" defer></script>
+  <script src="vigiladas.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -19,21 +22,17 @@
     <header class="paperhead">
       <div class="masthead">
         <div>
-          <p class="edition">EDICIÓN ESCOLAR <span aria-hidden="true">✦</span> COMUNICACIÓN</p>
+          <p class="edition">Edición escolar de Comunicación</p>
           <p class="newspaper-name">LA TILDE</p>
           <p class="newspaper-tagline">La redacción donde las palabras tienen voz</p>
         </div>
         <div class="date-block">
-          <p id="edition-date" class="edition-date">DIARIO ESCOLAR</p>
-          <p class="issue-number">N.º 03 <span aria-hidden="true">/</span> AULA</p>
+          <p id="edition-date" class="edition-date">Diario escolar</p>
+          <p class="issue-number">N.º 03 · Aula</p>
         </div>
       </div>
       <div class="header-rule" aria-hidden="true"></div>
-      <div class="deskline">
-        <span class="desk-label">MESA DE REDACCIÓN</span>
-        <span class="desk-doodle" aria-hidden="true">✷ &nbsp; ¡TÚ EDITAS! &nbsp; ✷</span>
-        <span class="approval-stamp">A REVISAR</span>
-      </div>
+
       <div id="compact-bar" class="compact-bar" hidden>
         <span class="compact-logo">LA TILDE</span>
         <span id="compact-page" class="compact-page">PÁG 1/5</span>
@@ -45,6 +44,7 @@
         <span id="progress-fill" class="progress-fill"></span>
         <span class="progress-spark" aria-hidden="true">✦</span>
       </div>
+
       <nav id="mission-menu" class="mission-menu" aria-label="Menú de la misión" hidden>
         <p id="editor-name" class="menu-editor"></p>
         <button id="errors-toggle" class="menu-item" type="button" aria-expanded="false" aria-controls="error-summary">Errores por clase</button>
@@ -63,23 +63,23 @@
       </nav>
     </header>
 
+    <!-- El contenido de cada pantalla se dibuja en #stage-content.
+         La barra de acción y la hoja de feedback van DENTRO del escenario,
+         pegadas (sticky) debajo del contenido. -->
     <main id="stage" class="stage" tabindex="-1">
-      <section class="welcome-card sticker">
-        <p class="kicker">NUEVA EDICIÓN, NUEVO/A EDITOR/A</p>
-        <h1>¿Cómo te llamas?</h1>
-      </section>
+      <div id="stage-content"></div>
+
+      <div id="action-bar" class="action-bar" hidden>
+        <button id="primary-action" class="button button-primary" type="button"></button>
+        <button id="secondary-action" class="button button-yellow" type="button" hidden></button>
+      </div>
+      <section id="feedback-sheet" class="feedback-sheet" aria-live="polite" aria-label="Retroalimentación" hidden></section>
     </main>
 
     <footer id="page-footer" class="page-footer">
-      <span>LA TILDE <span aria-hidden="true">✦</span> APRENDER TAMBIÉN ES EDITAR</span>
-      <span>HECHO PARA LEER, PROBAR Y VOLVER A INTENTAR</span>
+      <span>LA TILDE ✦ Aprender también es editar</span>
+      <span>Hecho para leer, probar y volver a intentar</span>
     </footer>
   </div>
-
-  <div id="action-bar" class="action-bar" hidden>
-    <button id="primary-action" class="button button-primary" type="button"></button>
-    <button id="secondary-action" class="button button-yellow" type="button" hidden></button>
-  </div>
-  <section id="feedback-sheet" class="feedback-sheet" aria-live="polite" aria-label="Retroalimentación" hidden></section>
 </body>
 </html>
