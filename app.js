@@ -441,7 +441,7 @@ function instalarAjustesEscritorio() {
     .m3-slot.is-filled { border-style: solid; background: var(--white); }
     .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; }
     .m3-card-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem; }
-    .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; /* Estilo 6: evita la "s" huérfana en la tarjeta de grave. */ hyphens: auto; }
+    .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; background: var(--turquoise); /* Estilo 6: evita la "s" huérfana en la tarjeta de grave. */ hyphens: auto; }
     .m3-card-token.is-placed { opacity: .48; }
     .m3-checklist { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
     .m3-checklist li { padding: .25rem .4rem; border-radius: .5rem; background: var(--paper-deep); font-weight: 800; }
@@ -480,7 +480,7 @@ function instalarAjustesEscritorio() {
       .m3-test-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; }
       .m3-test-layout > .m3-step { grid-column: 1 / -1; }
       .m3-test-layout .choice-group { grid-column: auto; }
-      .m3-writing-layout { grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .85fr); align-items: start; gap: 1rem; }
+      .m3-writing-layout { grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .85fr); align-items: stretch; gap: 1rem; }
       .m3-writing-editor .m3-textarea { height: clamp(8.5rem, 20dvh, 12rem); min-height: 8.5rem; }
       .m3-writing-support { gap: .35rem; padding: .55rem; }
       .m3-writing-support .helper-note { font-size: .78rem; line-height: 1.2; }
@@ -504,7 +504,7 @@ function instalarAjustesEscritorio() {
       .m4-prompt { margin: 0 0 .6rem; padding: .65rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--yellow); font-size: 1.15rem; font-weight: 900; line-height: 1.4; }
       .m4-gap { display: inline-block; min-width: 4.2rem; border-bottom: 3px solid currentColor; text-align: center; }
       .m4-options, .m4-rule-options, .m4-tilde-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
-      .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; }
+      .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; background: var(--turquoise); }
       /* P5: la forma errónea ya probada en M4-A queda marcada en rojo
          (como las opciones erróneas de M2), no se borra sin más. */
       .m4-options .button[data-state="wrong"] { border-color: var(--bad); background: var(--bad-soft); color: #8a2318; }
@@ -527,16 +527,18 @@ function instalarAjustesEscritorio() {
          amarillos, así que sin borde la opción pulsada se veía igual
          que las demás en M4-A, M4-B y M4-C. */
       .m4-options .button[aria-pressed="true"], .m4-tilde-options .button[aria-pressed="true"], .m4-rules .button[aria-pressed="true"] {
+        /* Sistema de colores: la selección es amarilla. */
+        background: var(--yellow);
         outline: 3px solid var(--ink);
         outline-offset: 2px;
       }
       .m4-word-error[data-fixed="true"] { background: var(--ok-soft); text-decoration: none; }
-      .m4-word-protected { font-weight: 900; text-decoration: underline dashed #16815a; text-decoration-thickness: 2px; }
+      .m4-word-protected { font-weight: 900; text-decoration: underline dashed #16815a; text-decoration-thickness: 2px; text-underline-offset: .22em; background: var(--ok-soft); padding: 0 .15rem; border-radius: .25rem; }
       .m4-empty-panel { display: grid; min-height: 100%; align-content: center; padding: 1rem; border: 2px dashed var(--ink); border-radius: .8rem; background: var(--hint-soft); text-align: center; }
       .m4-empty-panel p { margin: .25rem 0; }
       .m4-selected-word { margin: 0; font-size: 1.6rem; font-weight: 900; text-align: center; }
       .m4-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
-      .m4-rules .button { min-height: 2.75rem; padding: .35rem; font-size: .82rem; line-height: 1.15; }
+      .m4-rules .button { min-height: 2.75rem; padding: .35rem; font-size: .82rem; line-height: 1.15; background: var(--turquoise); }
       .m4-rule-group { display: grid; gap: .2rem; margin-top: .3rem; }
       .m4-rule-group > strong { font-size: .88rem; }
       .m4-produced { display: block; width: 100%; min-height: 7rem; margin-top: .35rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
@@ -597,6 +599,12 @@ function instalarAjustesEscritorio() {
       .m5-finding-nav .is-current { background: var(--yellow); }
       .m5-token { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--coral); font-size: 1.3rem; font-weight: 900; }
       .m5-evidence { margin-top: .4rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--white); }
+      /* Novena tanda: la columna de hallazgos crece con la de la
+         nota. #m5-current-finding es el ítem de la rejilla y la
+         evidencia es su hija: sin flex, el panel blanco terminaba
+         donde acababa su texto (~250 px antes que la nota). */
+      .m5-review-layout #m5-current-finding:not([hidden]) { display: flex; flex-direction: column; }
+      .m5-review-layout .m5-evidence { flex: 1 1 auto; }
       /* Estilo 2 (segunda revisión): el "?" del motor de revisión
          flotaba suelto arriba a la derecha, lejos del panel que
          explica. Ahora vive dentro de este panel, flotando junto a su
@@ -622,7 +630,7 @@ function instalarAjustesEscritorio() {
       /* Estilo 10 (segunda revisión): los botones de la mini práctica
          eran franjas amarillas a todo lo ancho. Ahora tienen ancho
          máximo y quedan centrados en su celda. */
-      .m5-step-options .button { width: 100%; max-width: 20rem; margin-left: auto; margin-right: auto; }
+      .m5-step-options .button { width: 100%; max-width: 20rem; margin-left: auto; margin-right: auto; background: var(--turquoise); }
       .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
       .m5-step-feedback.is-good { color: #155c51; }
       .m5-step-feedback.is-try { color: #8d291f; }
@@ -1075,26 +1083,25 @@ function instalarAjustesEscritorio() {
         padding: .45rem .8rem !important;
         font-size: 1rem !important;
       }
-      #stage:has(#feedback-sheet:not([hidden])) {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-      }
-      #stage:has(#feedback-sheet:not([hidden])) #stage-content {
-        flex: 0 0 auto !important;
-        width: 100% !important;
-      }
+      /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
+         Antes era un elemento en flujo bajo la tarjeta: al abrirse
+         empujaba la barra y el pie hacia abajo y al cerrarse todo
+         volvía a subir (eso es lo que se veía "moverse" al hacer
+         clic). Ahora flota fija abajo, centrada con márgenes (sin
+         transform, para no romper la animación sheet-up), por encima
+         de la barra; abrirla o cerrarla no mueve nada más. */
       #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet {
-        position: relative !important;
-        inset: auto !important;
-        flex: 0 0 auto !important;
-        align-self: center !important;
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 1rem !important;
+        z-index: 40 !important;
         /* Estilo 9 (segunda revisión): la hoja medía 48rem y la tarjeta
            56rem, así que quedaba estrecha y centrada con hueco a ambos
            lados. Ahora tiene el mismo ancho que la actividad. */
-        width: min(100%, 56rem) !important;
+        width: min(56rem, calc(100vw - 2rem)) !important;
         max-height: min(42dvh, 24rem) !important;
-        margin: .25rem auto 0 !important;
+        margin: 0 auto !important;
         padding: .65rem !important;
         overflow: auto !important;
       }
@@ -1432,7 +1439,10 @@ function instalarAjustesEscritorio() {
       .m4-card .m4-layout {
         display: grid !important;
         grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr) !important;
-        align-items: start !important;
+        /* Novena tanda: con start, la columna corta (el aside) quedaba
+           ~90 px más baja que la del editor. Con stretch, los dos
+           paneles igualan su altura. */
+        align-items: stretch !important;
         gap: .6rem !important;
       }
       .m4-card .m4-layout > .m4-panel:first-child {
@@ -1651,6 +1661,13 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout #m5-current-finding {
         grid-area: finding !important;
         min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding .m5-evidence {
+        flex: 1 1 auto !important;
       }
       .m5-card .m5-review-layout #m5-review-stale {
         grid-area: finding !important;
@@ -1988,6 +2005,11 @@ function instalarAjustesEscritorio() {
         overflow: visible !important;
         padding: .55rem !important;
       }
+      /* Novena tanda: los botones del final del informe ("Imprimir
+         nota", "Empezar de nuevo", "Borrar mis datos") quedaban
+         tapados por la barra fija "Portada". Con este aire abajo, al
+         desplazar la página se ven enteros por encima de la barra. */
+      .mission-end[data-screen="report"] { padding-bottom: 5.5rem !important; }
       .mission-end[data-screen="report"] .m5-report-note h2 {
         margin: .25rem 0 !important;
       }
@@ -2090,6 +2112,13 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout #m5-current-finding {
         grid-area: finding !important;
         min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding .m5-evidence {
+        flex: 1 1 auto !important;
       }
       .m5-card .m5-review-layout #m5-review-stale {
         grid-area: finding !important;
@@ -2916,13 +2945,25 @@ function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accion
   secondary.textContent = secundario;
   secondary.onclick = accionSecundaria;
   secondary.disabled = Boolean(secundarioDesactivado);
-  bar.hidden = !state.perfilId || Boolean(document.querySelector("#feedback-sheet:not([hidden])"));
+  // Novena tanda: el color del secundario sigue su papel (sistema de
+  // colores): violeta para las pistas, verde para publicar, neutro
+  // para el resto (p. ej. "Vaciar casillas").
+  secondary.className = `button ${secundario === "Dame una pista" || secundario === "Mostrar respuesta" ? "button-hint" : secundario === "Publicar nota" ? "button-publish" : ""}`;
+  // Novena tanda: la barra nunca sale del flujo mientras hay perfil;
+  // con la hoja abierta solo se vuelve invisible, para que nada se
+  // mueva al abrir/cerrar la hoja.
+  bar.hidden = !state.perfilId;
+  bar.style.visibility = document.querySelector("#feedback-sheet:not([hidden])") ? "hidden" : "";
 }
 
 function cerrarHoja() {
   const sheet = document.querySelector("#feedback-sheet");
   sheet.hidden = true;
   sheet.classList.remove("is-open");
+  // Novena tanda: se devuelve la visibilidad a la barra (la hoja la
+  // dejó invisible para reservar su hueco mientras estaba abierta).
+  const barraAccion = document.querySelector("#action-bar");
+  if (barraAccion) barraAccion.style.visibility = "";
   actualizarBarraParaMision();
   // El medidor de pistas siempre refleja el estado actual al cerrar
   // la hoja, para que el conteo nunca parezca volver a cero.
@@ -2940,24 +2981,16 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   sheet.classList.remove("is-open");
   void sheet.offsetWidth;
   if (!state.reduceMotion) sheet.classList.add("is-open");
-  document.querySelector("#action-bar").hidden = true;
+  // Novena tanda: la hoja es fija y no desplaza la página, así que ya
+  // no se desplaza nada al abrirla. Antes, el scroll a la hoja y el
+  // re-scroll al encabezado (P4) se peleaban: en pantallas altas, como
+  // M2-examen, la hoja quedaba fuera de la vista tras el primer clic.
+  // La barra se oculta con visibility para reservar su hueco: con
+  // display:none el pie subía y se veía "moverse" al abrir/cerrar.
+  const barraAccion = document.querySelector("#action-bar");
+  if (barraAccion) barraAccion.style.visibility = "hidden";
   if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", siguiente);
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
-  // "end" y no "nearest": la hoja queda visible entera y arriba queda
-  // la mayor cantidad posible de contexto; con "nearest" la hoja alta
-  // empujaba el título de la sección fuera de la vista (caso M4-B).
-  if (!state.reduceMotion) sheet.scrollIntoView({ block: "end", behavior: "smooth" });
-  // P4 (segunda revisión): aun con "end", en M4-B el título de la
-  // sección quedaba cortado 3 de 3 veces. Si tras abrir la hoja el
-  // encabezado de la misión quedó por encima de la vista, se vuelve a
-  // subir hasta él (con scroll-margin-top en .mission-heading); la hoja
-  // queda un poco más abajo, al alcance con un desplazamiento corto.
-  window.setTimeout(() => {
-    const encabezado = stage.querySelector(".mission-heading");
-    if (encabezado && encabezado.getBoundingClientRect().top < 0) {
-      encabezado.scrollIntoView({ block: "start", behavior: state.reduceMotion ? "auto" : "smooth" });
-    }
-  }, 450);
 }
 
 function actualizarBarraParaMision() {
@@ -3201,7 +3234,7 @@ function renderizarMision1() {
   const intentoLabel = `Titular ${state.palabraM1 + 1} de ${palabrasM1.length}`;
   const notaIntento = state.resueltaM1
     ? `Intentos usados: ${state.intentosM1} de 2`
-    : `Siguiente intento: ${state.intentosM1 + 1} de 2 · Puedes volver a probar.`;
+    : `Intento ${state.intentosM1 + 1} de 2 · Puedes volver a probar.`;
 
   stage.innerHTML = `
     <section class="mission-card sticker">
@@ -3267,6 +3300,11 @@ function responderMision1(seleccion, botonElegido) {
     guardarProgreso({ palabraM1: state.palabraM1 });
     abrirHoja(`${state.feedbackM1}${intentoFinal ? mapaSilabico(palabra, true) : ""}`,
       intentoFinal ? avanzarMision1 : null, "Siguiente titular →", intentoFinal ? "answer" : "error");
+    // Novena tanda: la nota de intentos quedaba con el texto del
+    // render (decía "Siguiente intento: 1 de 2" tras fallar una vez,
+    // porque la tarjeta no se vuelve a dibujar al fallar).
+    const notaM1 = stage.querySelector(".attempt-note");
+    if (notaM1) notaM1.textContent = intentoFinal ? `Intentos usados: ${state.intentosM1} de 2` : `Intento ${state.intentosM1} de 2 usado · Te queda 1 intento.`;
   }
   if (state.resueltaM1) {
     stage.querySelectorAll("[data-syllable]").forEach((boton) => { boton.disabled = true; });

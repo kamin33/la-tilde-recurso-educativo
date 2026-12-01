@@ -46,6 +46,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+html { scrollbar-gutter: stable; }
 
 /* La interfaz crece en pantallas grandes (útil al proyectar en clase). */
 html { font-size: clamp(16px, 0.55vw + 11px, 21px); }
@@ -531,7 +532,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 }
 
 .syllable-button { min-width: 4.4rem; min-height: 3.8rem; padding: .5rem 1.1rem; font-size: 1.7rem; }
-.syllable-button:nth-child(odd) { background: var(--violet); }
+.syllable-button:nth-child(odd) { background: var(--turquoise); }
 .syllable-button:hover, .choice-button:hover { transform: translateY(-2px); }
 
 /* Pasos numerados: sí son una secuencia (1. clasifica, 2. decide) */
@@ -614,9 +615,15 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 
 .button:hover { transform: translateY(-2px); }
 .button:active, .syllable-button:active, .choice-button:active { transform: scale(.96); box-shadow: 1px 1px 0 var(--ink); }
-.button-primary { background: var(--turquoise); }
+/* Sistema de colores (novena tanda): turquesa = opciones, amarillo =
+   selección, verde = correcto, coral = error, violeta = pista,
+   neutro/oscuro = navegación. El botón primario es navegación, así
+   que es tinta oscura; las opciones llevan su propio turquesa. */
+.button-primary { background: var(--ink); color: var(--paper); }
 .button-coral { background: var(--coral); }
 .button-yellow { background: var(--yellow); }
+.button-hint { background: var(--violet); }
+.button-publish { background: var(--ok); color: var(--white); }
 .button-wide { width: 100%; }
 .button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
 .button-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
@@ -1089,7 +1096,7 @@ body {
   transform: translateY(1px);
   box-shadow: none;
 }
-.button-primary { background: var(--yellow); }
+.button-primary { background: var(--ink); color: var(--paper); }
 .button-coral { background: var(--coral); }
 .button-yellow { background: var(--paper); }
 .button:disabled { opacity: .68; box-shadow: none; }
