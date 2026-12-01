@@ -579,6 +579,7 @@ function instalarAjustesEscritorio() {
       .m5-card { grid-template-columns: minmax(0, 1fr); }
       @media (min-width: 760px) {
         .m5-card { gap: .4rem; padding: .6rem .8rem; }
+        .m5-card.m5-review-card { padding-bottom: 5rem; }
         .m5-card > .m4-intro { display: none; }
         .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: start; gap: .6rem; }
         .m5-layout > div.m5-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .4rem; }
@@ -586,8 +587,8 @@ function instalarAjustesEscritorio() {
         .m5-layout > section.m5-panel > h2,
         .m5-layout > section.m5-panel > div:nth-of-type(3),
         .m5-layout > section.m5-panel > p.m5-privacy { grid-column: 1 / -1; }
-        .m5-layout > section.m5-panel > div:nth-of-type(2) { grid-column: 2; grid-row: 2; }
-        .m5-layout > section.m5-panel > .m5-recipient-purpose { grid-column: 1; grid-row: 2; }
+        .m5-layout > section.m5-panel > div:nth-of-type(2) { grid-column: 1 / -1; grid-row: 3; }
+        .m5-layout > section.m5-panel > .m5-recipient-purpose { grid-column: 1 / -1; grid-row: 2; }
         .m5-layout > section.m5-panel > p.m5-privacy { display: none; }
         .m5-layout > div.m5-fields > .m5-panel,
         .m5-layout > div.m5-fields > fieldset { margin: 0; }
@@ -914,6 +915,40 @@ function explicaTilde(palabra) {
   return "Es sobreesdrújula porque la fuerza cae en una sílaba anterior a la antepenúltima; siempre lleva tilde.";
 }
 
+function posicionTonica(palabra) {
+  const posiciones = ["última", "penúltima", "antepenúltima", "anterior a la antepenúltima"];
+  const distancia = palabra.silabas.length - palabra.tonica - 1;
+  return posiciones[Math.min(distancia, posiciones.length - 1)];
+}
+
+function explicarReglaTildacion(palabra, incluirSeparacion = true) {
+  const partida = incluirSeparacion ? `se separa ${palabra.silabas.join("-")}: es` : "es";
+  if (palabra.clase === "aguda") {
+    return `«${palabra.palabra}» ${partida} aguda, la fuerza cae en la última sílaba y termina en «${palabra.termina}». Las agudas llevan tilde si terminan en vocal, n o s.`;
+  }
+  if (palabra.clase === "grave") {
+    return `«${palabra.palabra}» ${partida} grave, la fuerza cae en la penúltima sílaba y termina en «${palabra.termina}». Las graves llevan tilde si NO terminan en vocal, n o s.`;
+  }
+  if (palabra.clase === "esdrújula") {
+    return `«${palabra.palabra}» ${partida} esdrújula, la fuerza cae en la antepenúltima sílaba y siempre lleva tilde.`;
+  }
+  return `«${palabra.palabra}» ${partida} sobreesdrújula, la fuerza cae antes de la antepenúltima y siempre lleva tilde.`;
+}
+
+function explicarErrorTonica(palabra, seleccion) {
+  const posicionElegida = palabra.silabas.length - seleccion - 1;
+  const posiciones = ["última", "penúltima", "antepenúltima", "anterior a la antepenúltima"];
+  const posicionTocada = posiciones[Math.min(posicionElegida, posiciones.length - 1)];
+  return `«${palabra.palabra}» se divide ${palabra.silabas.join("-")}; la fuerza cae en la ${posicionTonica(palabra)}, no en la ${posicionTocada} que tocaste. Escúchala otra vez y prueba de nuevo.`;
+}
+
+function explicarErrorM2(palabra, pista) {
+  if (pista === 1) {
+    return `«${palabra.palabra}» se separa ${palabra.silabas.join("-")}; la fuerza cae en la ${posicionTonica(palabra)}. Cuenta desde el final y revisa tu clasificación.`;
+  }
+  return `${explicarReglaTildacion(palabra)} Compara esos datos con tu decisión.`;
+}
+
 function obtenerPista(palabra, nivel) {
   if (nivel === 1) return "Separa en sílabas y escucha la fuerza.";
   if (nivel === 2) {
@@ -921,7 +956,9 @@ function obtenerPista(palabra, nivel) {
     if (palabra.clase === "grave") return "Si la fuerza cae en la penúltima, lleva tilde cuando NO termina en vocal, n ni s.";
     return "Cuenta las sílabas desde el final: última, penúltima, antepenúltima… ¿dónde cae la fuerza?";
   }
-  if (nivel === 3) return `La sílaba que lleva la fuerza de voz es «${palabra.silabas[palabra.tonica]}».`;
+  if (nivel === 3) {
+    return `${claseBonita(palabra.clase)}; ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`;
+  }
   if (nivel === 4) {
     return `${claseBonita(palabra.clase)}; ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`;
   }
@@ -1360,6 +1397,14 @@ function celebrar(acierto, puntos = 0, elegido = null) {
       const stamp = document.createElement("span");
       stamp.className = "approval-fall";
       stamp.textContent = "¡APROBADO!";
+      const syllables = state.misionActual === "mision1" && window.matchMedia("(min-width: 760px)").matches
+        ? document.querySelector(".syllable-list")
+        : null;
+      if (syllables) {
+        const bounds = syllables.getBoundingClientRect();
+        stamp.style.top = `${Math.min(bounds.bottom + 8, window.innerHeight - 52)}px`;
+        stamp.style.left = `${bounds.left + bounds.width / 2}px`;
+      }
       document.body.append(stamp);
       window.setTimeout(() => stamp.remove(), 750);
     }
@@ -1456,7 +1501,7 @@ function responderMision1(seleccion, botonElegido) {
     const intentoFinal = state.intentosM1 >= 2;
     const tipo = intentoFinal ? "error_repetido" : "error_leve";
     const pista = obtenerPistaM1(palabra, state.intentosM1);
-    state.feedbackM1 = `${retroalimentacion(tipo, intentoFinal ? "Ya tienes la respuesta: vuelve a escucharla en la siguiente palabra." : "Prueba otra vez; cada lectura ayuda a encontrar el golpe de voz.")}<div class="hint-card ${intentoFinal ? "answer-reveal" : ""}"><strong>${intentoFinal ? "Respuesta editorial" : "Pista"}</strong>${escaparHTML(pista)}</div>`;
+    state.feedbackM1 = `${retroalimentacion(tipo, explicarErrorTonica(palabra, seleccion))}<div class="hint-card ${intentoFinal ? "answer-reveal" : ""}"><strong>${intentoFinal ? "Respuesta editorial" : "Pista"}</strong>${escaparHTML(pista)}</div>`;
     if (intentoFinal) {
       state.resueltaM1 = true;
       stage.querySelector(`[data-syllable="${palabra.tonica}"]`).dataset.state = "answer";
@@ -1662,7 +1707,7 @@ function comprobarMision2() {
       state.pistaM2 += 1;
       if (state.seleccionClase !== palabra.clase) state.seleccionClase = "";
       if (state.seleccionTilde !== palabra.lleva_tilde) state.seleccionTilde = null;
-      state.feedbackM2 = retroalimentacion("error_leve", "Tienes otra oportunidad; usa la pista para afinar la decisión.");
+      state.feedbackM2 = retroalimentacion("error_leve", explicarErrorM2(palabra, state.pistaM2));
       const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
       actualizarMedidorPistas();
       celebrar(false, 0, elegido);
@@ -1709,9 +1754,7 @@ function renderizarFinMision2() {
 
 /* 6. Misión 3: explicar y poner a prueba un método propio */
 function m3Posicion(palabra) {
-  const lugares = ["última", "penúltima", "antepenúltima", "anterior a la antepenúltima"];
-  const distancia = palabra.silabas.length - palabra.tonica - 1;
-  return lugares[Math.min(distancia, lugares.length - 1)];
+  return posicionTonica(palabra);
 }
 
 function m3GrupoTerminacion(palabra) {
@@ -1807,7 +1850,7 @@ function renderizarGuiadoM3() {
     boton.addEventListener("click", () => {
       if (Number(boton.dataset.m3Tonic) !== palabra.tonica) {
         m3ContarError(palabra);
-        m3MostrarFeedback("error_leve", "Escucha cada parte despacio: la sílaba tónica es la que suena con más fuerza.");
+        m3MostrarFeedback("error_leve", explicarErrorTonica(palabra, Number(boton.dataset.m3Tonic)));
         return;
       }
       state.m3Paso = 1;
@@ -1819,7 +1862,8 @@ function renderizarGuiadoM3() {
     boton.addEventListener("click", () => {
       if (boton.dataset.m3Ending !== m3GrupoTerminacion(palabra)) {
         m3ContarError(palabra);
-        m3MostrarFeedback("error_leve", `Revisa la última letra de «${palabra.palabra}»: termina en «${palabra.termina}».`);
+        const grupo = m3GrupoTerminacion(palabra) === "ns" ? "n o s" : m3GrupoTerminacion(palabra);
+        m3MostrarFeedback("error_leve", `«${palabra.palabra}» termina en «${palabra.termina}» (${grupo}). Revisa esa terminación y vuelve a elegir.`);
         return;
       }
       state.m3Paso = 2;
@@ -1893,26 +1937,38 @@ function renderizarHuecosM3() {
   </section>`;
 
   stage.querySelectorAll("[data-m3-tonic]").forEach((boton) => {
-    boton.addEventListener("click", () => validarHuecoM3(palabra, Number(boton.dataset.m3Tonic) === palabra.tonica));
+    boton.addEventListener("click", () => validarHuecoM3(palabra, Number(boton.dataset.m3Tonic) === palabra.tonica, "tonica", Number(boton.dataset.m3Tonic)));
   });
   stage.querySelectorAll("[data-m3-class]").forEach((boton) => {
-    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Class === palabra.clase));
+    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Class === palabra.clase, "clase", boton.dataset.m3Class));
   });
   stage.querySelectorAll("[data-m3-ending]").forEach((boton) => {
-    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Ending === m3GrupoTerminacion(palabra)));
+    boton.addEventListener("click", () => validarHuecoM3(palabra, boton.dataset.m3Ending === m3GrupoTerminacion(palabra), "terminacion", boton.dataset.m3Ending));
   });
   stage.querySelectorAll("[data-m3-tilde]").forEach((boton) => {
-    boton.addEventListener("click", () => validarHuecoM3(palabra, (boton.dataset.m3Tilde === "true") === palabra.lleva_tilde));
+    boton.addEventListener("click", () => validarHuecoM3(palabra, (boton.dataset.m3Tilde === "true") === palabra.lleva_tilde, "tilde", boton.dataset.m3Tilde === "true"));
   });
   actualizarCabecera();
   actualizarBarraParaMision();
   terminarRender(`mision3:huecos:${state.m3Indice}:${state.m3Paso}`);
 }
 
-function validarHuecoM3(palabra, correcto) {
+function explicarErrorHuecoM3(palabra, paso, seleccion) {
+  if (paso === "tonica") return explicarErrorTonica(palabra, seleccion);
+  if (paso === "clase") {
+    return `Elegiste ${claseBonita(seleccion)}, pero «${palabra.palabra}» se separa ${palabra.silabas.join("-")} y la fuerza cae en la ${posicionTonica(palabra)}. Cuenta desde el final antes de elegir la clase.`;
+  }
+  if (paso === "terminacion") {
+    const grupo = m3GrupoTerminacion(palabra) === "ns" ? "n o s" : m3GrupoTerminacion(palabra);
+    return `Elegiste ${seleccion === "ns" ? "n o s" : seleccion}, pero «${palabra.palabra}» termina en «${palabra.termina}» y cuenta como ${grupo}. Revisa esa pista.`;
+  }
+  return `Elegiste ${seleccion ? "sí lleva tilde" : "no lleva tilde"}. ${explicarReglaTildacion(palabra)} Usa la clase y la terminación para revisar tu decisión.`;
+}
+
+function validarHuecoM3(palabra, correcto, paso, seleccion = null) {
   if (!correcto) {
     m3ContarError(palabra);
-    m3MostrarFeedback("error_leve", "Ese espacio todavía no encaja. Revisa la palabra y vuelve a probar; puedes intentarlo las veces que necesites.");
+    m3MostrarFeedback("error_leve", `${explicarErrorHuecoM3(palabra, paso, seleccion)} Puedes intentarlo las veces que necesites.`);
     return;
   }
   state.m3Paso += 1;
@@ -2195,7 +2251,12 @@ function comprobarPruebaM3() {
   const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
   if (state.m3Clase !== palabra.clase || state.m3Tilde !== palabra.lleva_tilde) {
     m3ContarError(palabra);
-    m3MostrarFeedback("error_leve", "Compara tu decisión con los pasos de tu método y vuelve a intentarlo. Una parte correcta se queda marcada; ajusta solo la otra.");
+    const parteCorrecta = state.m3Clase === palabra.clase
+      ? "La clase está bien; revisa tu decisión sobre la tilde."
+      : state.m3Tilde === palabra.lleva_tilde
+        ? "La decisión sobre la tilde está bien; revisa la clase."
+        : "Revisa tanto la clase como la decisión sobre la tilde.";
+    m3MostrarFeedback("error_leve", `${explicarReglaTildacion(palabra, false)} ${parteCorrecta} Una parte correcta se queda marcada; ajusta solo la otra.`);
     return;
   }
   state.m3Resuelta = true;
@@ -2244,6 +2305,22 @@ function parM4Actual() {
 
 function formaM4(par, forma) {
   return { forma, ...par.datosFormas[forma] };
+}
+
+function sentidoPorClaseM4(clase) {
+  if (clase === "esdrújula") return "una persona o una cosa";
+  if (clase === "grave") return "una acción presente o habitual";
+  return "una acción que ya ocurrió";
+}
+
+function explicarErrorDecisionM4(par, formaElegida) {
+  const elegida = formaM4(par, formaElegida);
+  const correcta = formaM4(par, par.correcta);
+  return `«${elegida.forma}» es ${claseBonita(elegida.clase)}: la fuerza cae en la ${posicionTonica(elegida)}; en estos pares suele referirse a ${sentidoPorClaseM4(elegida.clase)}. La frase necesita hablar de ${sentidoPorClaseM4(correcta.clase)}: ${par.pistaSentido} Relee el contexto y prueba otra forma.`;
+}
+
+function explicarErrorReglaM4(target) {
+  return `${explicarReglaTildacion(palabraCorregidaM4(target))} Revisa cuál de tus dos decisiones no coincide y vuelve a probar.`;
 }
 
 function reglaM4(palabra) {
@@ -2339,15 +2416,16 @@ function comprobarParMinimoM4() {
       avanzarParMinimoM4, "Siguiente frase →", "ok");
     return;
   }
+  const explicacion = explicarErrorDecisionM4(par, state.m4Seleccion);
   registrarErrorM4(formaM4(par, par.correcta));
   state.m4ErrorContado = true;
   state.m4Seleccion = "";
   if (state.m4Pista < 3) {
     renderizarParesM4();
-    avanzarPistaM4();
+    avanzarPistaM4(explicacion);
     return;
   }
-  revelarRespuestaM4(false);
+  revelarRespuestaM4(false, explicacion);
 }
 
 function avanzarParMinimoM4() {
@@ -2427,9 +2505,6 @@ function panelCorreccionM4() {
       <div class="m4-rules" role="group" aria-label="Reglas de tildación">${reglas}</div>
     </div>
     <p class="m4-progress">Palabras corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length} · Pistas: ${state.m4Pista} de 3</p>
-    ${state.m4Resuelta || state.m4Respuesta
-      ? `<p class="m4-hint-note">${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</p>${mapaSilabico(palabraCorregidaM4(target), true)}`
-      : ""}
   </aside>`;
 }
 
@@ -2581,10 +2656,11 @@ function comprobarRetoProduceM4() {
     return;
   }
   const par = parM4Produccion();
+  const explicacion = explicarErrorDecisionM4(par, state.m4Seleccion);
   registrarErrorM4(formaM4(par, state.m4Seleccion));
   state.m4Seleccion = "";
   renderizarProduceM4();
-  abrirHoja(retroalimentacion("error_leve", "Casi. Compara el sentido de la oración con las tres formas y vuelve a elegir."),
+  abrirHoja(retroalimentacion("error_leve", explicacion),
     null, "Volver al reto", "error");
 }
 
@@ -2666,19 +2742,22 @@ function pistaActualM4() {
   return `La sílaba que suena con más fuerza es «${target.silabas[target.tonica]}».`;
 }
 
-function abrirPistaM4() {
+function abrirPistaM4(explicacion = "") {
   const tipo = state.m4Pista >= 3 ? "error_repetido" : "error_leve";
-  abrirHoja(`${retroalimentacion(tipo, "Una pista amable para ayudarte a mirar el contexto.")}<div class="hint-card"><strong>Pista ${state.m4Pista} de 3</strong>${escaparHTML(pistaActualM4())}</div>`,
+  const detalle = explicacion || (state.m4Parte === "texto"
+    ? explicarErrorReglaM4(obtenerErrorTextoM4(state.m4TargetId))
+    : "Una pista amable para ayudarte a mirar el contexto.");
+  abrirHoja(`${retroalimentacion(tipo, detalle)}<div class="hint-card"><strong>Pista ${state.m4Pista} de 3</strong>${escaparHTML(pistaActualM4())}</div>`,
     null, "Volver a la actividad", "hint");
 }
 
-function avanzarPistaM4() {
+function avanzarPistaM4(explicacion = "") {
   if (state.m4Pista >= 3 || state.m4Resuelta || state.m4Respuesta) return;
   state.m4Pista += 1;
-  abrirPistaM4();
+  abrirPistaM4(explicacion);
 }
 
-function revelarRespuestaM4(contarError = true) {
+function revelarRespuestaM4(contarError = true, explicacion = "") {
   if (state.m4Resuelta || state.m4Respuesta) return;
   if (contarError && !state.m4ErrorContado) {
     if (state.m4Parte === "pares") {
@@ -2693,7 +2772,7 @@ function revelarRespuestaM4(contarError = true) {
   if (state.m4Parte === "pares") {
     const par = parM4Actual();
     renderizarParesM4();
-    abrirHoja(`${retroalimentacion("error_repetido", "Ya tienes la respuesta y el sentido que la acompaña. Continúa cuando quieras.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(par.correcta)} completa la frase.</div>${m4MapaFormasMarkup(par)}`,
+    abrirHoja(`${retroalimentacion("error_repetido", explicacion || "Ya tienes la respuesta y el sentido que la acompaña. Continúa cuando quieras.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(par.correcta)} completa la frase.</div>${m4MapaFormasMarkup(par)}`,
       avanzarParMinimoM4, "Siguiente frase →", "answer");
   } else if (state.m4Parte === "texto") {
     const target = obtenerErrorTextoM4(state.m4TargetId);
@@ -2702,7 +2781,7 @@ function revelarRespuestaM4(contarError = true) {
     state.m4Reparadas = [...new Set([...state.m4Reparadas, target.id])];
     guardarProgreso();
     renderizarCorreccionTextoM4();
-    abrirHoja(`${retroalimentacion("error_repetido", "Encontraste una palabra difícil; aquí tienes la corrección y su razón.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(target.t)} → ${escaparHTML(target.correcta)}. ${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</div>${mapaSilabico(palabraCorregidaM4(target), true)}`,
+    abrirHoja(`${retroalimentacion("error_repetido", explicacion || "Encontraste una palabra difícil; aquí tienes la corrección y su razón.")}<div class="hint-card answer-reveal"><strong>Respuesta editorial</strong>${escaparHTML(target.t)} → ${escaparHTML(target.correcta)}. ${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</div>${mapaSilabico(palabraCorregidaM4(target), true)}`,
       avanzarCorreccionTextoM4, "Siguiente palabra →", "answer");
   }
 }
@@ -2725,14 +2804,15 @@ function comprobarCorreccionTextoM4() {
       avanzarCorreccionTextoM4, "Siguiente palabra →", "ok");
     return;
   }
+  const explicacion = explicarErrorReglaM4(target);
   registrarErrorM4(target);
   state.m4SeleccionTilde = null;
   state.m4Regla = "";
   if (state.m4Pista < 3) {
-    avanzarPistaM4();
+    avanzarPistaM4(explicacion);
     renderizarCorreccionTextoM4();
   } else {
-    revelarRespuestaM4(false);
+    revelarRespuestaM4(false, explicacion);
   }
 }
 
@@ -2756,7 +2836,7 @@ function m4IrAParte(parte) {
   renderizarMision4();
 }
 
-/* 8. Misión 5: escritura autónoma y revisión sin corrección automática */
+/* 8. Misión 5: escritura autónoma y revisión guiada */
 function resetearRevisionM5() {
   state.m5Hallazgos = [];
   state.m5HallazgoIndex = 0;
@@ -3407,7 +3487,7 @@ function markupNavegacionHallazgosM5() {
 function renderizarRevisionM5() {
   const hallazgo = hallazgoM5Actual();
   const finalizada = state.m5TextoRevisado === firmaNotaM5() && hallazgosResueltosM5();
-  stage.innerHTML = `<section class="mission-card sticker m5-card">
+  stage.innerHTML = `<section class="mission-card sticker m5-card m5-review-card">
     ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
     <div class="m5-review-layout">
       <section class="m5-panel">
