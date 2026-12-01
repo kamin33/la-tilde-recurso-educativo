@@ -1117,7 +1117,7 @@ function instalarAjustesEscritorio() {
     .mission-end[data-screen="report"] .report-bar-track { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 1.25rem !important; }
     .mission-end[data-screen="report"] .report-bar-row strong { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important; }
     .mission-end[data-screen="report"] .m5-practice .m5-step-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .mission-end[data-screen="report"] .m5-practice .button { min-height: 3rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
+    .mission-end[data-screen="report"] .m5-practice .button { min-height: 3.5rem !important; padding: .7rem 1rem !important; font-size: 1.15rem !important; }
     .mission-end[data-screen="report"] .m5-report-note { max-height: none !important; overflow: visible !important; }
     .mission-end[data-screen="report"] .profile-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
     /* Décima tanda: en una columna el panel de acciones sube tras la
@@ -1125,6 +1125,21 @@ function instalarAjustesEscritorio() {
     .mission-end[data-screen="report"] .report-top-actions {
       grid-row: 4 !important;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    }
+    /* Decimoséptima tanda: el informe va en dos columnas independientes
+       (cada una fluye sola); en una columna se apilan. */
+    .mission-end[data-screen="report"] .report-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: .6rem !important;
+      align-items: start !important;
+      min-width: 0 !important;
+    }
+    .mission-end[data-screen="report"] .report-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: .3rem !important;
+      min-width: 0 !important;
     }
     .mission-end[data-screen="report"] .profile-actions .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
     @media (max-width: 480px) {
@@ -1265,17 +1280,20 @@ function instalarAjustesEscritorio() {
         min-height: 3rem !important;
         font-size: 1rem !important;
       }
+      /* Decimoséptima tanda: la portada deja de estirarse con hueco abajo;
+         la tarjeta mide lo que ocupa su contenido y la ilustración llena
+         la columna derecha junto al formulario. */
       .welcome-card:not([data-screen="selected-profile"]) {
         display: grid !important;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-        min-height: min(52rem, calc(100dvh - 10rem)) !important;
-        align-content: space-between !important;
-        gap: .45rem .8rem !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+        align-content: start !important;
+        gap: .5rem .9rem !important;
         width: 100% !important;
         max-width: 76rem !important;
         margin: .1rem auto !important;
-        padding: .8rem 1rem !important;
+        padding: 1rem 1.2rem !important;
         text-align: left !important;
+        min-height: 0 !important;
       }
       .welcome-card:not([data-screen="selected-profile"]) > .kicker,
       .welcome-card:not([data-screen="selected-profile"]) > h1,
@@ -1293,12 +1311,13 @@ function instalarAjustesEscritorio() {
       .welcome-card:not([data-screen="selected-profile"]) .welcome-form .button {
         min-height: 3rem !important;
       }
-      .welcome-card:not([data-screen="selected-profile"]) > .press-pass-preview {
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-art {
         grid-column: 2 !important;
-        align-self: center !important;
-        width: min(100%, 24rem) !important;
-        min-height: 4rem !important;
+        align-self: start !important;
         margin: 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-art img {
+        height: 13rem !important;
       }
       .welcome-card:not([data-screen="selected-profile"]) > .profile-picker {
         grid-column: 1 / -1 !important;
@@ -1312,8 +1331,27 @@ function instalarAjustesEscritorio() {
         margin-top: .4rem !important;
       }
       .welcome-card:not([data-screen="selected-profile"]) > .profile-actions .button {
-        flex: 1 1 12rem !important;
+        flex: 0 1 auto !important;
         min-height: 3.25rem !important;
+        padding-inline: 1.5rem !important;
+        border-radius: 999px !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-actions {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: .6rem !important;
+        margin-top: .4rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-actions .button {
+        flex: 0 1 auto !important;
+        min-height: 3.25rem !important;
+        padding-inline: 1.5rem !important;
+        border-radius: 999px !important;
+      }
+      .welcome-card .welcome-form .button[type="submit"] {
+        border-radius: 999px !important;
       }
       .mission-end:not([data-screen="report"]) {
         max-width: 62rem !important;
@@ -1339,36 +1377,40 @@ function instalarAjustesEscritorio() {
         padding: .35rem .45rem !important;
         font-size: 1rem !important;
       }
+      /* Decimoséptima tanda: la bienvenida es una credencial compacta con
+         avatar y puntaje en píldora; la tarjeta mide lo que ocupa y ya no
+         queda hueca abajo. El botón principal pasa a amarillo. */
       .welcome-card[data-screen="selected-profile"] {
         display: grid !important;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
-        align-content: center !important;
-        gap: .4rem .8rem !important;
-        width: min(100%, 72rem) !important;
-        max-width: 72rem !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .6rem !important;
+        width: min(100%, 56rem) !important;
+        max-width: 56rem !important;
         margin: .1rem auto !important;
-        padding: .75rem 1rem !important;
+        padding: 1.1rem 1.4rem !important;
+        min-height: 0 !important;
       }
-      .welcome-card[data-screen="selected-profile"] > .kicker,
-      .welcome-card[data-screen="selected-profile"] > h1,
-      .welcome-card[data-screen="selected-profile"] > .privacy-note {
-        grid-column: 1 / -1 !important;
+      .welcome-card[data-screen="selected-profile"] .profile-welcome {
+        gap: 1rem !important;
       }
-      .welcome-card[data-screen="selected-profile"] .press-pass-preview {
-        grid-column: 2 !important;
-        grid-row: 3 / span 2 !important;
-        align-self: center !important;
-        width: min(100%, 22rem) !important;
-        min-height: 4rem !important;
-        margin: 0 !important;
+      .welcome-card[data-screen="selected-profile"] .profile-welcome .profile-avatar {
+        width: 5rem !important;
+        height: 5rem !important;
+        font-size: 1.8rem !important;
       }
-      .welcome-card[data-screen="selected-profile"] .welcome-caption,
+      .welcome-card[data-screen="selected-profile"] .profile-welcome-info h1 {
+        font-size: clamp(1.8rem, 3.5vw, 2.6rem) !important;
+      }
       .welcome-card[data-screen="selected-profile"] .profile-primary-action {
-        grid-column: 1 !important;
-        margin: .15rem 0 !important;
+        min-height: 3.5rem !important;
+        margin-top: .2rem !important;
+        font-size: 1.1rem !important;
+        background: var(--yellow) !important;
+        color: var(--ink) !important;
+        border-radius: 999px !important;
       }
       .welcome-card[data-screen="selected-profile"] .profile-admin {
-        grid-column: 1 / -1 !important;
         width: 100% !important;
         margin: .1rem 0 !important;
       }
@@ -1383,6 +1425,7 @@ function instalarAjustesEscritorio() {
       .welcome-card[data-screen="selected-profile"] .profile-actions .button {
         min-height: 3rem !important;
         font-size: 1rem !important;
+        border-radius: 999px !important;
       }
       .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) {
         display: grid !important;
@@ -2032,6 +2075,12 @@ function instalarAjustesEscritorio() {
         margin-block: .2rem !important;
         font-size: 1rem !important;
       }
+      /* Decimoséptima tanda: las secciones medias van en .report-columns,
+         dos columnas independientes (cada una fluye sola). Antes las
+         secciones iban emparejadas por filas y la fila "barras + historial"
+         dejaba un hueco en blanco bajo "Aún no hay ediciones anteriores"
+         (la nota no podía subir). Ahora el historial queda compacto arriba
+         y la nota sube justo debajo, sin hueco. */
       .mission-end[data-screen="report"] {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
@@ -2041,10 +2090,7 @@ function instalarAjustesEscritorio() {
           "intro top-actions"
           "reaction reaction"
           "score seals"
-          "errors history-title"
-          "bars history-list"
-          "practice-title note-title"
-          "practice note" !important;
+          "columns columns" !important;
         align-content: start !important;
         gap: .3rem .8rem !important;
         width: 100% !important;
@@ -2058,16 +2104,16 @@ function instalarAjustesEscritorio() {
       .mission-end[data-screen="report"] > :nth-child(4) { grid-area: reaction !important; }
       .mission-end[data-screen="report"] > :nth-child(5) { grid-area: score !important; }
       .mission-end[data-screen="report"] > :nth-child(6) { grid-area: seals !important; }
-      .mission-end[data-screen="report"] > :nth-child(7) { grid-area: errors !important; }
-      .mission-end[data-screen="report"] > :nth-child(8) { grid-area: bars !important; }
-      .mission-end[data-screen="report"] > :nth-child(9) { grid-area: practice-title !important; }
-      .mission-end[data-screen="report"] > :nth-child(10) { grid-area: practice !important; }
-      .mission-end[data-screen="report"] > :nth-child(11) { grid-area: history-title !important; }
-      .mission-end[data-screen="report"] > :nth-child(12) { grid-area: history-list !important; }
-      .mission-end[data-screen="report"] > :nth-child(13) { grid-area: note-title !important; }
-      .mission-end[data-screen="report"] > :nth-child(14) { grid-area: note !important; }
-      .mission-end[data-screen="report"] > :nth-child(15) { grid-area: details !important; }
-      .mission-end[data-screen="report"] > :nth-child(16) { grid-area: actions !important; }
+      .mission-end[data-screen="report"] > :nth-child(7) { grid-area: columns !important; }
+      .mission-end[data-screen="report"] .report-columns {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: .8rem !important;
+      }
+      /* En .report-col (flex en columna) el align-self:end del h2 lo
+         alinearía a la derecha; aquí vuelve a estirarse a lo ancho. */
+      .mission-end[data-screen="report"] .report-col h2 {
+        align-self: stretch !important;
+      }
       .mission-end[data-screen="report"] h1 {
         margin: 0 !important;
         font-size: clamp(1.7rem, 3vw, 2.4rem) !important;
@@ -2132,10 +2178,22 @@ function instalarAjustesEscritorio() {
         grid-row: 1 !important;
       }
       .mission-end[data-screen="report"] .m5-practice {
-        /* Décima tanda: la mini práctica ya no se estira hasta la altura
-           de la nota (quedaba un panel grande y vacío). */
-        align-self: start !important;
-        padding: .35rem !important;
+        /* Decimoctava tanda: la mini práctica crece para llenar su columna
+           (antes quedaba un hueco en blanco debajo) y su contenido es más
+           grande, para que no se vea vacía. */
+        align-self: stretch !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: .55rem !important;
+        padding: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice-word {
+        font-size: 2rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice h3 {
+        font-size: 1.35rem !important;
       }
       /* Décima tanda: los botones del pie del informe suben a la esquina
          superior derecha, junto al crédito de las creadoras. */
@@ -2143,7 +2201,11 @@ function instalarAjustesEscritorio() {
         grid-area: top-actions !important;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
       }
-      .mission-end[data-screen="report"] .m5-practice .button,
+      .mission-end[data-screen="report"] .m5-practice .button {
+        min-height: 3.5rem !important;
+        padding: .7rem 1rem !important;
+        font-size: 1.15rem !important;
+      }
       .mission-end[data-screen="report"] .profile-actions .button {
         min-height: 2.6rem !important;
         padding: .4rem .55rem !important;
@@ -5987,12 +6049,14 @@ function registrarCierreSiCompleto() {
 function historialMarkup(perfil) {
   const historial = Array.isArray(perfil?.historial) ? [...perfil.historial].reverse().slice(0, 5) : [];
   if (!historial.length) return "<p>Aún no hay ediciones anteriores.</p>";
-  return `<ul class="history-list">${historial.map((edicion) => {
+  const lista = `<ul class="history-list">${historial.map((edicion) => {
     const errores = Object.entries(edicion.erroresPorClase || {})
       .map(([clase, total]) => `${claseBonita(clase)}: ${Number(total) || 0}`)
       .join(" · ");
     return `<li class="history-item"><strong>${fechaVisible(edicion.fecha)} · ${Number(edicion.puntaje) || 0} puntos</strong><small>Errores: ${escaparHTML(errores || "Sin errores registrados")}</small></li>`;
   }).join("")}</ul>`;
+  if (historial.length === 1) return lista;
+  return `<details class="history-dropdown"><summary>Ver las ${historial.length} ediciones anteriores</summary>${lista}</details>`;
 }
 
 function palabrasParaPracticarM5() {
@@ -6113,14 +6177,20 @@ function renderizarInforme() {
       ${retroalimentacion("mision_completada", `Puntaje final: ${state.puntaje}. Los errores no restan puntos; muestran qué conviene seguir practicando.`)}
       <div class="end-score">PUNTAJE FINAL: ${state.puntaje} · MEJOR RACHA: ${state.mejorRacha}</div>
       ${markupLogrosInforme()}
-      <h2>Errores por clase</h2>
-      ${markupBarrasInforme()}
-      <h2>Palabras para practicar</h2>
-      ${markupMiniPracticaInforme()}
-      <h2>Ediciones anteriores</h2>
-      ${historialMarkup(perfil)}
-      <h2>Nota publicada</h2>
-      ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
+      <div class="report-columns">
+        <div class="report-col">
+          <h2>Errores por clase</h2>
+          ${markupBarrasInforme()}
+          <h2>Palabras para practicar</h2>
+          ${markupMiniPracticaInforme()}
+        </div>
+        <div class="report-col">
+          <h2>Ediciones anteriores</h2>
+          ${historialMarkup(perfil)}
+          <h2>Nota publicada</h2>
+          ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
+        </div>
+      </div>
 
       <div class="button-row profile-actions report-top-actions">
         <p class="report-credits">Creado por Valeria Rodriguez y Diana Flores</p>
@@ -6180,12 +6250,19 @@ function renderizarPortada() {
       || Number(progreso.palabraM1) > 0
       || Number(progreso.palabraM2) > 0
       || (Array.isArray(progreso.misionesCompletadas) && progreso.misionesCompletadas.length > 0);
+    const iniciales = String(perfil.nombre || "?").trim().slice(0, 2).toUpperCase() || "?";
+    const acento = [...String(id)].reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 4;
     stage.innerHTML = `
       <section class="welcome-card sticker" data-screen="selected-profile">
         <div class="welcome-spark" aria-hidden="true">★</div>
-        <p class="kicker">Credencial de prensa</p>
-        <h1 tabindex="-1">Bienvenido/a, editor/a ${escaparHTML(perfil.nombre)}</h1>
-        <p class="welcome-caption">Puntaje guardado: ${Number(progreso.puntaje) || 0} · Última vez: ${fechaVisible(perfil.ultimaVez)}</p>
+        <div class="profile-welcome">
+          <span class="profile-avatar" data-acento="${acento}" aria-hidden="true">${escaparHTML(iniciales)}</span>
+          <div class="profile-welcome-info">
+            <p class="kicker">Credencial de prensa</p>
+            <h1 tabindex="-1">Bienvenido/a, editor/a ${escaparHTML(perfil.nombre)}</h1>
+            <p class="welcome-caption"><span class="welcome-score">★ ${Number(progreso.puntaje) || 0} puntos</span> · Última vez: ${fechaVisible(perfil.ultimaVez)}</p>
+          </div>
+        </div>
 
         <button id="continue-profile" class="button button-primary button-wide profile-primary-action" type="button">${tieneProgreso ? "Continuar" : "Comenzar"} <span aria-hidden="true">→</span></button>
         <details class="profile-admin">
@@ -6251,14 +6328,18 @@ function renderizarPortada() {
           <input id="editor-input" name="nombre" type="text" maxlength="28" autocomplete="given-name" required>
           <button class="button button-primary button-wide" type="submit">Comenzar <span aria-hidden="true">→</span></button>
           </form>
-          <aside class="press-pass-preview">
-            <span>Credencial de prensa</span>
-            <strong>LA TILDE</strong>
-            <small>Edición escolar · 5 páginas</small>
-          </aside>
-          ${state.crearPerfilVisible ? '<button id="welcome-back" class="button button-wide" type="button">Volver a perfiles</button>' : ""}
-
-        ${Object.keys(store.perfiles).length ? '<button id="delete-all" class="button button-coral button-wide" type="button">Borrar todo</button>' : ""}
+          <figure class="cover-art">
+            <img src="./ilustracion-redaccion.jpg" alt="Una editora o un editor en la redacción, leyendo el periódico recién impreso" loading="lazy">
+            <figcaption class="press-pass-preview">
+              <span>Credencial de prensa</span>
+              <strong>LA TILDE</strong>
+              <small>Edición escolar · 5 páginas</small>
+            </figcaption>
+          </figure>
+          ${(state.crearPerfilVisible || Object.keys(store.perfiles).length) ? `<div class="cover-actions">
+            ${state.crearPerfilVisible ? '<button id="welcome-back" class="button" type="button">Volver a perfiles</button>' : ""}
+            ${Object.keys(store.perfiles).length ? '<button id="delete-all" class="button button-coral" type="button">Borrar todo</button>' : ""}
+          </div>` : ""}
         ${comoFuncionaMarkup()}
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
@@ -6318,7 +6399,9 @@ function renderizarPortada() {
     botonDemo.textContent = "Entrar al modo demo";
     botonDemo.addEventListener("click", () => seleccionarMisionDemo("mision1"));
     const accionesPerfil = stage.querySelector(".profile-admin .profile-actions") || stage.querySelector(".welcome-card > .profile-actions");
+    const accionesPortada = stage.querySelector(".welcome-card > .cover-actions");
     if (accionesPerfil) accionesPerfil.append(botonDemo);
+    else if (accionesPortada) accionesPortada.append(botonDemo);
     else stage.querySelector(".privacy-note")?.before(botonDemo);
   }
   actualizarCabecera();

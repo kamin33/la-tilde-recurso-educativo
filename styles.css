@@ -379,6 +379,30 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 }
 
 .press-pass-preview strong { font-family: var(--display); font-size: 1rem; font-weight: 400; }
+
+/* Decimoséptima tanda: la portada gana una ilustración de la redacción;
+   la credencial queda como pie de la figura, sobre la ilustración. */
+.cover-art {
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: var(--paper-deep);
+  box-shadow: var(--shadow);
+}
+.cover-art img {
+  display: block;
+  width: 100%;
+  height: 13rem;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.cover-art .press-pass-preview {
+  width: auto;
+  min-height: 3.4rem;
+  margin: -.9rem .9rem .9rem;
+  transform: rotate(-1.5deg);
+}
 .press-pass-preview span, .press-pass-preview small { font-size: .65rem; font-weight: 900; }
 .privacy-note { margin: .7rem 0 0; color: var(--muted); font-size: .8rem; font-weight: 800; }
 
@@ -426,8 +450,69 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .profile-points { display: inline-block; padding: .05rem .45rem; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 900; }
 .profile-go { font-weight: 900; white-space: nowrap; }
 .profile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
-.profile-actions .button { flex: 1 1 9rem; }
+.profile-actions .button { flex: 1 1 9rem; border-radius: 999px; }
+.cover-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
+.cover-actions .button { flex: 0 1 auto; border-radius: 999px; }
 .profile-primary-action { width: 100%; min-height: 3.25rem; font-size: 1.08rem; }
+
+/* Decimoséptima tanda: la bienvenida es una credencial con avatar. */
+.profile-welcome {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  text-align: left;
+}
+.profile-welcome .profile-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.7rem;
+}
+.profile-avatar[data-acento="0"] { --acento: var(--yellow); color: var(--ink); }
+.profile-avatar[data-acento="1"] { --acento: var(--coral); color: var(--ink); }
+.profile-avatar[data-acento="2"] { --acento: var(--turquoise); color: var(--ink); }
+.profile-avatar[data-acento="3"] { --acento: var(--violet); color: var(--white); }
+.profile-welcome-info { min-width: 0; flex: 1 1 auto; }
+.profile-welcome-info .kicker { margin: 0 0 .1rem; }
+.profile-welcome-info h1 { margin: 0; }
+.welcome-score {
+  display: inline-block;
+  padding: .05rem .55rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* Decimoséptima tanda: el informe va en dos columnas independientes
+   (cada una fluye sola), así la nota sube junto al historial. */
+.report-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
+  min-width: 0;
+}
+.report-col {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 0;
+}
+.report-col > h2 { margin: .35rem 0 0; }
+.history-dropdown {
+  border: 2px solid var(--ink);
+  border-radius: .8rem;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.history-dropdown summary {
+  min-height: 3rem;
+  padding: .55rem .8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.history-dropdown .history-list { margin: .2rem .6rem .6rem; }
 .profile-admin { width: min(100%, 28rem); margin: .75rem auto 0; text-align: left; }
 .profile-admin summary {
   width: fit-content;
@@ -979,6 +1064,12 @@ body {
   margin: .8rem auto 1.2rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   text-align: left;
+  /* Decimoctava tanda: efecto vidrio — la tarjeta deja asomar el fondo
+     con un desenfoque suave y una sombra más amplia y blanda. */
+  background: rgba(255, 253, 247, 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(16px) saturate(1.08);
+  box-shadow: 0 18px 48px rgba(29, 23, 48, 0.16);
 }
 .welcome-card::before { top: -4.2rem; right: -3.2rem; opacity: .8; }
 .welcome-spark { top: 1rem; right: 1.4rem; font-size: 2rem; }
