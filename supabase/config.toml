@@ -1,0 +1,2 @@
+[functions.revisar-nota]
+verify_jwt = false

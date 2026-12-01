@@ -1,32 +1,19 @@
 /* 1. Configuración de misiones y estado de trabajo */
-const M1_IDS = ["canción", "camión", "papel", "árbol", "examen", "teléfono", "música", "dígamelo"];
-const fasesM2 = [
-  { titulo: "Titulares agudos", ids: ["café", "sofá", "color", "doctor", "compás"] },
-  { titulo: "Titulares graves", ids: ["fácil", "mochila", "cuaderno", "pelota"] },
-  { titulo: "Esdrújulas y sobreesdrújulas", ids: ["página", "sílaba", "lámpara", "número", "cuéntamelo", "regálamelo", "explícamelo"] },
-  { titulo: "Mezcla con casos trampa", ids: ["reloj", "mesa", "joven", "lápiz"] }
-];
+const M1_IDS = ["canción", "árbol", "teléfono"];
+const M2_IDS = ["café", "reloj", "árbol", "página", "cuéntamelo"];
 const M3_GUIADO_IDS = ["animal", "ventana", "médico"];
 const M3_HUECOS_IDS = ["ciudad", "lunes", "sábado"];
 const M3_PRUEBA_IDS = ["arroz", "brújula", "préstamelo"];
-const M1_IDS_BREVE = ["canción", "árbol", "teléfono", "dígamelo"];
-const fasesM2Breve = [
-  { titulo: "Titulares agudos", ids: ["café", "color"] },
-  { titulo: "Titulares graves", ids: ["fácil", "mochila"] },
-  { titulo: "Esdrújulas y sobreesdrújulas", ids: ["página", "número", "cuéntamelo", "regálamelo"] },
-  { titulo: "Mezcla con casos trampa", ids: ["reloj", "lápiz"] }
-];
+const M1_IDS_BREVE = ["canción", "teléfono"];
 const M3_GUIADO_IDS_BREVE = ["animal", "médico"];
 const M3_HUECOS_IDS_BREVE = ["lunes", "sábado"];
 const M3_PRUEBA_IDS_BREVE = ["arroz", "brújula"];
-const M4_PARES_BREVES = [
+const M4_PARES_EJERCICIOS = [
   "publico-audiencia",
-  "publico-pasado",
   "termino-primera-persona",
-  "medico-profesion",
-  "practica-presente",
-  "practica-pasado"
+  "medico-pasado"
 ];
+const M4_PARES_BREVES = ["publico-audiencia", "termino-primera-persona"];
 const M3_TARJETAS = [
   { id: "separo", texto: "Separo en sílabas" },
   { id: "ubico", texto: "Ubico la sílaba tónica" },
@@ -125,6 +112,9 @@ const state = {
   m5Terminacion: "",
   m5Tilde: null,
   m5TextoRevisado: "",
+  m5Revisando: false,
+  m5RevisionMotor: "local",
+  m5RevisionAviso: "",
   m5PracticaIndice: 0,
   m5PracticaResuelta: false,
   m5PracticaFeedback: "",
@@ -142,19 +132,17 @@ const errorSummary = document.querySelector("#error-summary");
 let pantallaRenderizada = "";
 let palabrasM1 = [];
 let palabrasM2 = [];
-let fasesM2Actuales = [];
 let m3GuiadoIdsActuales = [];
 let m3HuecosIdsActuales = [];
 let m3PruebaIdsActuales = [];
 
 function reconstruirListasDeEjercicios() {
   const idsM1 = state.modoBreve ? M1_IDS_BREVE : M1_IDS;
-  fasesM2Actuales = state.modoBreve ? fasesM2Breve : fasesM2;
   m3GuiadoIdsActuales = state.modoBreve ? M3_GUIADO_IDS_BREVE : M3_GUIADO_IDS;
   m3HuecosIdsActuales = state.modoBreve ? M3_HUECOS_IDS_BREVE : M3_HUECOS_IDS;
   m3PruebaIdsActuales = state.modoBreve ? M3_PRUEBA_IDS_BREVE : M3_PRUEBA_IDS;
   palabrasM1 = idsM1.map(buscarPalabra);
-  palabrasM2 = fasesM2Actuales.flatMap((fase) => fase.ids.map(buscarPalabra));
+  palabrasM2 = M2_IDS.map(buscarPalabra);
   const listas = [palabrasM1, palabrasM2, m3GuiadoIdsActuales, m3HuecosIdsActuales, m3PruebaIdsActuales];
   if (listas.some((lista) => lista.some((palabra) => !palabra))) {
     throw new Error("Hay una palabra de ejercicio que no existe en el banco.");
@@ -200,12 +188,12 @@ function instalarAjustesEscritorio() {
   styles.id = "desktop-fit-styles";
   styles.textContent = `
     @media (min-width: 880px) {
-      .page-shell.is-cover .page-footer { display: none; }
+      .page-shell.is-cover .page-footer { display: flex; }
       .page-shell.is-report .compact-bar,
       .page-shell.is-report .progress-track { display: none !important; }
       .welcome-card[data-screen="selected-profile"] {
-        margin: .1rem auto;
-        padding: .65rem .85rem;
+        margin: 0 auto;
+        padding: .45rem .75rem;
       }
       .welcome-card[data-screen="selected-profile"] h1 {
         font-size: clamp(1.45rem, 3vw, 2rem);
@@ -215,23 +203,46 @@ function instalarAjustesEscritorio() {
         font-size: .85rem;
       }
       .welcome-card[data-screen="selected-profile"] .press-pass-preview {
-        min-height: 2.7rem;
-        margin: .35rem auto .1rem;
+        min-height: 2.35rem;
+        margin: .25rem auto .05rem;
       }
       .welcome-card[data-screen="selected-profile"] .profile-actions {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: .35rem;
-        margin-top: .45rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .3rem;
+        margin-top: .35rem;
       }
       .welcome-card[data-screen="selected-profile"] .profile-actions .button {
         min-width: 0;
-        min-height: 2.4rem;
-        padding: .35rem .45rem;
+        min-height: 2.25rem;
+        padding: .25rem .4rem;
         font-size: .8rem;
       }
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+        width: min(100%, 22rem);
+        min-height: 2.75rem;
+        margin: .35rem auto 0;
+        font-size: 1rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin {
+        margin: .25rem auto 0;
+        text-align: left;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+        width: fit-content;
+        margin: 0 auto;
+        font-size: .82rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin .profile-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
       .welcome-card[data-screen="selected-profile"] .privacy-note {
-        margin-top: .35rem;
+        margin-top: .2rem;
+      }
+      .page-shell.is-cover .page-footer {
+        gap: .2rem .5rem;
+        padding: .28rem .25rem;
+        font-size: .65rem;
       }
       .mission-end[data-screen="report"] {
         margin: .1rem auto;
@@ -516,8 +527,15 @@ function instalarAjustesEscritorio() {
       .m5-privacy { padding: .5rem .65rem; border-radius: .65rem; background: var(--hint-soft); font-size: .85rem; font-weight: 800; }
       .m5-checklist { display: grid; gap: .35rem; margin: .5rem 0 0; padding: 0; list-style: none; }
       .m5-checklist label { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem .5rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); font-weight: 800; }
-      .m5-checklist input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; accent-color: #16815a; }
+      .m5-checklist input { width: 1.2rem; height: 1.2rem; min-height: 1.2rem; flex: 0 0 auto; padding: 0; border: 0; background: transparent; accent-color: #16815a; }
       .m5-review-status { padding: .55rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 900; }
+      .m5-review-sidebar > .m5-panel { border-color: #b6ad98; border-radius: .75rem; background: #fffaf0; }
+      .m5-review-sidebar > .m5-panel h2 { font-family: var(--body); font-size: .95rem; font-weight: 900; }
+      .m5-review-sidebar > fieldset.m5-panel { min-width: 0; padding-top: .35rem; }
+      .m5-review-sidebar > fieldset.m5-panel legend { padding: 0 .3rem; font-size: .95rem; font-weight: 900; }
+      .m5-review-sidebar .m5-checklist label { border-color: #d7cebb; background: var(--white); }
+      .m5-review-sidebar .m5-line-count { color: var(--muted); line-height: 1.35; }
+      .m5-review-sidebar > .m5-panel > p:last-child { color: var(--muted); font-size: .8rem; line-height: 1.4; }
       .m5-finding-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
       .m5-finding-nav .button { min-height: 2.5rem; padding: .35rem .5rem; font-size: .82rem; }
       .m5-finding-nav .is-current { background: var(--yellow); }
@@ -530,8 +548,10 @@ function instalarAjustesEscritorio() {
       .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
       .m5-step-feedback.is-good { color: #155c51; }
       .m5-step-feedback.is-try { color: #8d291f; }
-      .m5-word-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
-      .m5-word-actions .button { flex: 1 1 9rem; }
+      .m5-word-actions { margin-top: .25rem; }
+      .m5-ignore-link { padding: .2rem 0; border: 0; background: transparent; color: #4d4955; font-size: .82rem; font-weight: 900; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+      .m5-ignore-link:hover { color: #1e1b24; }
+      .m5-ignore-link:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; border-radius: .2rem; }
       .m5-note-paper { padding: clamp(.8rem, 2vw, 1.5rem); border: 3px double var(--ink); background: var(--white); box-shadow: var(--shadow-sm); }
       .m5-note-masthead { display: flex; justify-content: space-between; gap: .75rem; padding-bottom: .5rem; border-bottom: 3px double var(--ink); font-size: .82rem; font-weight: 900; }
       .m5-note-paper h2 { margin: .8rem 0 .4rem; font-family: var(--display); font-size: clamp(1.35rem, 3vw, 2rem); }
@@ -557,11 +577,38 @@ function instalarAjustesEscritorio() {
       .mission-end[data-screen="report"] .reaction { max-width: 52rem; }
       .m5-card { grid-template-columns: minmax(0, 1fr); }
       @media (min-width: 760px) {
-        .m5-card { gap: .45rem; padding: .75rem; }
-        .m5-layout { grid-template-columns: minmax(0, 1.15fr) minmax(19rem, .85fr); align-items: start; gap: .8rem; }
-        .m5-review-layout { grid-template-columns: minmax(0, 1fr) minmax(20rem, .9fr); align-items: start; gap: .5rem; }
-        .m5-review-layout > aside { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .45rem; }
-        .m5-review-layout > aside .m5-panel { padding: .45rem; }
+        .m5-card { gap: .4rem; padding: .6rem .8rem; }
+        .m5-card > .m4-intro { display: none; }
+        .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: start; gap: .6rem; }
+        .m5-layout > div.m5-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .4rem; }
+        .m5-layout > section.m5-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .35rem .5rem; }
+        .m5-layout > section.m5-panel > h2,
+        .m5-layout > section.m5-panel > div:nth-of-type(3),
+        .m5-layout > section.m5-panel > p.m5-privacy { grid-column: 1 / -1; }
+        .m5-layout > section.m5-panel > div:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+        .m5-layout > section.m5-panel > .m5-recipient-purpose { grid-column: 1; grid-row: 2; }
+        .m5-layout > section.m5-panel > p.m5-privacy { display: none; }
+        .m5-layout > div.m5-fields > .m5-panel,
+        .m5-layout > div.m5-fields > fieldset { margin: 0; }
+        .m5-layout > div.m5-fields > .m5-panel > p:first-of-type { display: none; }
+        .m5-layout .m5-panel { padding: .55rem; }
+        .m5-layout .m5-panel h2 { margin-bottom: .3rem; font-size: .95rem; }
+        .m5-layout .m5-counter-grid { grid-template-columns: 1fr; gap: .2rem; margin: .25rem 0 0; }
+        .m5-layout .m5-counter { padding: .25rem .35rem; font-size: .75rem; }
+        .m5-layout .m5-checklist { gap: .2rem; margin-top: .25rem; }
+        .m5-layout .m5-checklist label { min-height: 0; align-items: center; gap: .3rem; padding: .12rem .25rem; font-size: .75rem; line-height: 1.1; }
+        .m5-layout .m5-checklist input { width: .95rem; height: .95rem; min-height: .95rem; padding: 0; border: 0; }
+        .m5-layout .m5-privacy { margin: .3rem 0 0; padding: .3rem .4rem; font-size: .68rem; line-height: 1.15; }
+        .m5-layout > section.m5-panel textarea { min-height: 6rem; }
+        .m5-layout > .m5-panel { gap: .35rem; }
+        .m5-layout > .m5-panel > div > label { margin-bottom: .1rem; font-size: .82rem; }
+        .m5-layout > .m5-panel > div > input,
+        .m5-layout > .m5-panel .m5-recipient-purpose select { min-height: 2.35rem; padding: .3rem .45rem; }
+        .m5-layout > .m5-panel .m5-recipient-purpose { gap: .35rem; }
+        .m5-layout > .m5-panel .m5-line-count { margin: .15rem 0 0; font-size: .72rem; }
+        .m5-review-layout { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .75fr); align-items: start; gap: .75rem; }
+        .m5-review-layout > aside { grid-template-columns: minmax(0, 1fr); align-items: start; gap: .6rem; }
+        .m5-review-layout > aside .m5-panel { padding: .7rem; }
         .m5-review-layout .m5-fields textarea { min-height: 6rem; }
         .m5-panel { padding: .8rem; }
         .m5-fields textarea { min-height: 11rem; }
@@ -572,6 +619,13 @@ function instalarAjustesEscritorio() {
         .m5-counter-grid { grid-template-columns: 1fr; }
         .m5-step-options { grid-template-columns: 1fr; }
         .report-bar-row { grid-template-columns: 6rem minmax(0, 1fr) 1.5rem; gap: .3rem; font-size: .8rem; }
+      }
+      @media (min-width: 760px) and (max-height: 600px) {
+        .m5-card { gap: .25rem; margin-bottom: .1rem; padding: .35rem .7rem 0; }
+        .m5-layout { gap: .35rem; }
+        .m5-layout .m5-panel { padding: .4rem; }
+        .m5-layout > section.m5-panel textarea { min-height: 4.5rem; }
+        .m5-layout > div.m5-fields { gap: .25rem; }
       }
       @media print {
         @page { margin: 1.5cm; }
@@ -1262,11 +1316,11 @@ function actualizarBarraParaMision() {
       );
     } else {
       actualizarBarraAccion(
-        "Revisar texto",
+        state.m5Revisando ? "Revisando…" : "Revisar texto",
         revisarNotaM5,
         "",
         null,
-        !notaBaseLista()
+        !notaBaseLista() || state.m5Revisando
       );
     }
     return;
@@ -1437,15 +1491,6 @@ function renderizarFinMision1() {
 }
 
 /* 5. Misión 2: clasificación y tres pistas antes de revelar */
-function faseActualM2() {
-  let acumulado = 0;
-  for (const fase of fasesM2Actuales) {
-    acumulado += fase.ids.length;
-    if (state.palabraM2 < acumulado) return fase;
-  }
-  return fasesM2Actuales[fasesM2Actuales.length - 1];
-}
-
 function renderizarMision2() {
   if (state.palabraM2 >= palabrasM2.length) {
     completarMision("mision2");
@@ -1453,7 +1498,6 @@ function renderizarMision2() {
     return;
   }
   const palabra = palabrasM2[state.palabraM2];
-  const fase = faseActualM2();
   const opcionesClase = CLASES.map((clase) => `
     <button class="choice-button" type="button" data-class="${clase}" aria-pressed="${state.seleccionClase === clase}" ${state.resueltaM2 || state.respuestaM2 ? "disabled" : ""}>
       ${claseBonita(clase)}
@@ -1473,7 +1517,6 @@ function renderizarMision2() {
         </div>
         <span class="page-sticker">${state.palabraM2 + 1} / ${palabrasM2.length}</span>
       </header>
-      <p class="phase-label">Sección: ${escaparHTML(fase.titulo.toLocaleLowerCase("es-PE"))}</p>
       <div class="word-banner">
         <small>VERSIÓN DEL BORRADOR, SIN TILDE</small>
         <span class="word">${escaparHTML(sinTildes(palabra.palabra))}</span>
@@ -2171,10 +2214,8 @@ function renderizarFinMision3() {
 
 /* 7. Misión 4: detectar, corregir y producir tildes en contexto */
 function paresM4Actuales() {
-  const pares = window.PARES_MINIMOS;
-  return state.modoBreve
-    ? pares.filter((par) => M4_PARES_BREVES.includes(par.id))
-    : pares;
+  const ids = state.modoBreve ? M4_PARES_BREVES : M4_PARES_EJERCICIOS;
+  return window.PARES_MINIMOS.filter((par) => ids.includes(par.id));
 }
 
 function parM4Actual() {
@@ -2307,21 +2348,31 @@ function listaErroresTextoM4() {
     .filter((item) => typeof item === "object" && item.error);
 }
 
+function erroresPracticaTextoM4() {
+  return listaErroresTextoM4().slice(0, state.modoBreve ? 2 : 3);
+}
+
+function contarErroresPracticaReparadosM4() {
+  return erroresPracticaTextoM4().filter((item) => state.m4Reparadas.includes(item.id)).length;
+}
+
 function obtenerErrorTextoM4(id) {
   return listaErroresTextoM4().find((item) => item.id === id);
 }
 
 function erroresPendientesTextoM4() {
-  return listaErroresTextoM4().filter((item) => !state.m4Reparadas.includes(item.id));
+  return erroresPracticaTextoM4().filter((item) => !state.m4Reparadas.includes(item.id));
 }
 
 function renderizarNoticiaM4() {
   const reparadas = new Set(state.m4Reparadas);
+  const ejercicios = new Set(erroresPracticaTextoM4().map((item) => item.id));
   return `<section class="m4-news" aria-label="Noticia escolar para corregir">
     <h2>${escaparHTML(window.TEXTO_FE_ERRATAS.titulo)}</h2>
     ${window.TEXTO_FE_ERRATAS.lineas.map((linea, indice) => `<p class="m4-news-line"><strong>${indice + 1}.</strong> ${linea.map((item) => {
     if (typeof item === "string") return escaparHTML(item);
     if (!item.error) return `<span class="m4-word-protected" title="Esta palabra ya está bien escrita y no se modifica">${escaparHTML(item.t)}</span>`;
+    if (!ejercicios.has(item.id)) return escaparHTML(item.correcta);
     const corregida = reparadas.has(item.id);
     const texto = corregida ? item.correcta : item.t;
     return `<button class="m4-word-error" type="button" data-m4-word="${escaparHTML(item.id)}" data-fixed="${corregida}" aria-pressed="${state.m4TargetId === item.id}" ${corregida ? "disabled" : ""}>${escaparHTML(texto)}</button>`;
@@ -2337,7 +2388,7 @@ function panelCorreccionM4() {
       <h2>${pendientes ? "Elige una palabra para revisar" : "¡Noticia revisada!"}</h2>
       <p>${pendientes
       ? "Toca una palabra marcada y decide si lleva tilde y qué regla explica el caso."
-      : "Ya corregiste las ocho palabras. Las dos palabras subrayadas en verde estaban bien desde el inicio."}</p>
+      : "Ya revisaste las tres palabras seleccionadas. Las palabras subrayadas en verde ya estaban bien desde el inicio."}</p>
     </aside>`;
   }
   const tildeOpciones = [
@@ -2355,7 +2406,7 @@ function panelCorreccionM4() {
       <strong>Elige la regla que lo explica:</strong>
       <div class="m4-rules" role="group" aria-label="Reglas de tildación">${reglas}</div>
     </div>
-    <p class="m4-progress">Palabras corregidas: ${state.m4Reparadas.length} de ${listaErroresTextoM4().length} · Pistas: ${state.m4Pista} de 3</p>
+    <p class="m4-progress">Palabras corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length} · Pistas: ${state.m4Pista} de 3</p>
     ${state.m4Resuelta || state.m4Respuesta
       ? `<p class="m4-hint-note">${escaparHTML(explicaTilde(palabraCorregidaM4(target)))}</p>${mapaSilabico(palabraCorregidaM4(target), true)}`
       : ""}
@@ -2364,9 +2415,9 @@ function panelCorreccionM4() {
 
 function renderizarCorreccionTextoM4() {
   stage.innerHTML = `<section class="mission-card sticker m4-card">
-    ${m4CabeceraMarkup("B) Corrige la noticia", state.m4Reparadas.length, listaErroresTextoM4().length)}
-    <p class="m4-intro">Hay ocho errores de tildación y dos palabras correctas que no debes tocar. Selecciona una palabra marcada.</p>
-    <p class="m4-progress">Corregidas: ${state.m4Reparadas.length} de ${listaErroresTextoM4().length}</p>
+    ${m4CabeceraMarkup("B) Corrige la noticia", contarErroresPracticaReparadosM4(), erroresPracticaTextoM4().length)}
+    <p class="m4-intro">Revisa tres palabras marcadas. Las otras dos palabras destacadas ya están correctas y no debes tocarlas.</p>
+    <p class="m4-progress">Corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length}</p>
     <div class="m4-news-layout">
       ${renderizarNoticiaM4()}
       ${panelCorreccionM4()}
@@ -2543,7 +2594,7 @@ function renderizarFinMision4() {
     <p class="kicker">Página 4 · Cerrada</p>
     <h1 tabindex="-1">¡Fe de erratas aprobada!</h1>
     <p>Leíste el contexto, justificaste las tildes y creaste un reto propio para otra persona.</p>
-    ${retroalimentacion("mision_completada", `Corregiste ${listaErroresTextoM4().length} errores y practicaste cómo cambia el sentido con la sílaba tónica.`)}
+    ${retroalimentacion("mision_completada", `Revisaste ${erroresPracticaTextoM4().length} palabras en la noticia y practicaste cómo cambia el sentido con la sílaba tónica.`)}
   </section>`;
   actualizarCabecera();
   actualizarBarraAccion("Abrir página 5 →", () => irA("mision5"));
@@ -2773,6 +2824,147 @@ function detectarHallazgosM5() {
   });
 }
 
+function validarHallazgosIA_M5(respuesta) {
+  if (!respuesta || !Array.isArray(respuesta.findings)) {
+    throw new Error("La revisión en línea devolvió un formato no válido.");
+  }
+  const tokens = palabrasNotaM5();
+  const hallazgos = respuesta.findings.map((item) => {
+    if (!item || !["titulo", "cuerpo"].includes(item.field)
+      || typeof item.word !== "string" || !item.word
+      || !Number.isInteger(item.occurrence) || item.occurrence < 0
+      || !["tilde-faltante", "tilde-de-mas", "ambiguo"].includes(item.issue)
+      || !Array.isArray(item.candidates) || !item.candidates.length) {
+      throw new Error("La revisión en línea devolvió un hallazgo incompleto.");
+    }
+    const ocurrencias = tokens.filter((token) => token.campo === item.field
+      && sinTildes(token.texto).toLocaleLowerCase("es-PE") === sinTildes(item.word).toLocaleLowerCase("es-PE"));
+    const token = ocurrencias[item.occurrence];
+    if (!token || token.texto.toLocaleLowerCase("es-PE") !== item.word.toLocaleLowerCase("es-PE")) {
+      throw new Error("La revisión en línea señaló una palabra que no coincide con el borrador.");
+    }
+    const candidatos = item.candidates.map((candidato) => {
+      if (!candidato || typeof candidato.word !== "string"
+        || sinTildes(candidato.word).toLocaleLowerCase("es-PE") !== sinTildes(token.texto).toLocaleLowerCase("es-PE")
+        || !Array.isArray(candidato.syllables) || !candidato.syllables.length
+        || !Number.isInteger(candidato.tonicIndex) || candidato.tonicIndex < 0
+        || candidato.tonicIndex >= candidato.syllables.length
+        || !CLASES.includes(candidato.wordClass)
+        || typeof candidato.requiresAccent !== "boolean") {
+        throw new Error("La revisión en línea devolvió una palabra candidata no válida.");
+      }
+      return {
+        palabra: candidato.word,
+        silabas: candidato.syllables,
+        tonica: candidato.tonicIndex,
+        clase: candidato.wordClass,
+        lleva_tilde: candidato.requiresAccent,
+        sentido: typeof candidato.meaning === "string" ? candidato.meaning : ""
+      };
+    });
+    if ((item.issue === "ambiguo" && candidatos.length < 2)
+      || (item.issue !== "ambiguo" && candidatos.length !== 1)) {
+      throw new Error("La revisión en línea devolvió opciones ambiguas o incompletas.");
+    }
+    return {
+      ...token,
+      tipo: item.issue,
+      candidatos,
+      estado: "pendiente",
+      fuente: "ia"
+    };
+  });
+  return hallazgos;
+}
+
+async function solicitarRevisionIA_M5() {
+  const configuracion = window.LATILDE_SUPABASE;
+  if (!configuracion?.url || !configuracion?.anonKey) return null;
+  if (window.location.protocol === "file:") {
+    throw new Error("La página se abrió como archivo local (file://), un origen que Supabase no permite por CORS.");
+  }
+  const url = configuracion.url.replace(/\/+$/, "");
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) {
+    throw new Error("La URL de Supabase no tiene un formato HTTPS válido.");
+  }
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 65000);
+  try {
+    const respuesta = await fetch(`${url}/functions/v1/revisar-nota`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: configuracion.anonKey
+      },
+      body: JSON.stringify({
+        title: state.m5Titulo.trim(),
+        body: state.m5Cuerpo.trim(),
+        recipient: state.m5Destinatario,
+        purpose: state.m5Proposito
+      }),
+      signal: controller.signal
+    });
+    const datos = await respuesta.json().catch(() => null);
+    if (!respuesta.ok) {
+      const mensaje = typeof datos?.error === "string" ? datos.error : `Error HTTP ${respuesta.status}.`;
+      const fallosProveedor = Array.isArray(datos?.providerErrors)
+        ? datos.providerErrors.filter((fallo) => typeof fallo === "string").join("; ")
+        : "";
+      throw new Error(fallosProveedor ? `${mensaje} ${fallosProveedor}.` : mensaje);
+    }
+    if (typeof datos?.provider !== "string") {
+      throw new Error("La revisión en línea no indicó qué motor respondió.");
+    }
+    return {
+      provider: datos.provider,
+      findings: validarHallazgosIA_M5(datos)
+    };
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+function explicarFalloRevisionIA_M5(error) {
+  if (window.location.protocol === "file:") {
+    return "La página se abrió como archivo local (file://). CORS bloquea la revisión en línea; abre la web desde GitHub Pages por HTTPS.";
+  }
+  const mensaje = error instanceof Error ? error.message : "";
+  if (/HTTP (401|403)\b/.test(mensaje)) {
+    return "Supabase respondió, pero una clave de Gemini o Groq no fue aceptada. Revisa que los secretos estén copiados correctamente y sin espacios extra.";
+  }
+  if (/HTTP 404\b/.test(mensaje)) {
+    return "Uno de los modelos configurados no está disponible para su proveedor. Revisa el identificador de modelo de esa IA.";
+  }
+  if (/HTTP 429\b/.test(mensaje)) {
+    return "Uno de los proveedores alcanzó su cuota o límite temporal. Espera un momento o revisa el plan de la API.";
+  }
+  if (mensaje.includes("no completó una respuesta válida")) {
+    return "Los proveedores recibieron la solicitud, pero no devolvieron una respuesta que el corrector pudiera validar.";
+  }
+  if (/Groq (?:no indicó|devolvió|propuso)/i.test(mensaje)) {
+    return "Groq respondió, pero su sugerencia no pasó la validación del corrector. Se usó el banco local para evitar mostrar una respuesta dudosa.";
+  }
+  if (mensaje.includes("HTTP 502")) {
+    return "Supabase respondió, pero Gemini/Groq no pudo completar la revisión. Verifica sus claves, modelos y cuotas.";
+  }
+  if (mensaje.includes("HTTP 503")) {
+    return "Supabase no pudo completar la revisión. Revisa la configuración del servicio y del límite de uso.";
+  }
+  if (error instanceof DOMException && error.name === "AbortError") {
+    return "La revisión en línea tardó demasiado y se canceló. Intenta nuevamente; se usó el banco local.";
+  }
+  return "No se pudo conectar con la revisión en línea. Revisa la conexión y que el origen del sitio esté permitido en Supabase.";
+}
+
+function combinarHallazgosM5(locales, remotos) {
+  const resultado = [...locales];
+  for (const hallazgo of remotos) {
+    const duplicado = resultado.some((actual) => actual.campo === hallazgo.campo && actual.inicio === hallazgo.inicio);
+    if (!duplicado) resultado.push(hallazgo);
+  }
+  return resultado.sort((a, b) => (a.campo === b.campo ? a.inicio - b.inicio : a.campo === "titulo" ? -1 : 1));
+}
+
 function lineasNotaM5() {
   return state.m5Cuerpo.split(/\r?\n/).map((linea) => linea.trim()).filter(Boolean);
 }
@@ -2829,7 +3021,7 @@ function markupRequisitosNotaM5() {
 
 function markupChecklistM5() {
   const items = [
-    ["tildes", "¿Revisé las tildes?", !state.m5TextoRevisado || !hallazgosResueltosM5()],
+    ["tildes", "Confirmo que revisé los hallazgos de tildación", !state.m5TextoRevisado || !hallazgosResueltosM5()],
     ["destinatario", "¿Mi texto se entiende para mi destinatario?", false],
     ["proposito", "¿Cumple mi propósito?", false]
   ];
@@ -2839,6 +3031,7 @@ function markupChecklistM5() {
       <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""} ${bloqueada ? "disabled" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
+    <p class="m5-line-count">Se habilita al terminar la revisión. Solo confirma que leíste las sugerencias; tú decides si editas.</p>
   </fieldset>`;
 }
 
@@ -2912,7 +3105,7 @@ function markupFormularioM5() {
       <textarea id="m5-body" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
       <p id="m5-line-count" class="m5-line-count"></p>
     </div>
-    <p class="m5-privacy" id="m5-privacy">Tu borrador y la revisión permanecen en este navegador; el texto no se envía ni sale de este dispositivo.</p>
+    <p id="m5-review-launch-status" class="m5-review-status" role="status" aria-live="polite" ${state.m5Revisando ? "" : "hidden"}>${state.m5Revisando ? "Revisando tu borrador…" : ""}</p>
   </section>`;
 }
 
@@ -2926,7 +3119,7 @@ function renderizarBorradorM5() {
         <section class="m5-panel"><h2>Checklist de tildación en vivo</h2>
           <p>Incluye palabras de estas clases. Escribe cada una con la tilde correcta cuando corresponda.</p>
           <div id="m5-counters">${markupRequisitosNotaM5()}</div>
-          <p class="m5-privacy">Las palabras se comparan localmente con una lista vigilada; no se corrigen ni se envían.</p>
+          <p class="m5-privacy" id="m5-privacy">Si está configurada la revisión en línea, se envía el borrador completo a Gemini y, si falla, también a Groq. Si no está disponible, se usa el banco local.</p>
         </section>
         ${markupChecklistM5()}
       </div>
@@ -2948,12 +3141,48 @@ function m5CabeceraMarkup(etiqueta) {
   </header>`;
 }
 
-function revisarNotaM5() {
+async function revisarNotaM5() {
   if (!notaBaseLista()) return;
+  if (state.m5Revisando) return;
+  const firmaAlIniciar = firmaNotaM5();
+  state.m5Revisando = true;
+  state.m5RevisionAviso = "";
+  const estado = stage.querySelector("#m5-review-launch-status");
+  if (estado) {
+    estado.hidden = false;
+    estado.textContent = "Revisando tu borrador…";
+  }
+  actualizarBarraParaMision();
+  let hallazgosIA = [];
+  try {
+    const respuestaIA = await solicitarRevisionIA_M5();
+    if (respuestaIA) {
+      hallazgosIA = respuestaIA.findings;
+      state.m5RevisionMotor = respuestaIA.provider;
+    } else {
+      state.m5RevisionMotor = "banco local";
+      state.m5RevisionAviso = "La revisión en línea no está configurada; se usó el banco local.";
+    }
+  } catch (error) {
+    state.m5RevisionMotor = "banco local";
+    state.m5RevisionAviso = `${explicarFalloRevisionIA_M5(error)} Se usó el banco local.`;
+    console.warn("No se pudo completar la revisión en línea de La Tilde:", error);
+  } finally {
+    state.m5Revisando = false;
+  }
+  if (state.misionActual !== "mision5" || state.m5Fase !== "redactar" || firmaNotaM5() !== firmaAlIniciar) {
+    const estadoActual = state.misionActual === "mision5" ? stage.querySelector("#m5-review-launch-status") : null;
+    if (estadoActual) {
+      estadoActual.hidden = false;
+      estadoActual.textContent = "El borrador cambió durante la revisión. Vuelve a revisar la versión actualizada.";
+    }
+    actualizarBarraParaMision();
+    return;
+  }
   state.m5Fase = "revisar";
   state.m5Checks.tildes = false;
   resetearRevisionM5();
-  state.m5Hallazgos = detectarHallazgosM5();
+  state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), hallazgosIA);
   if (!state.m5Hallazgos.length) state.m5TextoRevisado = firmaNotaM5();
   state.m5HallazgoIndex = buscarHallazgoPendienteM5(0);
   state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
@@ -2986,15 +3215,6 @@ function terminoPalabraM5(palabra) {
   return "otra consonante";
 }
 
-function irAPalabraM5(hallazgo) {
-  const selector = hallazgo.campo === "titulo" ? "#m5-title" : "#m5-body";
-  const campo = stage.querySelector(selector);
-  if (!campo) return;
-  campo.focus({ preventScroll: true });
-  campo.setSelectionRange(hallazgo.inicio, hallazgo.fin);
-  campo.scrollIntoView({ block: "nearest", behavior: state.reduceMotion ? "auto" : "smooth" });
-}
-
 function avanzarHallazgoM5() {
   const siguiente = buscarHallazgoPendienteM5(state.m5HallazgoIndex + 1);
   state.m5HallazgoIndex = siguiente;
@@ -3005,7 +3225,6 @@ function avanzarHallazgoM5() {
   state.m5Tilde = null;
   if (siguiente < 0) {
     state.m5TextoRevisado = firmaNotaM5();
-    state.m5Checks.tildes = true;
   }
   renderizarRevisionM5();
 }
@@ -3113,7 +3332,7 @@ function renderizarRevisionM5() {
     ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
     <div class="m5-review-layout">
       <section class="m5-panel">
-        <h2>Tu texto se queda en tus manos</h2>
+        <h2>Tú decides qué cambiar</h2>
         <div class="m5-fields">
           <label for="m5-title">Título · puedes editarlo aquí</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}">
           <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
@@ -3125,18 +3344,17 @@ function renderizarRevisionM5() {
           ${markupPasoHallazgoM5(hallazgo)}
           ${state.m5Feedback ? `<p class="m5-step-feedback">${escaparHTML(state.m5Feedback)}</p>` : ""}
           <div class="m5-word-actions">
-            <button class="button" id="m5-go-word" type="button">Ir a la palabra</button>
-            <button class="button button-yellow" id="m5-ignore" type="button">Ignorar (nombres propios)</button>
+            <button class="m5-ignore-link" id="m5-ignore" type="button">Omitir esta sugerencia</button>
           </div>`
           : `<p class="m5-review-status">${finalizada ? "Revisión guiada completa. No cambiamos ninguna palabra: si decides editar, vuelve a tu borrador." : "No se encontraron coincidencias en la lista vigilada. Revisa también palabras no incluidas."}</p>`}
         </div>
         <p id="m5-review-stale" class="m5-review-status" hidden></p>
-        <p class="m5-privacy">Revisión local: tu texto no sale de este navegador y nunca se corrige automáticamente.</p>
+        <p class="m5-privacy">Motor usado: ${escaparHTML(state.m5RevisionMotor)}. ${escaparHTML(state.m5RevisionAviso || "La revisión puede procesar tu borrador fuera del navegador; no se corrige automáticamente.")}</p>
       </section>
-      <aside class="m5-fields">
+      <aside class="m5-fields m5-review-sidebar">
         ${markupChecklistM5()}
-        <section class="m5-panel"><h2>Requisitos de tildación</h2><p id="m5-line-count" class="m5-line-count"></p><div id="m5-counters">${markupRequisitosNotaM5()}</div>
-          <p>Las formas se comparan con el banco local. El corrector no interpreta el contexto de toda la oración.</p>
+        <section class="m5-panel m5-requirements"><h2>Requisitos de tildación</h2><p id="m5-line-count" class="m5-line-count"></p><div id="m5-counters">${markupRequisitosNotaM5()}</div>
+          <p>La IA puede revisar palabras fuera del banco y considerar el contexto, pero puede equivocarse. Sin conexión, se usa el banco local.</p>
         </section>
       </aside>
     </div>
@@ -3144,7 +3362,6 @@ function renderizarRevisionM5() {
   enlazarCamposNotaM5();
   enlazarChecklistM5();
   actualizarContadoresM5();
-  stage.querySelector("#m5-go-word")?.addEventListener("click", () => irAPalabraM5(hallazgo));
   stage.querySelector("#m5-ignore")?.addEventListener("click", ignorarHallazgoM5);
   stage.querySelectorAll("[data-m5-finding]").forEach((boton) => {
     boton.addEventListener("click", () => {
@@ -3200,7 +3417,7 @@ function renderizarPublicacionM5() {
   const nota = perfil?.textos?.notaPublicada;
   stage.innerHTML = `<section class="mission-card sticker m5-card">
     ${m5CabeceraMarkup("Nota publicada en la edición escolar.")}
-    <p class="m5-review-status">¡Publicada! La nota queda guardada en este navegador y no se comparte fuera del dispositivo.</p>
+    <p class="m5-review-status">¡Publicada! Esta app guarda la nota en este navegador; no la publica en internet.</p>
     ${markupNotaPublicadaM5(nota)}
     <div class="button-row">
       <button class="button button-primary" id="m5-print" type="button">Imprimir o guardar como PDF</button>
@@ -3485,13 +3702,16 @@ function renderizarPortada() {
         <div class="press-pass-preview" role="img" aria-label="Credencial de prensa de La Tilde a nombre de ${escaparHTML(perfil.nombre)}">
           <span>PRENSA</span><strong>LA TILDE</strong><small>${escaparHTML(perfil.nombre)}</small>
         </div>
-        <div class="profile-actions">
-          <button id="continue-profile" class="button button-primary" type="button">${tieneProgreso ? "Continuar" : "Comenzar"}</button>
-          ${tieneProgreso ? '<button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>' : ""}
-          <button id="new-profile-from-selected" class="button" type="button">Nuevo/a editor/a</button>
-          <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
-          <button id="delete-all" class="button button-coral" type="button">Borrar todo</button>
-        </div>
+        <button id="continue-profile" class="button button-primary button-wide profile-primary-action" type="button">${tieneProgreso ? "Continuar" : "Comenzar"} <span aria-hidden="true">→</span></button>
+        <details class="profile-admin">
+          <summary>Administrar perfiles y progreso</summary>
+          <div class="profile-actions">
+            ${tieneProgreso ? '<button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>' : ""}
+            <button id="new-profile-from-selected" class="button" type="button">Nuevo/a editor/a</button>
+            <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
+            <button id="delete-all" class="button button-coral" type="button">Borrar todo</button>
+          </div>
+        </details>
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelector("#continue-profile").addEventListener("click", () => {
@@ -3601,11 +3821,13 @@ function renderizarPortada() {
   });
   if (DEMO) {
     const botonDemo = document.createElement("button");
-    botonDemo.className = "button button-yellow button-wide";
+    botonDemo.className = "button button-yellow";
     botonDemo.type = "button";
     botonDemo.textContent = "Entrar al modo demo";
     botonDemo.addEventListener("click", () => seleccionarMisionDemo("mision1"));
-    stage.querySelector(".privacy-note")?.before(botonDemo);
+    const accionesPerfil = stage.querySelector(".profile-admin .profile-actions");
+    if (accionesPerfil) accionesPerfil.append(botonDemo);
+    else stage.querySelector(".privacy-note")?.before(botonDemo);
   }
   actualizarCabecera();
   prepararDemo();
@@ -3815,7 +4037,7 @@ function instalarControlModoBreve() {
   const label = document.createElement("label");
   label.className = "motion-setting";
   label.htmlFor = "short-mode-toggle";
-  label.innerHTML = '<span>Mitad de ejercicios por misión</span><input id="short-mode-toggle" type="checkbox">';
+  label.innerHTML = '<span>Versión breve de práctica</span><input id="short-mode-toggle" type="checkbox">';
   menu.querySelector(".motion-setting")?.after(label);
   label.querySelector("input").checked = state.modoBreve;
   label.querySelector("input").addEventListener("change", (evento) => {
@@ -3885,6 +4107,8 @@ document.querySelector("#menu-toggle").addEventListener("click", (evento) => {
   boton.setAttribute("aria-expanded", String(!abierto));
   boton.setAttribute("aria-label", abierto ? "Abrir menú" : "Cerrar menú");
   document.querySelector("#mission-menu").hidden = abierto;
+  if (abierto) actualizarBarraParaMision();
+  else document.querySelector("#action-bar").hidden = true;
 });
 
 document.querySelector("#change-editor").addEventListener("click", volverAPortada);

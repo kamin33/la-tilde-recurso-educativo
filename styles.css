@@ -249,7 +249,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
   position: absolute;
   top: calc(100% + .35rem);
   right: .2rem;
-  z-index: 8;
+  z-index: 20;
   width: min(19rem, calc(100vw - 1.75rem));
   max-height: min(70dvh, 30rem);
   overflow-y: auto;
@@ -338,6 +338,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .welcome-spark { position: absolute !important; top: .8rem; right: 1.2rem; font-size: 1.6rem; }
 .welcome-card h1 { margin: 0; font-size: clamp(1.7rem, 7vw, 2.5rem); line-height: 1.08; }
 .welcome-caption { margin: .5rem 0 1rem; color: var(--muted); font-weight: 800; }
+.welcome-card[data-screen="selected-profile"] { padding: .8rem .85rem .7rem; }
+.welcome-card[data-screen="selected-profile"] h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); line-height: 1.05; }
+.welcome-card[data-screen="selected-profile"] .welcome-caption { margin: .25rem 0; font-size: .85rem; }
+.welcome-card[data-screen="selected-profile"] .press-pass-preview { min-height: 3rem; margin: .45rem auto .1rem; }
+.welcome-card[data-screen="selected-profile"] .profile-primary-action { min-height: 2.8rem; margin-top: .35rem; }
+.welcome-card[data-screen="selected-profile"] .profile-admin { margin-top: .35rem; }
+.welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .35rem; }
 
 .kicker { margin: 0 0 .35rem; color: #574595; font-size: .8rem; font-weight: 900; letter-spacing: .02em; }
 
@@ -402,6 +409,21 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .profile-list .button { width: 100%; justify-content: space-between; text-align: left; }
 .profile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
 .profile-actions .button { flex: 1 1 9rem; }
+.profile-primary-action { width: 100%; min-height: 3.25rem; font-size: 1.08rem; }
+.profile-admin { width: min(100%, 28rem); margin: .75rem auto 0; text-align: left; }
+.profile-admin summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: .35rem .55rem;
+  border-radius: .55rem;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.profile-admin summary:hover { background: var(--paper-deep); color: var(--ink); }
+.profile-admin[open] summary { margin-bottom: .35rem; }
+.profile-admin .profile-actions { margin-top: .2rem; }
 
 /* 4. Tarjeta de misión: una columna en móvil, pizarra de dos columnas en escritorio */
 .mission-card {
@@ -715,6 +737,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .upcoming-nav { justify-content: space-between; }
 
 .page-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem; padding: .6rem .25rem; border-top: 2px solid var(--ink); color: var(--muted); font-size: .7rem; font-weight: 800; }
+.page-footer .creator-credits { flex-basis: 100%; color: var(--ink); text-align: center; }
 
 /* Modo misión: se oculta lo decorativo */
 .is-mission .masthead, .is-mission .header-rule, .is-mission .page-footer { display: none; }
