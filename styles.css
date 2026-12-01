@@ -656,22 +656,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .action-bar .button { min-height: 3.1rem; }
 .action-bar .button:first-child { width: 100%; }
 
-/* Informe: "Portada" flota en la esquina inferior derecha en vez de
-   ocupar toda la barra inferior (tapaba los botones del final). */
-.stage:has(.mission-end[data-screen="report"]) > #action-bar {
-  position: fixed;
-  left: auto;
-  right: 1rem;
-  bottom: 1rem;
-  width: auto;
-  grid-template-columns: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  z-index: 30;
-}
-
 .feedback-sheet {
   max-height: 60dvh;
   overflow-y: auto;
@@ -1124,7 +1108,10 @@ body {
 }
 .button-primary { background: var(--ink); color: var(--paper); }
 .button-coral { background: var(--coral); }
-.button-yellow { background: var(--paper); }
+/* Undécima tanda: el amarillo era papel (esta regla posterior tapaba el
+   amarillo base) y los botones "Empezar de nuevo" o "Siguiente palabra"
+   salían crema, sin color. Ahora sí es amarillo vivo. */
+.button-yellow { background: var(--yellow); }
 .button:disabled { filter: saturate(.45) brightness(1.15); box-shadow: none; }
 .button-row { gap: .7rem; }
 

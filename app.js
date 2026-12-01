@@ -694,6 +694,65 @@ function instalarAjustesEscritorio() {
       .m5-practice-done { text-align: center; }
       .m5-practice-done .m5-practice-words { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .6rem 0 .2rem; }
       .m5-practice-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--ok-soft); color: #0a5c36; font-weight: 900; }
+      /* Décima tanda: panel de acciones del informe (botones + crédito
+         de las creadoras). La posición se fija por bloque: esquina
+         superior derecha en escritorio, tras la introducción en una
+         columna. */
+      /* Undécima tanda: el panel ya no es un cuadro con marco; solo
+         quedan los botones y el crédito, con una línea fina bajo los
+         nombres a modo de regla de diario. */
+      .mission-end[data-screen="report"] .report-top-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: .4rem;
+        align-content: center;
+        padding: 0;
+      }
+      .mission-end[data-screen="report"] .report-top-actions .report-credits {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding-bottom: .35rem;
+        border-bottom: 2px solid var(--ink);
+        font-size: .9rem;
+        font-weight: 800;
+        text-align: center;
+      }
+      /* Décima tanda: la mini práctica del informe se veía con textos
+         sueltos y simples; ahora el título es una insignia, la palabra
+         va en su propia tarjeta y la retroalimentación en una tira. */
+      .mission-end[data-screen="report"] .m5-practice .kicker {
+        display: inline-block;
+        margin: 0 0 .3rem;
+        padding: .2rem .55rem;
+        border-radius: 999px;
+        background: var(--violet);
+        color: var(--white);
+        font-size: .85rem;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-word {
+        padding: .35rem .5rem;
+        border: 2px solid var(--ink);
+        border-radius: .6rem;
+        background: var(--answer-soft);
+      }
+      /* Undécima tanda: la retroalimentación de la mini práctica va
+         teñida según el resultado (verde acierto, coral error), no en
+         una tira blanca plana. */
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback.is-good {
+        background: var(--ok-soft);
+        border-color: var(--ok);
+        color: #0a5c36;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback.is-try {
+        background: var(--bad-soft);
+        border-color: var(--bad);
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback {
+        padding: .45rem .6rem;
+        border: 2px solid var(--ink);
+        border-radius: .6rem;
+        background: var(--white);
+      }
       .m5-practice-word { margin: .25rem 0; font-size: 1.5rem; font-weight: 900; text-align: center; }
       /* Sin tope ni barra interna: con 15rem el pie "LA TILDE ★" quedaba
          cortado hasta desplazar la nota; la página del informe ya
@@ -1046,10 +1105,16 @@ function instalarAjustesEscritorio() {
     .mission-end[data-screen="report"] .report-bar-row { grid-template-columns: minmax(0, 1fr) 3rem !important; gap: .5rem !important; font-size: 1rem !important; }
     .mission-end[data-screen="report"] .report-bar-track { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 1.25rem !important; }
     .mission-end[data-screen="report"] .report-bar-row strong { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important; }
-    .mission-end[data-screen="report"] .m5-practice .m5-step-options { grid-template-columns: minmax(0, 1fr) !important; }
+    .mission-end[data-screen="report"] .m5-practice .m5-step-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .mission-end[data-screen="report"] .m5-practice .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
     .mission-end[data-screen="report"] .m5-report-note { max-height: none !important; overflow: visible !important; }
     .mission-end[data-screen="report"] .profile-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
+    /* Décima tanda: en una columna el panel de acciones sube tras la
+       introducción (en escritorio va en la esquina superior derecha). */
+    .mission-end[data-screen="report"] .report-top-actions {
+      grid-row: 4 !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    }
     .mission-end[data-screen="report"] .profile-actions .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
     @media (max-width: 480px) {
       .mission-card.m4-card,
@@ -1124,22 +1189,6 @@ function instalarAjustesEscritorio() {
         min-height: 3rem !important;
         padding: .45rem .8rem !important;
         font-size: 1rem !important;
-      }
-      /* Informe: "Portada" flota en la esquina inferior derecha (lo
-         mismo que la regla base, pero con !important para ganarle al
-         sticky del escritorio). */
-      .stage:has(.mission-end[data-screen="report"]) > #action-bar {
-        position: fixed !important;
-        left: auto !important;
-        right: 1rem !important;
-        bottom: 1rem !important;
-        width: auto !important;
-        grid-template-columns: auto !important;
-        padding: 0 !important;
-        border: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        z-index: 30 !important;
       }
       /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
          Antes era un elemento en flujo bajo la tarjeta: al abrirse
@@ -1937,16 +1986,14 @@ function instalarAjustesEscritorio() {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
         grid-template-areas:
           "kicker kicker"
-          "title title"
-          "intro intro"
+          "title top-actions"
+          "intro top-actions"
           "reaction reaction"
           "score seals"
           "errors history-title"
           "bars history-list"
           "practice-title note-title"
-          "practice note"
-          "details details"
-          "actions actions" !important;
+          "practice note" !important;
         align-content: start !important;
         gap: .3rem .8rem !important;
         width: 100% !important;
@@ -2034,7 +2081,16 @@ function instalarAjustesEscritorio() {
         grid-row: 1 !important;
       }
       .mission-end[data-screen="report"] .m5-practice {
+        /* Décima tanda: la mini práctica ya no se estira hasta la altura
+           de la nota (quedaba un panel grande y vacío). */
+        align-self: start !important;
         padding: .4rem !important;
+      }
+      /* Décima tanda: los botones del pie del informe suben a la esquina
+         superior derecha, junto al crédito de las creadoras. */
+      .mission-end[data-screen="report"].sticker > .report-top-actions {
+        grid-area: top-actions !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
       }
       .mission-end[data-screen="report"] .m5-practice .button,
       .mission-end[data-screen="report"] .profile-actions .button {
@@ -2063,11 +2119,6 @@ function instalarAjustesEscritorio() {
         overflow: visible !important;
         padding: .55rem !important;
       }
-      /* Novena tanda: los botones del final del informe ("Imprimir
-         nota", "Empezar de nuevo", "Borrar mis datos") quedaban
-         tapados por la barra fija "Portada". Con este aire abajo, al
-         desplazar la página se ven enteros por encima de la barra. */
-      .mission-end[data-screen="report"] { padding-bottom: 5.5rem !important; }
       .mission-end[data-screen="report"] .m5-report-note h2 {
         margin: .25rem 0 !important;
       }
@@ -3064,8 +3115,9 @@ function actualizarBarraParaMision() {
   // la ocultaban (M1 siempre la oculta, M3 oculta si está completada,
   // M4 oculta si m4Parte es "fin", M2 mostraba un "Siguiente" que no
   // correspondía), así que la barra no volvía a aparecer y la secuencia
-  // se rompía. El cierre de M5 (informe) no entra aquí: su barra debe
-  // seguir oculta porque el informe trae sus propios botones.
+  // se rompía. El informe y la nota publicada ocultan la barra en la
+  // rama M5 de abajo: "Portada" vive arriba en el panel del informe y
+  // la nota publicada trae su propio botón "Ver informe del editor".
   if (state.misionActual === "mision1" && state.palabraM1 >= palabrasM1.length) {
     actualizarBarraAccion("Abrir página 2 →", () => irA("mision2"));
     return;
@@ -3209,12 +3261,15 @@ function actualizarBarraParaMision() {
         !puedePublicarM5()
       );
     } else {
+      // Décima tanda: "Revisar texto" ya no se bloquea cuando falta la
+      // base (título, palabras o clases); la revisión le dice al
+      // estudiante qué le falta. Solo se bloquea mientras ya revisa.
       actualizarBarraAccion(
         state.m5Revisando ? "Revisando…" : "Revisar texto",
         revisarNotaM5,
         "",
         null,
-        !notaBaseLista() || state.m5Revisando
+        state.m5Revisando
       );
     }
     return;
@@ -5243,7 +5298,8 @@ function m5CabeceraMarkup(etiqueta) {
 }
 
 async function revisarNotaM5() {
-  if (!notaBaseLista()) return;
+  // Décima tanda: se puede revisar sin la base completa; la pantalla de
+  // revisión lista lo que falta. Publicar sigue exigiendo todo.
   if (state.m5Revisando) return;
   const firmaAlIniciar = firmaNotaM5();
   const hallazgosAnteriores = state.m5Hallazgos;
@@ -5573,10 +5629,24 @@ function renderizarRevisionM5() {
   const avisoPalabrasM5 = palabrasM5 < 25
     ? ` Te faltan ${25 - palabrasM5} ${25 - palabrasM5 === 1 ? "palabra" : "palabras"} para llegar a las 25 mínimas.`
     : "";
+  // Décima tanda: la revisión también nombra lo que falta de la base
+  // (título, destinatario, propósito y clases con tilde), porque ahora
+  // se puede llegar aquí sin la base completa.
+  const faltantesM5 = [];
+  if (!state.m5Titulo.trim()) faltantesM5.push("el título");
+  if (!state.m5Destinatario) faltantesM5.push("el destinatario");
+  if (!state.m5Proposito) faltantesM5.push("el propósito");
+  const conteosM5 = contarRequisitosNotaM5();
+  if (!conteosM5.aguda) faltantesM5.push("una aguda con tilde");
+  if (!conteosM5.grave) faltantesM5.push("una grave con tilde");
+  if (!conteosM5.esdrújula) faltantesM5.push("una esdrújula con tilde");
+  const avisoFaltantesM5 = faltantesM5.length
+    ? ` Te falta: ${faltantesM5.join(", ")}.${(!state.m5Destinatario || !state.m5Proposito) ? " El destinatario y el propósito se completan en el borrador." : ""}`
+    : "";
   const mensajeRevisionM5 = state.m5Fase === "revisar"
     ? `<p class="m5-review-status">${pendientesM5
-      ? `Revisión terminada: tienes ${pendientesM5} ${pendientesM5 === 1 ? "palabra" : "palabras"} en coral para revisar antes de publicar.${avisoPalabrasM5}`
-      : `Revisión terminada: no hay palabras en coral. Revisa las verdes, marca las dos casillas y publica tu nota.${avisoPalabrasM5}`}</p>`
+      ? `Revisión terminada: tienes ${pendientesM5} ${pendientesM5 === 1 ? "palabra" : "palabras"} en coral para revisar antes de publicar.${avisoPalabrasM5}${avisoFaltantesM5}`
+      : `Revisión terminada: no hay palabras en coral. Revisa las verdes, marca las dos casillas y publica tu nota.${avisoPalabrasM5}${avisoFaltantesM5}`}</p>`
     : "";
   stage.innerHTML = `<section class="mission-card sticker m5-card m5-review-card">
     ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
@@ -5671,12 +5741,10 @@ function renderizarPublicacionM5() {
 
     ${markupNotaPublicadaM5(nota)}
     <div class="button-row">
-      <button class="button button-primary" id="m5-print" type="button">Imprimir o guardar como PDF</button>
       <button class="button" id="m5-report" type="button">Ver informe del editor</button>
       <button class="button button-yellow" id="m5-edit-published" type="button">Volver a editar</button>
     </div>
   </section>`;
-  stage.querySelector("#m5-print").addEventListener("click", () => window.print());
   stage.querySelector("#m5-report").addEventListener("click", () => {
     state.m5Fase = "informe";
     renderizarInforme();
@@ -5805,9 +5873,20 @@ function markupMiniPracticaInforme() {
     <div class="m5-step-options">
       ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
     </div>
-    ${state.m5PracticaFeedback ? `<p class="m5-step-feedback">${escaparHTML(state.m5PracticaFeedback)}</p>` : ""}
+    ${state.m5PracticaFeedback ? `<p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}">${escaparHTML(state.m5PracticaFeedback)}</p>` : ""}
     ${state.m5PracticaResuelta ? '<button id="report-practice-next" class="button button-yellow button-wide" type="button">Siguiente palabra →</button>' : ""}
   </section>`;
+}
+
+// Undécima tanda: al elegir una sílaba solo se actualiza el panel de
+// la mini práctica (y las barras de errores), no todo el informe; así
+// no se recarga toda la página con cada elección.
+function actualizarMiniPracticaInforme() {
+  const panel = stage.querySelector(".m5-practice");
+  if (panel) panel.outerHTML = markupMiniPracticaInforme();
+  const barras = stage.querySelector(".report-bars");
+  if (barras) barras.outerHTML = markupBarrasInforme();
+  conectarMiniPracticaInforme();
 }
 
 function conectarMiniPracticaInforme() {
@@ -5822,14 +5901,14 @@ function conectarMiniPracticaInforme() {
         establecerError(palabra);
         state.m5PracticaFeedback = "Casi. Prueba otra sílaba: aquí practicamos sin apuro.";
       }
-      renderizarInforme();
+      actualizarMiniPracticaInforme();
     });
   });
   stage.querySelector("#report-practice-next")?.addEventListener("click", () => {
     state.m5PracticaIndice += 1;
     state.m5PracticaResuelta = false;
     state.m5PracticaFeedback = "";
-    renderizarInforme();
+    actualizarMiniPracticaInforme();
   });
 }
 
@@ -5885,10 +5964,10 @@ function renderizarInforme() {
       <h2>Nota publicada</h2>
       ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
 
-      <div class="button-row profile-actions">
-        ${nota ? '<button id="report-print" class="button button-primary" type="button">Imprimir nota / PDF</button>' : ""}
+      <div class="button-row profile-actions report-top-actions">
+        <p class="report-credits">Creado por Valeria Rodriguez y Diana Flores</p>
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
-        <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
+        <button id="report-cover" class="button button-primary" type="button">Portada</button>
       </div>
     </section>`;
   stage.querySelector("#restart-profile").addEventListener("click", () => {
@@ -5896,15 +5975,12 @@ function renderizarInforme() {
       reiniciarProgresoPerfil();
     }
   });
-  stage.querySelector("#delete-profile").addEventListener("click", borrarPerfilActual);
-  stage.querySelector("#report-print")?.addEventListener("click", () => window.print());
+  stage.querySelector("#report-cover").addEventListener("click", volverAPortada);
   conectarMiniPracticaInforme();
   actualizarCabecera();
-  // La barra queda visible con "Portada": antes los botones del informe
-  // quedaban al final de una página larga y se veían cortados a primera
-  // vista. P12: el botón "Portada" de dentro de la página se quitó
-  // porque duplicaba al de la barra inferior.
-  actualizarBarraAccion("Portada", volverAPortada);
+  // Undécima tanda: la barra se oculta en el informe; "Portada" vive
+  // arriba, en el panel junto al crédito (el botón flotante se quitó).
+  document.querySelector("#action-bar").hidden = true;
   terminarRender("report");
 }
 
