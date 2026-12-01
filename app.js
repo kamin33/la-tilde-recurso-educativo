@@ -1212,22 +1212,36 @@ function instalarAjustesEscritorio() {
         position: fixed !important;
         left: 0 !important;
         right: 0 !important;
-        bottom: 1rem !important;
+        bottom: 1.5rem !important;
         z-index: 40 !important;
         /* Estilo 9 (segunda revisión): la hoja medía 48rem y la tarjeta
            56rem, así que quedaba estrecha y centrada con hueco a ambos
            lados. Ahora tiene el mismo ancho que la actividad. */
         width: min(56rem, calc(100vw - 2rem)) !important;
-        max-height: min(36dvh, 20rem) !important;
+        max-height: min(40dvh, 22rem) !important;
         margin: 0 auto !important;
         padding: .65rem !important;
         overflow: auto !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      /* Decimoquinta tanda: la hoja de M1 se veía en dos columnas (la
+         reacción en una columna estrecha a la izquierda y el mapa de
+         sílabas a la derecha) mientras M2 y M3 se veían en una sola.
+         Se fuerza una sola columna y todos los hijos a ancho completo,
+         con la especificidad alta del :has() para que nada la vuelva
+         a partir en dos. */
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .syllable-map,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .hint-card,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .sheet-actions {
+        grid-column: 1 / -1 !important;
+        grid-row: auto !important;
       }
       /* Catorceava tanda: al abrir la hoja, el escenario gana aire
          inferior desplazable para que la actividad se pueda subir por
          encima de la hoja sin que nada se mueva de sitio. */
       #stage:has(#feedback-sheet:not([hidden])) {
-        scroll-padding-bottom: 22rem;
+        scroll-padding-bottom: 24rem;
       }
       #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction {
         grid-template-columns: 4rem minmax(0, 1fr) !important;
@@ -1989,19 +2003,6 @@ function instalarAjustesEscritorio() {
         }
       }
       @media (min-width: 1500px) and (min-height: 850px) {
-        /* Catorceava tanda: en pantallas anchas la hoja deja de flotar
-           abajo (donde tapaba la actividad) y se acopla como panel
-           lateral derecho; en M5 no se aplica porque su tarjeta es ancha
-           y llegaría hasta el panel. */
-        #stage:has(#feedback-sheet:not([hidden])):not(:has(.m5-card)) #feedback-sheet {
-          left: auto !important;
-          right: 1.5rem !important;
-          top: 1rem !important;
-          bottom: 1rem !important;
-          width: min(26rem, calc(100vw - 2rem)) !important;
-          max-height: min(80dvh, 40rem) !important;
-          margin: auto 0 !important;
-        }
         .m5-review-card .m5-editor-area .m5-fields > textarea {
           height: 15rem !important;
           min-height: 15rem !important;
@@ -5895,8 +5896,8 @@ function renderizarPublicacionM5() {
 
     ${markupNotaPublicadaM5(nota, "m5-report-note")}
     <div class="button-row">
-      <button class="button" id="m5-report" type="button">Ver informe del editor</button>
-      <button class="button button-yellow" id="m5-edit-published" type="button">Volver a editar</button>
+      <button class="button" id="m5-edit-published" type="button">Volver a editar</button>
+      <button class="button button-yellow" id="m5-report" type="button">Ver informe del editor</button>
     </div>
   </section>`;
   stage.querySelector("#m5-report").addEventListener("click", () => {
@@ -6099,7 +6100,7 @@ function markupLogrosInforme() {
 
 function renderizarInforme() {
   const perfil = perfilActual();
-  if (!perfil || !MISIONES.every((mision) => state.misionesCompletadas.includes(mision.id))) {
+  if (!perfil) {
     volverAPortada();
     return;
   }

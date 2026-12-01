@@ -93,7 +93,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 
 .paperhead {
   position: relative;
-  z-index: 4;
+  z-index: 50;
   min-width: 0;
   padding: .7rem .25rem 0;
   background: var(--paper);
@@ -736,15 +736,15 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 
 /* Efectos de respuesta */
 .score-pop { animation: score-pop 350ms var(--ease); }
-.score-float { position: fixed; z-index: 12; color: #007a6e; font-weight: 900; pointer-events: none; animation: score-float 400ms var(--ease) forwards; }
-.approval-fall { position: fixed; z-index: 12; top: 14%; left: 50%; padding: .5rem .8rem; border: 3px solid #007a6e; border-radius: .5rem; background: var(--white); color: #007a6e; font-weight: 900; transform: translate(-50%, -40px) rotate(-12deg); animation: stamp-fall 700ms var(--ease) both; pointer-events: none; }
+.score-float { position: fixed; z-index: 60; color: #007a6e; font-weight: 900; pointer-events: none; animation: score-float 400ms var(--ease) forwards; }
+.approval-fall { position: fixed; z-index: 60; top: 14%; left: 50%; padding: .5rem .8rem; border: 3px solid #007a6e; border-radius: .5rem; background: var(--white); color: #007a6e; font-weight: 900; transform: translate(-50%, -40px) rotate(-12deg); animation: stamp-fall 700ms var(--ease) both; pointer-events: none; }
 .word-banner.is-error { animation: word-shake 330ms ease-in-out, coral-edge 400ms ease-out; }
 .syllable-button.is-correct, .choice-button.is-correct { animation: button-pop 350ms var(--ease), green-edge 420ms ease-out; }
 .syllable-button.is-error, .choice-button.is-error { animation: coral-edge 400ms ease-out, word-shake 300ms ease-in-out; }
 .text-shake { animation: word-shake 300ms ease-in-out; }
 .nudge { animation: nudge 900ms var(--ease) 2; }
 
-.confetti-piece { position: fixed; z-index: 11; top: -12px; left: var(--x); width: var(--size, 9px); height: var(--size, 9px); border: 1px solid var(--ink); background: var(--confetti); pointer-events: none; animation: confetti-fall 400ms ease-in forwards; }
+.confetti-piece { position: fixed; z-index: 60; top: -12px; left: var(--x); width: var(--size, 9px); height: var(--size, 9px); border: 1px solid var(--ink); background: var(--confetti); pointer-events: none; animation: confetti-fall 400ms ease-in forwards; }
 .confetti-piece.circle { border-radius: 50%; }
 .confetti-piece.strip { height: calc(var(--size, 9px) * 1.5); }
 
