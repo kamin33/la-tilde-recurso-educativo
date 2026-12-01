@@ -352,6 +352,7 @@ function instalarAjustesEscritorio() {
       margin: .15rem auto .7rem;
       padding: .8rem;
     }
+    .mission-heading { scroll-margin-top: 90px; }
     .m3-card .mission-heading { margin-bottom: .1rem; }
     .m3-word {
       display: grid;
@@ -384,6 +385,9 @@ function instalarAjustesEscritorio() {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
       gap: .45rem;
+      /* Estilo 11 (segunda revisión): los botones quedaban pegados a la
+         derecha de su fila en vez de centrados bajo el encabezado. */
+      justify-content: center;
     }
     .m3-choices .button, .m3-syllables .button {
       min-width: 0;
@@ -417,10 +421,14 @@ function instalarAjustesEscritorio() {
     .m3-result.is-no { background: var(--ok-soft); color: #0f5a39; }
     .m3-builder { display: grid; gap: .6rem; }
     .m3-slot-group { margin: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; }
-    .m3-slot-group legend { padding: 0 .25rem; font-weight: 900; }
+    /* Estilo 6 (segunda revisión): la leyenda quedaba cortada por el
+       borde del grupo; el fondo blanco la deja leer entera. */
+    .m3-slot-group legend { padding: 0 .5rem; background: var(--white); font-weight: 900; }
     .m3-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .3rem; }
     .m3-slot {
-      min-height: 2.6rem;
+      /* Estilo 6: altura mínima uniforme para que las casillas del
+         diagrama no queden desiguales según el largo del texto. */
+      min-height: 4.5rem;
       padding: .35rem;
       border: 2px dashed var(--ink);
       border-radius: .6rem;
@@ -433,7 +441,7 @@ function instalarAjustesEscritorio() {
     .m3-slot.is-filled { border-style: solid; background: var(--white); }
     .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; }
     .m3-card-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem; }
-    .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; }
+    .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; /* Estilo 6: evita la "s" huérfana en la tarjeta de grave. */ hyphens: auto; }
     .m3-card-token.is-placed { opacity: .48; }
     .m3-checklist { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
     .m3-checklist li { padding: .25rem .4rem; border-radius: .5rem; background: var(--paper-deep); font-weight: 800; }
@@ -497,6 +505,9 @@ function instalarAjustesEscritorio() {
       .m4-gap { display: inline-block; min-width: 4.2rem; border-bottom: 3px solid currentColor; text-align: center; }
       .m4-options, .m4-rule-options, .m4-tilde-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
       .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; }
+      /* P5: la forma errónea ya probada en M4-A queda marcada en rojo
+         (como las opciones erróneas de M2), no se borra sin más. */
+      .m4-options .button[data-state="wrong"] { border-color: var(--bad); background: var(--bad-soft); color: #8a2318; }
       .m4-tilde-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .m4-hint-note { margin: .45rem 0 0; padding: .5rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 800; }
       .m4-form-analysis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .65rem; }
@@ -510,7 +521,7 @@ function instalarAjustesEscritorio() {
       .m4-news { display: grid; gap: .15rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--white); }
       .m4-news h2 { margin: 0 0 .15rem; font-family: var(--display); font-size: 1.1rem; font-weight: 400; }
       .m4-news-line { margin: 0; padding: .12rem .3rem; border-radius: .45rem; background: var(--paper); font-size: .92rem; line-height: 1.15; }
-      .m4-word-error { display: inline; padding: 0 .15rem; border: 0; border-radius: .25rem; background: var(--bad-soft); color: var(--ink); font: inherit; font-weight: 900; text-decoration: underline dotted; cursor: pointer; }
+      .m4-word-error { display: inline; padding: 0 .15rem; border: 0; border-radius: .25rem; background: var(--bad-soft); color: var(--ink); font: inherit; font-weight: 900; text-decoration: underline dotted; text-underline-offset: .22em; text-decoration-thickness: 2px; cursor: pointer; }
       .m4-word-error[aria-pressed="true"] { outline: 2px solid var(--ink); }
       /* Lo elegido debe distinguirse: los botones principales ya son
          amarillos, así que sin borde la opción pulsada se veía igual
@@ -539,7 +550,7 @@ function instalarAjustesEscritorio() {
         .m4-layout { grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr); align-items: stretch; gap: .8rem; }
         .m4-panel { padding: .6rem; }
         .m4-prompt { margin-bottom: .45rem; padding: .5rem; font-size: 1.05rem; }
-        .m4-news-layout { grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr); align-items: start; gap: .8rem; }
+        .m4-news-layout { grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr); align-items: stretch; gap: .8rem; }
         .m4-news { gap: .1rem; padding: .4rem; }
         .m4-news-line { padding: .02rem .2rem; font-size: .78rem; line-height: 1.04; }
         .m4-news h2 { font-size: 1.1rem; }
@@ -581,11 +592,16 @@ function instalarAjustesEscritorio() {
       .m5-review-sidebar .m5-checklist label { border-color: #d7cebb; background: var(--white); }
       .m5-review-sidebar .m5-line-count { color: var(--muted); line-height: 1.35; }
       .m5-review-sidebar > .m5-panel > p:last-child { color: var(--muted); font-size: .8rem; line-height: 1.4; }
-      .m5-finding-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+      .m5-finding-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; margin: .4rem 0; }
       .m5-finding-nav .button { min-height: 2.5rem; padding: .35rem .5rem; font-size: .82rem; }
       .m5-finding-nav .is-current { background: var(--yellow); }
       .m5-token { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--coral); font-size: 1.3rem; font-weight: 900; }
       .m5-evidence { margin-top: .4rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--white); }
+      /* Estilo 2 (segunda revisión): el "?" del motor de revisión
+         flotaba suelto arriba a la derecha, lejos del panel que
+         explica. Ahora vive dentro de este panel, flotando junto a su
+         título; al abrirse, el mensaje cae como desplegable. */
+      .m5-evidence .m5-engine-info { float: right; margin: 0 0 .3rem .5rem; }
       .m5-evidence h3 { margin: 0 0 .2rem; font-size: .9rem; }
       .m5-evidence-legend { margin: 0 0 .25rem; color: var(--muted); font-size: .84rem; font-weight: 800; }
       .m5-evidence > .m5-review-status { margin: .2rem 0; padding: .3rem .4rem; font-size: .85rem; line-height: 1.25; }
@@ -603,6 +619,10 @@ function instalarAjustesEscritorio() {
       .m5-step-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
       .m5-step-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
       .m5-step-options .button { min-width: 0; min-height: 2.75rem; padding: .35rem; font-size: .85rem; }
+      /* Estilo 10 (segunda revisión): los botones de la mini práctica
+         eran franjas amarillas a todo lo ancho. Ahora tienen ancho
+         máximo y quedan centrados en su celda. */
+      .m5-step-options .button { width: 100%; max-width: 20rem; margin-left: auto; margin-right: auto; }
       .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
       .m5-step-feedback.is-good { color: #155c51; }
       .m5-step-feedback.is-try { color: #8d291f; }
@@ -625,7 +645,7 @@ function instalarAjustesEscritorio() {
       .report-bar-row:nth-child(4) .report-bar-fill { background: var(--yellow); }
       .m5-practice { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
       .m5-practice-word { margin: .25rem 0; font-size: 1.5rem; font-weight: 900; text-align: center; }
-      /* Sin tope ni barra interna: con 15rem el pie "LA TILDE ✦" quedaba
+      /* Sin tope ni barra interna: con 15rem el pie "LA TILDE ★" quedaba
          cortado hasta desplazar la nota; la página del informe ya
          desplaza entera, así que la nota crece con ella. */
       .m5-report-note { max-height: none; overflow: visible; }
@@ -641,7 +661,7 @@ function instalarAjustesEscritorio() {
         .m5-card { gap: .4rem; padding: .6rem .8rem; }
         .m5-card.m5-review-card { padding-bottom: 5rem; }
         .m5-card > .m4-intro { display: none; }
-        .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: start; gap: .6rem; }
+        .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: stretch; gap: .6rem; }
         .m5-layout > div.m5-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .4rem; }
         .m5-layout > section.m5-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .35rem .5rem; }
         .m5-layout > section.m5-panel > h2,
@@ -668,10 +688,10 @@ function instalarAjustesEscritorio() {
         .m5-layout > .m5-panel .m5-recipient-purpose select { min-height: 2.35rem; padding: .3rem .45rem; }
         .m5-layout > .m5-panel .m5-recipient-purpose { gap: .35rem; }
         .m5-layout > .m5-panel .m5-line-count { margin: .15rem 0 0; font-size: .72rem; }
-        .m5-review-layout { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .75fr); align-items: start; gap: .75rem; }
+        .m5-review-layout { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .75fr); align-items: stretch; gap: .75rem; }
         .m5-review-layout > aside { grid-template-columns: minmax(0, 1fr); align-items: start; gap: .6rem; }
         .m5-review-layout > aside .m5-panel { padding: .7rem; }
-        .m5-review-layout .m5-fields textarea { min-height: 6rem; }
+        .m5-review-layout .m5-fields textarea { min-height: 11rem; }
         .m5-panel { padding: .8rem; }
         .m5-fields textarea { min-height: 11rem; }
         .m5-step-options .button { font-size: .9rem; }
@@ -744,6 +764,13 @@ function instalarAjustesEscritorio() {
       .feedback-sheet .hint-card,
       .feedback-sheet .sheet-actions { grid-column: 1 / -1; grid-row: auto; }
       .feedback-sheet .reaction { grid-template-columns: 4rem minmax(0, 1fr); }
+      /* Estilo 7 (segunda revisión): el desplegable "Ir a la demo"
+         cortaba el texto ("Clasificar y dec"). El menú es más ancho y
+         el selector usa todo el ancho de su fila. Estas reglas viven en
+         styles.css; aquí se corrigen porque este <style> se añade
+         después y manda a igual especificidad. */
+      .mission-menu { width: min(22rem, calc(100vw - 1.75rem)); }
+      .demo-menu-item select { width: 100%; max-width: 100%; }
     }
     .mission-card.m3-card {
       max-width: 56rem !important;
@@ -1016,6 +1043,16 @@ function instalarAjustesEscritorio() {
         grid-column: 1 / -1 !important;
         grid-row: 1 !important;
         min-height: 0 !important;
+        /* Estilo 1 (segunda revisión): el hueco crema de 300–500 px bajo
+           casi todas las tarjetas. La pantalla se centra en vertical
+           dentro de la fila: con margin auto el contenido corto queda
+           centrado y el largo sigue empezando arriba y desplazándose. */
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #stage-content > * {
+        margin-top: auto !important;
+        margin-bottom: auto !important;
       }
       #action-bar {
         position: sticky !important;
@@ -1052,7 +1089,10 @@ function instalarAjustesEscritorio() {
         inset: auto !important;
         flex: 0 0 auto !important;
         align-self: center !important;
-        width: min(100%, 48rem) !important;
+        /* Estilo 9 (segunda revisión): la hoja medía 48rem y la tarjeta
+           56rem, así que quedaba estrecha y centrada con hueco a ambos
+           lados. Ahora tiene el mismo ancho que la actividad. */
+        width: min(100%, 56rem) !important;
         max-height: min(42dvh, 24rem) !important;
         margin: .25rem auto 0 !important;
         padding: .65rem !important;
@@ -1403,6 +1443,10 @@ function instalarAjustesEscritorio() {
         gap: .45rem !important;
         padding: .65rem !important;
       }
+      /* Estilo 4 (segunda revisión): en M4-C el panel es hijo único y
+         quedaba solo en la primera columna (~55% del ancho). Con un
+         solo panel, ocupa todo el ancho de la tarjeta. */
+      .m4-card .m4-layout > .m4-panel:only-child { grid-column: 1 / -1 !important; }
       .m4-card .m4-layout > aside {
         grid-column: 2 !important;
         grid-row: 1 !important;
@@ -1445,7 +1489,10 @@ function instalarAjustesEscritorio() {
       .m4-card .m4-news-layout {
         display: grid !important;
         grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
-        align-items: start !important;
+        /* Estilo 5 (segunda revisión): el panel derecho quedaba mucho
+           más corto que la noticia y dejaba blanco debajo. Con stretch
+           ambos paneles igualan su altura. */
+        align-items: stretch !important;
         gap: .6rem !important;
       }
       .m4-card .m4-news-layout > * {
@@ -1541,18 +1588,22 @@ function instalarAjustesEscritorio() {
         font-size: 1rem !important;
       }
       .m5-card .m5-fields textarea {
-        min-height: 6rem !important;
-        height: 7rem !important;
+        min-height: 11rem !important;
+        height: auto !important;
       }
       .m5-card .m5-review-layout {
         display: grid !important;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) minmax(0, .9fr) !important;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) !important;
         grid-template-areas:
-          "editor finding privacy"
-          "editor finding requirements"
-          "checklist checklist requirements"
+          "editor finding"
+          "editor finding"
+          "checklist checklist"
           !important;
-        align-items: start !important;
+        /* Estilo 2 (segunda revisión): las columnas quedaban desiguales
+           y el área "requirements" vacía (el panel se quitó) dejaba
+           hueco. Ahora son dos columnas de igual altura y el "?" vive
+           dentro del panel de detectadas, no en una columna propia. */
+        align-items: stretch !important;
         gap: .45rem .65rem !important;
       }
       @media (min-width: 760px) {
@@ -1578,7 +1629,10 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout .m5-editor-area {
         display: grid !important;
         grid-area: editor !important;
-        align-content: start !important;
+        /* Estilo 2: el cuadro de la nota crece con la columna (antes
+           quedaba corto y dejaba un hueco blanco enorme debajo). */
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        align-content: stretch !important;
         gap: .4rem !important;
         min-width: 0 !important;
       }
@@ -1589,7 +1643,8 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) !important;
-        align-content: start !important;
+        grid-template-rows: auto auto auto minmax(11rem, 1fr) !important;
+        align-content: stretch !important;
         gap: .35rem !important;
         min-width: 0 !important;
       }
@@ -1926,8 +1981,11 @@ function instalarAjustesEscritorio() {
         font-size: .9rem !important;
       }
       .mission-end[data-screen="report"] .m5-report-note {
-        max-height: 18rem !important;
-        overflow: auto !important;
+        /* Estilo 10 (segunda revisión): esta regla volvía a poner
+           max-height 18rem con barra interna en escritorio y anulaba
+           la corrección de la sexta tanda. La nota crece con la página. */
+        max-height: none !important;
+        overflow: visible !important;
         padding: .55rem !important;
       }
       .mission-end[data-screen="report"] .m5-report-note h2 {
@@ -1985,10 +2043,10 @@ function instalarAjustesEscritorio() {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
         grid-template-areas:
-          "editor privacy"
           "editor finding"
-          "checklist requirements" !important;
-        align-items: start !important;
+          "editor finding"
+          "checklist checklist" !important;
+        align-items: stretch !important;
         gap: .35rem .55rem !important;
       }
       .m5-card .m5-review-layout > .m5-panel:first-child,
@@ -1998,7 +2056,8 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout .m5-editor-area {
         display: grid !important;
         grid-area: editor !important;
-        align-content: start !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        align-content: stretch !important;
         gap: .3rem !important;
         min-width: 0 !important;
       }
@@ -2009,6 +2068,8 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto auto auto minmax(11rem, 1fr) !important;
+        align-content: stretch !important;
         gap: .25rem !important;
         min-width: 0 !important;
       }
@@ -2022,8 +2083,8 @@ function instalarAjustesEscritorio() {
         padding: .35rem .5rem !important;
       }
       .m5-card .m5-review-layout .m5-editor-area .m5-fields > textarea {
-        height: 7rem !important;
-        min-height: 7rem !important;
+        height: auto !important;
+        min-height: 11rem !important;
         padding: .35rem .5rem !important;
       }
       .m5-card .m5-review-layout #m5-current-finding {
@@ -2582,6 +2643,14 @@ function seleccionarMensaje(tipo) {
 function Reaccion(tipo, mensaje, explicacion) {
   const presentaciones = {
     acierto: ["😎", "Editor/a con ojo de águila"],
+    // P1 (segunda revisión 2026-12-01): las variantes sin tilde añadidas en la
+    // sexta tanda a window.MENSAJES_REACCION no tenían arte aquí, así que
+    // Reaccion() hacía TypeError al desestructurar presentaciones[tipo] y la
+    // hoja de retroalimentación no se abría para palabras sin tilde.
+    // Reutilizan el arte de acierto / error_leve, como indica el informe.
+    aciertoSinTilde: ["😎", "Editor/a con ojo de águila"],
+    aciertoNeutro: ["😎", "Editor/a con ojo de águila"],
+    errorLeveSinTilde: ["🧐", "Una palabra que invita a revisar"],
     error_leve: ["🧐", "Una palabra que invita a revisar"],
     racha: ["🔥", "Una racha de titulares acertados"],
     mision_completada: ["📰", "Misión editorial completada"],
@@ -2878,6 +2947,17 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   // la mayor cantidad posible de contexto; con "nearest" la hoja alta
   // empujaba el título de la sección fuera de la vista (caso M4-B).
   if (!state.reduceMotion) sheet.scrollIntoView({ block: "end", behavior: "smooth" });
+  // P4 (segunda revisión): aun con "end", en M4-B el título de la
+  // sección quedaba cortado 3 de 3 veces. Si tras abrir la hoja el
+  // encabezado de la misión quedó por encima de la vista, se vuelve a
+  // subir hasta él (con scroll-margin-top en .mission-heading); la hoja
+  // queda un poco más abajo, al alcance con un desplazamiento corto.
+  window.setTimeout(() => {
+    const encabezado = stage.querySelector(".mission-heading");
+    if (encabezado && encabezado.getBoundingClientRect().top < 0) {
+      encabezado.scrollIntoView({ block: "start", behavior: state.reduceMotion ? "auto" : "smooth" });
+    }
+  }, 450);
 }
 
 function actualizarBarraParaMision() {
@@ -3068,14 +3148,21 @@ function celebrar(acierto, puntos = 0, elegido = null) {
         ? document.querySelector(".syllable-list")
         : null;
       if (syllables) {
-        const bounds = syllables.getBoundingClientRect();
-        // El sello cae SOBRE la palabra (la lista de sílabas), no
-        // debajo: debajo está la línea "Siguiente intento" y el
-        // sello la tapaba al caer.
-        stamp.style.top = `${Math.max(8, Math.min(bounds.top + bounds.height / 2 - 24, window.innerHeight - 60))}px`;
-        stamp.style.left = `${bounds.left + bounds.width / 2}px`;
+        // Estilo 8 (segunda revisión): el sello caía sobre la lista de
+        // sílabas y tapaba el botón central ("le ✓" en "teléfono").
+        // Ahora cae en la esquina superior derecha de la tarjeta, fuera
+        // de los botones. Se mide tras añadirlo al documento; la
+        // animación termina en translate(-50%, 0), así que se compensa
+        // medio ancho para que el borde derecho quede a 12px del borde.
+        document.body.append(stamp);
+        const card = document.querySelector(".mission-card");
+        const bounds = (card || syllables).getBoundingClientRect();
+        const ancho = stamp.offsetWidth || 160;
+        stamp.style.top = `${Math.max(8, bounds.top + 8)}px`;
+        stamp.style.left = `${bounds.right - 12 - ancho / 2}px`;
+      } else {
+        document.body.append(stamp);
       }
-      document.body.append(stamp);
       window.setTimeout(() => stamp.remove(), 750);
     }
     if (state.racha && state.racha % 3 === 0) {
@@ -3291,12 +3378,19 @@ function meterPistasMarkup() {
 
 function actualizarMedidorPistas() {
   const meter = stage.querySelector(".hint-meter");
-  if (!meter) return;
-  meter.setAttribute("aria-label", `Pistas usadas: ${state.pistaM2} de 3`);
-  const contador = meter.querySelector(".hint-count");
-  if (contador) contador.textContent = `Pistas ${state.pistaM2} de 3`;
-  meter.querySelectorAll(".dot").forEach((dot, indice) => {
-    dot.classList.toggle("is-used", indice < state.pistaM2);
+  if (meter) {
+    meter.setAttribute("aria-label", `Pistas usadas: ${state.pistaM2} de 3`);
+    const contador = meter.querySelector(".hint-count");
+    if (contador) contador.textContent = `Pistas ${state.pistaM2} de 3`;
+    meter.querySelectorAll(".dot").forEach((dot, indice) => {
+      dot.classList.toggle("is-used", indice < state.pistaM2);
+    });
+  }
+  // P5 (segunda revisión): M4-A y M4-B no usan .hint-meter; su
+  // "Pistas: N de 3" vive en .m4-progress y quedaba en 0 tras el error
+  // (solo subía al acertar, cuando la tarjeta se volvía a dibujar).
+  stage.querySelectorAll(".m4-progress").forEach((linea) => {
+    linea.textContent = linea.textContent.replace(/Pistas: \d+ de 3/, `Pistas: ${state.m4Pista} de 3`);
   });
 }
 
@@ -3942,14 +4036,16 @@ function renderizarPruebaM3() {
   </section>`;
   stage.querySelectorAll("[data-m3-test-class]").forEach((boton) => {
     boton.addEventListener("click", () => {
-      if (state.m3Resuelta) return;
+      // P6: la parte fijada no se puede cambiar ni siquiera si el
+      // botón llegara activo (defensa en profundidad del disabled).
+      if (state.m3Resuelta || state.m3ClaseFija) return;
       state.m3Clase = boton.dataset.m3TestClass;
       actualizarSeleccionPruebaM3();
     });
   });
   stage.querySelectorAll("[data-m3-test-tilde]").forEach((boton) => {
     boton.addEventListener("click", () => {
-      if (state.m3Resuelta) return;
+      if (state.m3Resuelta || state.m3TildeFija) return;
       state.m3Tilde = boton.dataset.m3TestTilde === "true";
       actualizarSeleccionPruebaM3();
     });
@@ -3962,13 +4058,15 @@ function renderizarPruebaM3() {
 function actualizarSeleccionPruebaM3() {
   stage.querySelectorAll("[data-m3-test-class]").forEach((boton) => {
     boton.setAttribute("aria-pressed", String(boton.dataset.m3TestClass === state.m3Clase));
-    // Solo se bloquea la parte que ya se confirmó correcta DESPUÉS de
-    // revisar (m3ClaseFija); antes de revisar se puede cambiar de opinión.
-    boton.disabled = state.m3Resuelta || (state.m3ClaseFija && boton.dataset.m3TestClass === state.m3Clase);
+    // P6 (segunda revisión): antes solo se bloqueaba el botón de la
+    // parte acertada, pero sus hermanos seguían activos y al pulsarlos
+    // el estado cambiaba y el bloqueo se evaporaba. Ahora se bloquea
+    // TODA la parte fijada, y el clic también lo respeta (ver abajo).
+    boton.disabled = state.m3Resuelta || state.m3ClaseFija;
   });
   stage.querySelectorAll("[data-m3-test-tilde]").forEach((boton) => {
     boton.setAttribute("aria-pressed", String((boton.dataset.m3TestTilde === "true") === state.m3Tilde));
-    boton.disabled = state.m3Resuelta || (state.m3TildeFija && (boton.dataset.m3TestTilde === "true") === state.m3Tilde);
+    boton.disabled = state.m3Resuelta || state.m3TildeFija;
   });
   actualizarBarraParaMision();
 }
@@ -4177,9 +4275,15 @@ function comprobarParMinimoM4() {
   const explicacion = explicarErrorDecisionM4(par, state.m4Seleccion);
   registrarErrorM4(formaM4(par, par.correcta));
   state.m4ErrorContado = true;
+  const elegidaM4 = state.m4Seleccion;
   state.m4Seleccion = "";
   if (state.m4Pista < 3) {
     renderizarParesM4();
+    // P5 (segunda revisión): la selección errónea se conserva marcada
+    // (como en M2), para que al cerrar la hoja se vea qué se eligió mal
+    // en vez de parecer que nunca se eligió nada.
+    const botonElegido = stage.querySelector(`[data-m4-pair="${CSS.escape(elegidaM4)}"]`);
+    if (botonElegido) botonElegido.setAttribute("data-state", "wrong");
     avanzarPistaM4(explicacion);
     return;
   }
@@ -4524,6 +4628,9 @@ function abrirPistaM4(explicacion = "") {
 function avanzarPistaM4(explicacion = "") {
   if (state.m4Pista >= 3 || state.m4Resuelta || state.m4Respuesta) return;
   state.m4Pista += 1;
+  // P5: el conteo de .m4-progress se actualiza ya aquí, no solo al
+  // cerrar la hoja, para que nunca parezca volver a cero.
+  actualizarMedidorPistas();
   abrirPistaM4(explicacion);
 }
 
@@ -4868,8 +4975,11 @@ function contarRequisitosNotaM5() {
     const candidatas = (indice.get(sinTildes(token.texto).toLocaleLowerCase("es-PE")) || [])
       .filter((item) => item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE"));
     for (const candidata of candidatas) {
-      if (candidata.clase === "aguda" || candidata.clase === "grave") conteos[candidata.clase] += 1;
-      if (candidata.clase === "esdrújula" && candidata.lleva_tilde) conteos.esdrújula += 1;
+      // P7 (segunda revisión 2026-12-01): aguda y grave también deben llevar
+      // tilde para contar; antes bastaba "colegio"/"ciudad" sin tilde y la
+      // nota se podía publicar sin ninguna tilde. Solo la esdrújula lo exigía.
+      if ((candidata.clase === "aguda" || candidata.clase === "grave" || candidata.clase === "esdrújula")
+        && candidata.lleva_tilde) conteos[candidata.clase] += 1;
     }
   }
   return conteos;
@@ -5004,7 +5114,7 @@ function markupFormularioM5() {
     </div>
     <div><label for="m5-title">Título de la nota</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}" placeholder="Escribe un titular claro"></div>
     <div><label for="m5-body">Nota o crónica breve · mínimo 25 palabras</label>
-      <textarea id="m5-body" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
+      <textarea id="m5-body" spellcheck="false" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
       <p id="m5-line-count" class="m5-line-count"></p>
     </div>
     <p id="m5-review-launch-status" class="m5-review-status" role="status" aria-live="polite" ${state.m5Revisando ? "" : "hidden"}>${state.m5Revisando ? "Revisando tu borrador…" : ""}</p>
@@ -5334,10 +5444,22 @@ function markupEvidenciaM5() {
     palabra
   ])).values()];
   const coincidencias = coincidenciasExactasNotaM5().length;
+  // P8 (segunda revisión): con 0 palabras en coral el panel seguía
+  // diciendo "revisa las palabras en coral", aunque no hubiera ninguna.
+  const pendientesM5 = state.m5Hallazgos.filter((item) => item.estado === "pendiente").length;
   const resumen = coincidencias
-    ? `Banco local: ${coincidencias} palabras reconocidas · revisa las palabras en coral.`
+    ? pendientesM5
+      ? `Banco local: ${coincidencias} palabras reconocidas · revisa las palabras en coral.`
+      : `Banco local: ${coincidencias} palabras reconocidas · no hay palabras en coral.`
     : "Sin coincidencias en el banco local; eso no significa que estén mal.";
   return `<section class="m5-evidence" aria-label="Palabras identificadas en tu nota">
+    <details class="m5-engine-info">
+      <summary aria-label="Información del motor de revisión" title="Información del motor de revisión">?</summary>
+      <div class="m5-engine-message">
+        <strong>Motor usado: ${escaparHTML(state.m5RevisionMotor)}.</strong>
+        <p>${escaparHTML(state.m5RevisionAviso || "La revisión en línea está disponible. Las sugerencias automáticas deben comprobarse.")}</p>
+      </div>
+    </details>
     <h3>Palabras detectadas</h3>
     <p class="m5-evidence-legend">Verde: reconocida · Coral: revisa · Beige: omitida</p>
     <p class="m5-review-status">${escaparHTML(resumen)}</p>
@@ -5367,7 +5489,7 @@ function renderizarRevisionM5() {
           <h2>Tú decides qué cambiar</h2>
           <div class="m5-fields">
             <label for="m5-title">Título · puedes editarlo aquí</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}">
-            <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
+            <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" spellcheck="false" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
           </div>
         </div>
         <div id="m5-current-finding" ${state.m5Fase !== "revisar" ? "hidden" : ""}>
@@ -5384,15 +5506,6 @@ function renderizarRevisionM5() {
         ${mensajeRevisionM5}
         </div>
         <p id="m5-review-stale" class="m5-review-status" hidden></p>
-        <div class="m5-privacy">
-          <details class="m5-engine-info">
-            <summary aria-label="Información del motor de revisión" title="Información del motor de revisión">?</summary>
-            <div class="m5-engine-message">
-              <strong>Motor usado: ${escaparHTML(state.m5RevisionMotor)}.</strong>
-              <p>${escaparHTML(state.m5RevisionAviso || "La revisión en línea está disponible. Las sugerencias automáticas deben comprobarse.")}</p>
-            </div>
-          </details>
-        </div>
       </section>
       <aside class="m5-fields m5-review-sidebar">
         ${markupChecklistM5()}
@@ -5449,7 +5562,7 @@ function markupNotaPublicadaM5(nota, clase = "") {
     <p><strong>Para:</strong> ${escaparHTML(nota.destinatario)} · <strong>Propósito:</strong> ${escaparHTML(nota.proposito.toLocaleLowerCase("es-PE"))}</p>
     <h2>${escaparHTML(nota.titulo)}</h2>
     <p class="m5-note-body">${escaparHTML(nota.cuerpo)}</p>
-    <footer class="m5-note-masthead"><span>Credencial de prensa · ${escaparHTML(state.nombre)}</span><span>LA TILDE ✦</span></footer>
+    <footer class="m5-note-masthead"><span>Credencial de prensa · ${escaparHTML(state.nombre)}</span><span>LA TILDE ★</span></footer>
   </article>`;
 }
 
@@ -5670,13 +5783,11 @@ function renderizarInforme() {
       ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
 
       <div class="button-row profile-actions">
-        <button id="return-cover" class="button" type="button">Portada</button>
         ${nota ? '<button id="report-print" class="button button-primary" type="button">Imprimir nota / PDF</button>' : ""}
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
         <button id="delete-profile" class="button" type="button">Borrar mis datos</button>
       </div>
     </section>`;
-  stage.querySelector("#return-cover").addEventListener("click", volverAPortada);
   stage.querySelector("#restart-profile").addEventListener("click", () => {
     if (window.confirm("¿Empezar de nuevo? Se reiniciará el progreso, pero las ediciones anteriores se conservarán.")) {
       reiniciarProgresoPerfil();
@@ -5688,7 +5799,8 @@ function renderizarInforme() {
   actualizarCabecera();
   // La barra queda visible con "Portada": antes los botones del informe
   // quedaban al final de una página larga y se veían cortados a primera
-  // vista. Los botones de dentro de la página se conservan.
+  // vista. P12: el botón "Portada" de dentro de la página se quitó
+  // porque duplicaba al de la barra inferior.
   actualizarBarraAccion("Portada", volverAPortada);
   terminarRender("report");
 }
@@ -5729,7 +5841,7 @@ function renderizarPortada() {
       || (Array.isArray(progreso.misionesCompletadas) && progreso.misionesCompletadas.length > 0);
     stage.innerHTML = `
       <section class="welcome-card sticker" data-screen="selected-profile">
-        <div class="welcome-spark" aria-hidden="true">✦</div>
+        <div class="welcome-spark" aria-hidden="true">★</div>
         <p class="kicker">Credencial de prensa</p>
         <h1 tabindex="-1">Bienvenido/a, editor/a ${escaparHTML(perfil.nombre)}</h1>
         <p class="welcome-caption">Puntaje guardado: ${Number(progreso.puntaje) || 0} · Última vez: ${fechaVisible(perfil.ultimaVez)}</p>
@@ -5770,7 +5882,7 @@ function renderizarPortada() {
   } else if (Object.keys(store.perfiles).length > 0 && !state.crearPerfilVisible) {
     stage.innerHTML = `
       <section class="welcome-card sticker">
-        <div class="welcome-spark" aria-hidden="true">✦</div>
+        <div class="welcome-spark" aria-hidden="true">★</div>
         <p class="kicker">Mesa de redacción</p>
         <h1 tabindex="-1">¿Quién edita hoy?</h1>
         ${listaPerfilesMarkup(false)}
@@ -5787,7 +5899,7 @@ function renderizarPortada() {
   } else {
     stage.innerHTML = `
       <section class="welcome-card sticker">
-        <div class="welcome-spark" aria-hidden="true">✦</div>
+        <div class="welcome-spark" aria-hidden="true">★</div>
         <p class="kicker">Nueva edición, nuevo/a editor/a</p>
         <h1 tabindex="-1">${state.crearPerfilVisible ? "Nuevo/a editor/a" : "¿Cómo te llamas?"}</h1>
         <p class="welcome-caption">Tu credencial de prensa empieza aquí.</p>
