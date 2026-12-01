@@ -104,7 +104,7 @@ const state = {
   m5Proposito: "",
   m5Titulo: "",
   m5Cuerpo: "",
-  m5Checks: { tildes: false, destinatario: false, proposito: false },
+  m5Checks: { destinatario: false, proposito: false },
   m5Hallazgos: [],
   m5HallazgoIndex: 0,
   m5Paso: "significado",
@@ -541,6 +541,19 @@ function instalarAjustesEscritorio() {
       .m5-finding-nav .button { min-height: 2.5rem; padding: .35rem .5rem; font-size: .82rem; }
       .m5-finding-nav .is-current { background: var(--yellow); }
       .m5-token { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--coral); font-size: 1.3rem; font-weight: 900; }
+      .m5-evidence { margin-top: .4rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--white); }
+      .m5-evidence h3 { margin: 0 0 .2rem; font-size: .9rem; }
+      .m5-evidence-legend { margin: 0 0 .25rem; color: var(--muted); font-size: .84rem; font-weight: 800; }
+      .m5-evidence > .m5-review-status { margin: .2rem 0; padding: .3rem .4rem; font-size: .85rem; line-height: 1.25; }
+      .m5-evidence-mark { padding: 0 .12em; border-radius: .2em; color: var(--ink); font-weight: 900; }
+      mark.m5-evidence-mark { background: var(--ok-soft); box-shadow: inset 0 -2px 0 #16815a; }
+      mark.m5-evidence-mark.is-pending { background: var(--bad-soft); box-shadow: inset 0 -2px 0 #a52c22; }
+      mark.m5-evidence-mark.is-ignored { background: var(--paper-deep); box-shadow: inset 0 -2px 0 var(--muted); }
+      .m5-evidence-list { display: flex; flex-wrap: wrap; gap: .25rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+      .m5-evidence-list li { padding: .15rem .3rem; border-radius: .45rem; background: var(--ok-soft); font-size: .84rem; line-height: 1.2; }
+      .m5-evidence-list li.is-pending { background: var(--bad-soft); }
+      .m5-evidence-list li.is-ignored { background: var(--paper-deep); }
+      .m5-evidence-list strong { margin-right: .2rem; }
       .m5-steps { display: grid; gap: .5rem; margin-top: .65rem; }
       .m5-step-card { padding: .55rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--paper); }
       .m5-step-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
@@ -662,6 +675,1508 @@ function instalarAjustesEscritorio() {
     }
     @media (max-height: 460px) {
       .m3-card .page-sticker { display: none; }
+    }
+    @media (min-width: 880px) {
+      .welcome-card[data-screen="selected-profile"] { padding: clamp(1.5rem, 4vw, 2.5rem); }
+      .welcome-card[data-screen="selected-profile"] h1 {
+        font-size: clamp(2rem, 4.5vw, 3rem);
+        line-height: 1.05;
+      }
+      .welcome-card[data-screen="selected-profile"] .welcome-caption { margin: .6rem 0; font-size: 1rem; }
+      .welcome-card[data-screen="selected-profile"] .press-pass-preview { min-height: 4rem; margin: .8rem 0 .3rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-actions { gap: .65rem; margin-top: .75rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button { min-height: 3rem; padding: .6rem .8rem; font-size: .9rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action { min-height: 3.5rem; margin-top: .6rem; font-size: 1.05rem; }
+      .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .75rem; }
+      .feedback-sheet:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .6rem;
+        padding: 1rem 1.2rem;
+      }
+      .feedback-sheet .reaction,
+      .feedback-sheet .hint-card,
+      .feedback-sheet .sheet-actions { grid-column: 1 / -1; grid-row: auto; }
+      .feedback-sheet .reaction { grid-template-columns: 4rem minmax(0, 1fr); }
+    }
+    .mission-card.m3-card {
+      max-width: 56rem !important;
+      gap: .8rem !important;
+      margin: .3rem auto 1rem !important;
+      padding: 1.2rem !important;
+    }
+    .m3-card .mission-heading h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .m3-card .mission-heading .kicker { font-size: .9rem !important; }
+    .m3-card .mission-heading p:not(.kicker) { font-size: 1rem !important; line-height: 1.4 !important; }
+    .m3-card .page-sticker { padding: .45rem .7rem !important; font-size: .9rem !important; }
+    .m3-card .m3-word {
+      gap: .45rem !important;
+      padding: 1rem !important;
+      border: 1px solid var(--ink) !important;
+      border-radius: .55rem !important;
+      background: var(--yellow) !important;
+    }
+    .m3-card .m3-word small { font-size: .9rem !important; }
+    .m3-card .m3-word strong { font-size: clamp(2.5rem, 7vw, 3rem) !important; line-height: 1.1 !important; }
+    .m3-card .m3-step,
+    .m3-card .m3-method-panel,
+    .m3-card .m3-count,
+    .m3-card .m3-checklist li { font-size: 1rem !important; line-height: 1.45 !important; }
+    .m3-card .m3-step,
+    .m3-card .m3-method-panel,
+    .m3-card .m3-writing-support {
+      padding: .75rem !important;
+      border: 1px solid var(--ink) !important;
+      border-radius: .45rem !important;
+      background: var(--hint-soft) !important;
+    }
+    .m3-card .m3-method-panel { max-height: none !important; overflow: visible !important; }
+    .m3-card .m3-result { padding: .9rem !important; font-size: 1.35rem !important; }
+    .m3-builder,
+    .m3-writing-layout,
+    .m3-test-layout { grid-template-columns: minmax(0, 1fr) !important; gap: .8rem !important; }
+    .m3-builder > .m3-card-pool,
+    .m3-builder > .m3-slots-area,
+    .m3-test-layout > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .m3-card .m3-card-pool,
+    .m3-card .m3-slots { grid-template-columns: minmax(0, 1fr) !important; gap: .5rem !important; }
+    .m3-card .m3-slot-group { padding: .65rem !important; border: 1px solid var(--ink) !important; border-radius: .45rem !important; }
+    .m3-card .m3-slot-group legend { font-size: 1rem !important; }
+    .m3-card .m3-slot,
+    .m3-card .m3-card-token,
+    .m3-card .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; line-height: 1.35 !important; }
+    .m3-card .m3-card-token.is-placed { opacity: .7 !important; }
+    .m3-card .m3-textarea { min-height: 12rem !important; padding: .8rem !important; font-size: 1rem !important; line-height: 1.5 !important; }
+    .m3-card .m3-writing-editor,
+    .m3-card .m3-writing-support { gap: .7rem !important; }
+    .m3-card .m3-checklist { gap: .45rem !important; }
+    .m3-card .m3-checklist li { padding: .55rem .65rem !important; border-radius: .35rem !important; }
+    .m3-card .m3-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .5rem !important; }
+    .m3-card .m3-count { padding: .75rem !important; }
+    @media (max-width: 480px) {
+      .mission-card.m3-card { padding: 1rem !important; }
+    }
+    @media (max-height: 700px) {
+      .m3-card .mission-heading .kicker,
+      .m3-card .phase-label,
+      .m3-card .page-sticker { display: block !important; }
+      .m3-card .mission-heading h1 { font-size: clamp(1.7rem, 4vw, 2.4rem) !important; line-height: 1.06 !important; }
+      .m3-card .m3-step,
+      .m3-card .m3-method-panel { max-height: none !important; overflow: visible !important; font-size: 1rem !important; }
+      .m3-card .m3-class-grid .button,
+      .m3-card .m3-syllables .button { min-height: 3.5rem !important; font-size: 1rem !important; }
+    }
+    .mission-card.m4-card,
+    .mission-card.m5-card {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1rem !important;
+      width: min(100%, 58rem) !important;
+      max-width: 58rem !important;
+      margin: .4rem auto 1rem !important;
+      padding: clamp(1rem, 2.5vw, 1.5rem) !important;
+    }
+    .m4-card > *,
+    .m5-card > * { grid-column: 1 / -1 !important; min-width: 0 !important; }
+    .m4-card .mission-heading,
+    .m5-card .mission-heading { align-items: flex-start !important; gap: .75rem !important; }
+    .m4-card .mission-heading h1,
+    .m5-card .mission-heading h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .m4-card .mission-heading .kicker,
+    .m5-card .mission-heading .kicker,
+    .m4-card .mission-heading .m4-phase-label,
+    .m5-card .mission-heading .m5-heading-label,
+    .m4-card .page-sticker,
+    .m5-card .page-sticker { display: block !important; font-size: 1rem !important; line-height: 1.4 !important; }
+    .m4-card .m4-layout,
+    .m4-card .m4-news-layout,
+    .m5-card .m5-layout,
+    .m5-card .m5-review-layout,
+    .m5-card .m5-review-layout > aside,
+    .m5-card .m5-recipient-purpose,
+    .m5-card .m5-counter-grid,
+    .m5-card .m5-step-options,
+    .m5-card .m5-fields {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: .8rem !important;
+      min-width: 0 !important;
+    }
+    .m4-card .m4-layout > *,
+    .m4-card .m4-news-layout > *,
+    .m5-card .m5-layout > *,
+    .m5-card .m5-review-layout > *,
+    .m5-card .m5-review-layout > aside > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .m4-card .m4-panel,
+    .m4-card .m4-news,
+    .m4-card .m4-empty-panel,
+    .m5-card .m5-panel,
+    .m5-card .m5-step-card,
+    .m5-card .m5-note-paper {
+      min-width: 0 !important;
+      padding: 1rem !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: .65rem !important;
+      background: var(--white) !important;
+    }
+    .m4-card .m4-intro,
+    .m4-card .m4-hint-note,
+    .m4-card .m4-progress,
+    .m4-card .helper-note,
+    .m4-card .m4-panel h2,
+    .m5-card .m5-panel h2,
+    .m5-card .m5-panel p,
+    .m5-card .m5-step-card h3,
+    .m5-card .m5-privacy,
+    .m5-card .m5-review-status,
+    .m5-card .m5-line-count,
+    .m5-card .m5-field-label { font-size: 1rem !important; line-height: 1.5 !important; }
+    .m4-card .m4-prompt,
+    .m4-card .m4-own-sentence,
+    .m4-card .m4-selected-word,
+    .m5-card .m5-token,
+    .m5-card .m5-practice-word { font-size: clamp(1.5rem, 4vw, 2rem) !important; line-height: 1.35 !important; }
+    .m4-card .m4-options,
+    .m4-card .m4-rule-options,
+    .m4-card .m4-tilde-options,
+    .m4-card .m4-rules,
+    .m4-card .m4-form-analysis { grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
+    .m4-card .m4-form-analysis article { padding: .8rem !important; text-align: left !important; }
+    .m4-card .m4-form-analysis strong { font-size: 1.2rem !important; }
+    .m4-card .m4-form-analysis .syllable-map { justify-content: flex-start !important; flex-wrap: wrap !important; gap: .4rem !important; }
+    .m4-card .m4-form-analysis .syllable-chip { min-width: 2.5rem !important; padding: .4rem .55rem !important; font-size: 1rem !important; }
+    .m4-card .m4-form-analysis .syllable-chip small { display: block !important; font-size: .85rem !important; }
+    .m4-card .m4-news { gap: .4rem !important; padding: 1rem !important; }
+    .m4-card .m4-news h2 { font-size: 1.35rem !important; line-height: 1.25 !important; }
+    .m4-card .m4-news-line { padding: .45rem .5rem !important; font-size: 1rem !important; line-height: 1.6 !important; }
+    .m4-card .m4-word-error {
+      display: inline-flex !important;
+      min-height: 3.5rem !important;
+      align-items: center !important;
+      margin: .15rem .1rem !important;
+      padding: .35rem .55rem !important;
+      border: 2px solid currentColor !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      vertical-align: middle !important;
+    }
+    .m4-card .m4-rules .button,
+    .m4-card .m4-options .button,
+    .m4-card .m4-tilde-options .button,
+    .m4-card .m4-produced,
+    .m5-card .button,
+    .m5-card .m5-ignore-link,
+    .m5-card .m5-fields select,
+    .m5-card .m5-fields input,
+    .m5-card .m5-fields textarea,
+    .m5-card .m5-checklist label {
+      min-height: 3.5rem !important;
+      padding: .65rem .8rem !important;
+      font-size: 1rem !important;
+      line-height: 1.4 !important;
+    }
+    .m4-card .m4-produced { min-height: 12rem !important; }
+    .m5-card .m5-fields textarea { min-height: 8rem !important; }
+    .m5-card .m5-fields label { font-size: 1rem !important; line-height: 1.4 !important; }
+    .m5-card .m5-checklist { gap: .55rem !important; }
+    .m5-card .m5-checklist label { align-items: center !important; gap: .7rem !important; border: 1px solid var(--ink) !important; }
+    .m5-card .m5-checklist input { width: 1.4rem !important; height: 1.4rem !important; min-height: 1.4rem !important; flex: 0 0 auto !important; padding: 0 !important; }
+    .m5-card .m5-ignore-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: .45rem !important;
+      background: var(--hint-soft) !important;
+      color: var(--ink) !important;
+      text-underline-offset: .2em !important;
+    }
+    .m5-card .m5-ignore-link:hover { background: var(--yellow) !important; color: var(--ink) !important; }
+    .m5-card .m5-step-options .button,
+    .m5-card .m5-finding-nav .button { min-height: 3.5rem !important; font-size: 1rem !important; }
+    .m5-card .m5-note-paper { max-height: none !important; overflow: visible !important; padding: 1rem !important; }
+    .m5-card .m5-note-masthead { flex-wrap: wrap !important; font-size: .95rem !important; line-height: 1.4 !important; }
+    .mission-end[data-screen="report"] {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 1rem !important;
+      max-width: 58rem !important;
+      margin: .4rem auto 1rem !important;
+      padding: clamp(1rem, 2.5vw, 1.5rem) !important;
+      text-align: left !important;
+    }
+    .mission-end[data-screen="report"] > * { grid-column: 1 / -1 !important; min-width: 0 !important; }
+    .mission-end[data-screen="report"] h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .mission-end[data-screen="report"] h2 { margin: .35rem 0 !important; font-size: 1.5rem !important; line-height: 1.2 !important; }
+    .mission-end[data-screen="report"] > p,
+    .mission-end[data-screen="report"] .m5-rubric-note p,
+    .mission-end[data-screen="report"] .m5-rubric-note li { font-size: 1rem !important; line-height: 1.5 !important; }
+    .mission-end[data-screen="report"] .end-score { padding: .8rem 1rem !important; font-size: 1.25rem !important; }
+    .mission-end[data-screen="report"] .reaction { grid-template-columns: 5rem minmax(0, 1fr) !important; gap: .8rem !important; max-width: none !important; }
+    .mission-end[data-screen="report"] .reaction-art { width: 5rem !important; height: 5rem !important; }
+    .mission-end[data-screen="report"] .reaction-art svg { width: 3.5rem !important; height: 3.5rem !important; }
+    .mission-end[data-screen="report"] .speech { padding: .8rem !important; font-size: 1.05rem !important; }
+    .mission-end[data-screen="report"] .history-list { grid-template-columns: minmax(0, 1fr) !important; gap: .5rem !important; }
+    .mission-end[data-screen="report"] .history-item { padding: .75rem !important; font-size: 1rem !important; line-height: 1.4 !important; }
+    .mission-end[data-screen="report"] .history-item small { font-size: .95rem !important; }
+    .mission-end[data-screen="report"] .report-bar-row { grid-template-columns: minmax(0, 1fr) 3rem !important; gap: .5rem !important; font-size: 1rem !important; }
+    .mission-end[data-screen="report"] .report-bar-track { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 1.25rem !important; }
+    .mission-end[data-screen="report"] .report-bar-row strong { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important; }
+    .mission-end[data-screen="report"] .m5-practice .m5-step-options { grid-template-columns: minmax(0, 1fr) !important; }
+    .mission-end[data-screen="report"] .m5-practice .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
+    .mission-end[data-screen="report"] .m5-report-note { max-height: none !important; overflow: visible !important; }
+    .mission-end[data-screen="report"] .profile-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
+    .mission-end[data-screen="report"] .profile-actions .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
+    @media (max-width: 480px) {
+      .mission-card.m4-card,
+      .mission-card.m5-card,
+      .mission-end[data-screen="report"] { padding: 1rem !important; }
+      .mission-end[data-screen="report"] .reaction { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+    @media (min-width: 1100px) {
+      .page-shell {
+        width: min(calc(100% - 3.5rem), 90rem) !important;
+      }
+      .paperhead {
+        padding: .25rem 1.5rem 0 !important;
+      }
+      .compact-bar {
+        min-height: 2.65rem !important;
+        gap: .55rem !important;
+      }
+      .compact-score,
+      .compact-streak,
+      .menu-toggle {
+        min-height: 2.35rem !important;
+      }
+      .menu-toggle {
+        width: 2.6rem !important;
+        height: 2.35rem !important;
+      }
+      .progress-track {
+        height: .55rem !important;
+        margin: .05rem 0 .2rem !important;
+      }
+      .stage {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(0, 1fr) auto !important;
+        align-content: start !important;
+        gap: .45rem 1rem !important;
+        padding: .45rem 1.5rem .65rem !important;
+      }
+      #stage-content {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+        min-height: 0 !important;
+      }
+      #action-bar {
+        position: sticky !important;
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, .35fr) !important;
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        bottom: 0 !important;
+        gap: .55rem !important;
+        margin: 0 !important;
+        padding: .35rem !important;
+        border-radius: .65rem !important;
+        background: var(--paper) !important;
+        box-shadow: 0 -3px 0 rgba(30, 27, 36, .12) !important;
+      }
+      #action-bar:not(:has(#secondary-action:not([hidden]))) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      #action-bar .button {
+        min-height: 3rem !important;
+        padding: .45rem .8rem !important;
+        font-size: 1rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #stage-content {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet {
+        position: relative !important;
+        inset: auto !important;
+        flex: 0 0 auto !important;
+        align-self: center !important;
+        width: min(100%, 48rem) !important;
+        max-height: min(42dvh, 24rem) !important;
+        margin: .25rem auto 0 !important;
+        padding: .65rem !important;
+        overflow: auto !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction {
+        grid-template-columns: 4rem minmax(0, 1fr) !important;
+        gap: .5rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction-art {
+        width: 4rem !important;
+        height: 4rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction-art svg {
+        width: 3rem !important;
+        height: 3rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .speech,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .hint-card {
+        padding: .55rem !important;
+        font-size: 1rem !important;
+        line-height: 1.35 !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .sheet-actions .button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .45rem .8rem !important;
+        width: 100% !important;
+        max-width: 76rem !important;
+        margin: .1rem auto !important;
+        padding: .8rem 1rem !important;
+        text-align: left !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .kicker,
+      .welcome-card:not([data-screen="selected-profile"]) > h1,
+      .welcome-card:not([data-screen="selected-profile"]) > .welcome-caption,
+      .welcome-card:not([data-screen="selected-profile"]) > .how-it-works,
+      .welcome-card:not([data-screen="selected-profile"]) > .privacy-note {
+        grid-column: 1 / -1 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form {
+        grid-column: 1 !important;
+        align-content: start !important;
+        gap: .4rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form input,
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form .button {
+        min-height: 3rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .press-pass-preview {
+        grid-column: 2 !important;
+        align-self: center !important;
+        width: min(100%, 24rem) !important;
+        min-height: 4rem !important;
+        margin: 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .profile-picker {
+        grid-column: 1 / -1 !important;
+      }
+      .profile-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+      }
+      .profile-picker .button,
+      .welcome-card:not([data-screen="selected-profile"]) > .button {
+        min-height: 3rem !important;
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .button:not(.button-wide) {
+        width: 100% !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .how-it-works {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+        margin: .15rem 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .how-step {
+        min-height: 3rem !important;
+        padding: .35rem .45rem !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+        align-content: center !important;
+        gap: .4rem .8rem !important;
+        width: min(100%, 72rem) !important;
+        max-width: 72rem !important;
+        margin: .1rem auto !important;
+        padding: .75rem 1rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] > .kicker,
+      .welcome-card[data-screen="selected-profile"] > h1,
+      .welcome-card[data-screen="selected-profile"] > .privacy-note {
+        grid-column: 1 / -1 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .press-pass-preview {
+        grid-column: 2 !important;
+        grid-row: 3 / span 2 !important;
+        align-self: center !important;
+        width: min(100%, 22rem) !important;
+        min-height: 4rem !important;
+        margin: 0 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .welcome-caption,
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+        grid-column: 1 !important;
+        margin: .15rem 0 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        margin: .1rem 0 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+        min-height: 2.75rem !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) {
+        display: grid !important;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        align-content: start !important;
+        gap: .55rem .9rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .7rem .85rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .mission-heading {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .word-banner {
+        grid-column: 1 !important;
+        grid-row: 2 / span 4 !important;
+        align-self: stretch !important;
+        min-height: 12rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .syllable-list,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .choice-group,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .attempt-note,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .helper-note {
+        grid-column: 2 !important;
+        align-self: center !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .choice-group .choice-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .45rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .choice-button,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .syllable-button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-card.m3-card {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        align-content: start !important;
+        gap: .4rem .75rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .55rem .75rem !important;
+      }
+      .m3-card > .mission-heading,
+      .m3-card > .phase-label {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card > .m3-word {
+        grid-column: 1 !important;
+        grid-row: 3 / span 6 !important;
+        align-self: stretch !important;
+        padding: .65rem !important;
+      }
+      .m3-card > .m3-step,
+      .m3-card > .m3-syllables,
+      .m3-card > .syllable-map,
+      .m3-card > .m3-count,
+      .m3-card > .m3-result,
+      .m3-card > .helper-note,
+      .m3-card > .m3-builder,
+      .m3-card > .m3-writing-layout,
+      .m3-card > .m3-test-layout,
+      .m3-card > .m3-method-panel {
+        grid-column: 2 !important;
+        margin-block: 0 !important;
+      }
+      .m3-card > .m3-writing-layout,
+      .m3-card > .m3-test-layout {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-builder {
+        display: grid !important;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        gap: .45rem !important;
+      }
+      .m3-card .m3-builder > .m3-step,
+      .m3-card .m3-builder > .m3-slots-area {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-builder > .m3-card-pool {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+      }
+      .m3-card .m3-builder > .m3-slots-area {
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+      }
+      .m3-card.m3-builder {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+      }
+      .m3-card.m3-builder > .mission-heading,
+      .m3-card.m3-builder > .m3-step {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card.m3-builder > .m3-card-pool {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .25rem !important;
+      }
+      .m3-card.m3-builder .m3-card-pool > button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 48px !important;
+        height: auto !important;
+        padding: .25rem !important;
+        font-size: 1rem !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+      .m3-card.m3-builder .m3-slot {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 48px !important;
+        height: auto !important;
+        padding: .3rem !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+      .m3-card.m3-builder > .m3-slots-area {
+        display: grid !important;
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        align-items: start !important;
+        gap: .3rem !important;
+      }
+      .m3-card.m3-builder .m3-slots {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .m3-card.m3-builder .m3-slot-group:nth-of-type(2) .m3-slots {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      .m3-card.m3-builder .m3-slot-group {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-inline-size: 0 !important;
+        padding: .35rem !important;
+      }
+      .m3-card .m3-card-pool,
+      .m3-card .m3-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+      }
+      .m3-card .m3-slot,
+      .m3-card .m3-card-token,
+      .m3-card .button {
+        min-height: 3rem !important;
+        padding: .45rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m3-card .m3-writing-layout,
+      .m3-card .m3-test-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .55rem !important;
+      }
+      .m3-card .m3-writing-layout > *,
+      .m3-card .m3-test-layout > * {
+        grid-column: auto !important;
+        grid-row: auto !important;
+      }
+      .m3-card .m3-writing-layout > .m3-step,
+      .m3-card .m3-test-layout > .m3-step {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-textarea {
+        min-height: 7rem !important;
+        height: 8rem !important;
+        padding: .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-card.m4-card,
+      .mission-card.m5-card {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .6rem .8rem !important;
+        gap: .45rem .8rem !important;
+      }
+      .m4-card > .mission-heading,
+      .m5-card > .mission-heading {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-intro,
+      .m5-card > .m4-intro {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+        font-size: 1rem !important;
+        line-height: 1.3 !important;
+      }
+      .m4-card .m4-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr) !important;
+        align-items: start !important;
+        gap: .6rem !important;
+      }
+      .m4-card .m4-layout > .m4-panel:first-child {
+        display: grid !important;
+        grid-column: 1 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .45rem !important;
+        padding: .65rem !important;
+      }
+      .m4-card .m4-layout > aside {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        padding: .65rem !important;
+      }
+      .m4-card .m4-layout > .m4-panel:first-child > h2 {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-prompt,
+      .m4-card .m4-selected-word {
+        grid-column: 1 / -1 !important;
+        align-self: center !important;
+        margin: 0 !important;
+        padding: .55rem !important;
+      }
+      .m4-card .m4-options,
+      .m4-card .m4-form-analysis {
+        grid-column: 1 / -1 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-rule-options,
+      .m4-card .m4-tilde-options,
+      .m4-card .m4-rules {
+        grid-column: 1 / -1 !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-form-analysis article {
+        padding: .45rem !important;
+      }
+      .m4-card .m4-form-analysis .syllable-chip {
+        min-height: 2.4rem !important;
+        padding: .3rem .4rem !important;
+        font-size: 1rem !important;
+      }
+      .m4-card .m4-news-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+        align-items: start !important;
+        gap: .6rem !important;
+      }
+      .m4-card .m4-news-layout > * {
+        grid-column: auto !important;
+      }
+      .m4-card .m4-news,
+      .m4-card .m4-panel,
+      .m4-card .m4-empty-panel {
+        padding: .65rem !important;
+      }
+      .m4-card .m4-layout > .m4-empty-panel {
+        align-self: start !important;
+        align-content: start !important;
+        justify-items: start !important;
+        min-height: 0 !important;
+        text-align: left !important;
+      }
+      .m4-card .m4-news-layout > .m4-empty-panel {
+        align-self: start !important;
+        align-content: start !important;
+        justify-items: start !important;
+        min-height: 0 !important;
+        text-align: left !important;
+      }
+      .m4-card .m4-news-line {
+        padding: .3rem .4rem !important;
+        line-height: 1.35 !important;
+      }
+      .m4-card .m4-word-error,
+      .m4-card .m4-options .button,
+      .m4-card .m4-rules .button,
+      .m4-card .m4-tilde-options .button,
+      .m4-card .m4-produced {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m4-card .m4-produced {
+        min-height: 8rem !important;
+      }
+      .mission-card.m5-card {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .m5-card .m5-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr) !important;
+        align-items: start !important;
+        gap: .6rem !important;
+      }
+      .m5-card .m5-layout > * {
+        grid-column: auto !important;
+      }
+      .m5-card .m5-layout > section.m5-panel,
+      .m5-card .m5-layout > div.m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .4rem !important;
+      }
+      .m5-card .m5-recipient-purpose {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+      }
+      .m5-card .m5-layout .m5-panel,
+      .m5-card .m5-panel,
+      .m5-card .m5-step-card,
+      .m5-card .m5-note-paper {
+        padding: .65rem !important;
+      }
+      .m5-card .m5-counter-grid {
+        gap: .3rem !important;
+        margin: .3rem 0 !important;
+      }
+      .m5-card .m5-counter {
+        padding: .35rem !important;
+        font-size: .85rem !important;
+      }
+      .m5-card .m5-checklist {
+        gap: .35rem !important;
+        margin-top: .25rem !important;
+      }
+      .m5-card .m5-checklist label {
+        min-height: 3rem !important;
+        padding: .4rem .5rem !important;
+        font-size: 1rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-fields select,
+      .m5-card .m5-fields input,
+      .m5-card .m5-fields textarea {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-fields textarea {
+        min-height: 6rem !important;
+        height: 7rem !important;
+      }
+      .m5-card .m5-review-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) minmax(0, .9fr) !important;
+        grid-template-areas:
+          "editor finding privacy"
+          "editor finding requirements"
+          "checklist checklist requirements"
+          !important;
+        align-items: start !important;
+        gap: .45rem .65rem !important;
+      }
+      @media (min-width: 760px) {
+        .stage:has(.m5-review-card) {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          padding-bottom: .1rem !important;
+        }
+        .stage:has(.m5-review-card) > #stage-content {
+          flex: 0 0 auto !important;
+          width: 100% !important;
+        }
+        .stage:has(.m5-review-card) > #action-bar {
+          position: static !important;
+          grid-row: auto !important;
+          margin-top: .4rem !important;
+        }
+      }
+      .m5-card .m5-review-layout > .m5-panel:first-child {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area {
+        display: grid !important;
+        grid-area: editor !important;
+        align-content: start !important;
+        gap: .4rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > h2 {
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .35rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding {
+        grid-area: finding !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-review-stale {
+        grid-area: finding !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar > fieldset {
+        grid-area: checklist !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar > .m5-requirements {
+        grid-area: requirements !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        grid-area: privacy !important;
+        margin: 0 !important;
+        padding: .45rem !important;
+        font-size: .85rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-line-count,
+      .m5-card .m5-review-sidebar .m5-panel > p {
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements > p:last-child {
+        font-size: .82rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist label {
+        min-height: 2.5rem !important;
+        padding: .25rem .35rem !important;
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .2rem !important;
+        margin-top: .25rem !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset > p {
+        margin: .25rem 0 0 !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence h3 {
+        font-size: .9rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend,
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status {
+        margin: .15rem 0 !important;
+        font-size: .84rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list { gap: .15rem !important; margin-top: .2rem !important; }
+      .m5-card .m5-review-layout .m5-privacy {
+        font-size: .84rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        position: relative !important;
+        z-index: 3;
+        display: flex;
+        justify-content: flex-end;
+        align-self: start;
+        overflow: visible;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .m5-card .m5-engine-info { position: relative; }
+      .m5-card .m5-engine-info summary {
+        display: grid;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--hint-soft);
+        box-shadow: 0 2px 0 var(--ink);
+        font-size: 1.1rem;
+        font-weight: 900;
+        cursor: pointer;
+        list-style: none;
+      }
+      .m5-card .m5-engine-info summary::-webkit-details-marker { display: none; }
+      .m5-card .m5-engine-info summary:hover { background: var(--yellow); }
+      .m5-card .m5-engine-message {
+        position: absolute;
+        top: calc(100% + .45rem);
+        right: 0;
+        z-index: 10;
+        width: min(22rem, calc(100vw - 2rem));
+        padding: .65rem .75rem;
+        border: 2px solid var(--ink);
+        border-radius: .75rem;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        font-size: .82rem;
+        line-height: 1.3;
+      }
+      .m5-card .m5-engine-message p { margin: .2rem 0 0 !important; }
+      .m5-card .m5-engine-message strong { display: block; }
+      .m5-card .m5-review-layout .m5-finding-nav { gap: .2rem; margin: .2rem 0; }
+      .m5-card .m5-review-layout .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+        box-shadow: 0 1px 0 rgba(30, 27, 36, .12);
+      }
+      .m5-card .m5-review-layout .m5-token {
+        padding: .12rem .35rem !important;
+        font-size: .9rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding > p {
+        margin: .2rem 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements {
+        padding: .5rem !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements h2 {
+        margin-bottom: .25rem !important;
+        font-size: .95rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist input {
+        width: 1.15rem !important;
+        height: 1.15rem !important;
+        min-height: 1.15rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > input {
+        min-height: 2.5rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > textarea {
+        height: 5.2rem !important;
+        min-height: 5.2rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > label {
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-review-card .mission-heading h1 {
+        font-size: 2.25rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-review-card .mission-heading > div:first-child { flex: 1 1 auto; min-width: 0; }
+      .m5-review-card .mission-heading .m5-heading-label {
+        max-width: none !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      @media (min-width: 760px) and (max-height: 740px) {
+        .m5-review-card {
+          gap: .3rem !important;
+          margin: .05rem auto .2rem !important;
+          padding: .2rem .7rem !important;
+        }
+        .m5-review-card .mission-heading { gap: .35rem !important; }
+        .m5-review-card .mission-heading h1 { font-size: 2rem !important; }
+        .m5-review-card .mission-heading .m5-heading-label {
+          margin-top: .35rem !important;
+          padding: .25rem .4rem !important;
+        }
+        .m5-review-card .m5-review-layout { row-gap: .2rem !important; }
+        .m5-review-card .m5-editor-area > .m5-fields { gap: .2rem !important; }
+        .m5-review-card .m5-editor-area .m5-fields > textarea {
+          height: 4.2rem !important;
+          min-height: 4.2rem !important;
+        }
+      }
+      @media (min-width: 1500px) and (min-height: 850px) {
+        .m5-review-card .m5-editor-area .m5-fields > textarea {
+          height: 15rem !important;
+          min-height: 15rem !important;
+        }
+      }
+      .m5-card .m5-finding-nav .button,
+      .m5-card .m5-step-options .button,
+      .m5-card .m5-ignore-link {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-ignore-link {
+        width: auto !important;
+      }
+      .m5-card .m5-step-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .m5-card .m5-step-card h3,
+      .m5-card .m5-panel h2 {
+        margin-block: .2rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        grid-template-areas:
+          "kicker kicker"
+          "title title"
+          "intro intro"
+          "reaction reaction"
+          "score seals"
+          "errors history-title"
+          "bars history-list"
+          "practice-title note-title"
+          "practice note"
+          "details details"
+          "actions actions" !important;
+        align-content: start !important;
+        gap: .3rem .8rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .45rem .65rem !important;
+      }
+      .mission-end[data-screen="report"] > :nth-child(1) { grid-area: kicker !important; }
+      .mission-end[data-screen="report"] > :nth-child(2) { grid-area: title !important; }
+      .mission-end[data-screen="report"] > :nth-child(3) { grid-area: intro !important; }
+      .mission-end[data-screen="report"] > :nth-child(4) { grid-area: reaction !important; }
+      .mission-end[data-screen="report"] > :nth-child(5) { grid-area: score !important; }
+      .mission-end[data-screen="report"] > :nth-child(6) { grid-area: seals !important; }
+      .mission-end[data-screen="report"] > :nth-child(7) { grid-area: errors !important; }
+      .mission-end[data-screen="report"] > :nth-child(8) { grid-area: bars !important; }
+      .mission-end[data-screen="report"] > :nth-child(9) { grid-area: practice-title !important; }
+      .mission-end[data-screen="report"] > :nth-child(10) { grid-area: practice !important; }
+      .mission-end[data-screen="report"] > :nth-child(11) { grid-area: history-title !important; }
+      .mission-end[data-screen="report"] > :nth-child(12) { grid-area: history-list !important; }
+      .mission-end[data-screen="report"] > :nth-child(13) { grid-area: note-title !important; }
+      .mission-end[data-screen="report"] > :nth-child(14) { grid-area: note !important; }
+      .mission-end[data-screen="report"] > :nth-child(15) { grid-area: details !important; }
+      .mission-end[data-screen="report"] > :nth-child(16) { grid-area: actions !important; }
+      .mission-end[data-screen="report"] h1 {
+        margin: 0 !important;
+        font-size: clamp(1.7rem, 3vw, 2.4rem) !important;
+      }
+      .mission-end[data-screen="report"] h2 {
+        align-self: end !important;
+        margin: .2rem 0 0 !important;
+        font-size: 1.25rem !important;
+      }
+      .mission-end[data-screen="report"] > p,
+      .mission-end[data-screen="report"] .m5-rubric-note p,
+      .mission-end[data-screen="report"] .m5-rubric-note li {
+        margin: .1rem 0 !important;
+        font-size: 1rem !important;
+        line-height: 1.3 !important;
+      }
+      .mission-end[data-screen="report"] .reaction {
+        grid-template-columns: 3.5rem minmax(0, 1fr) !important;
+        gap: .5rem !important;
+        margin: 0 !important;
+      }
+      .mission-end[data-screen="report"] .reaction-art {
+        width: 3.5rem !important;
+        height: 3.5rem !important;
+      }
+      .mission-end[data-screen="report"] .reaction-art svg {
+        width: 2.6rem !important;
+        height: 2.6rem !important;
+      }
+      .mission-end[data-screen="report"] .speech,
+      .mission-end[data-screen="report"] .end-score {
+        margin: 0 !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-seal-row {
+        align-self: center !important;
+        gap: .25rem !important;
+        margin: 0 !important;
+      }
+      .mission-end[data-screen="report"] .m5-seal {
+        padding: .25rem .4rem !important;
+        font-size: .85rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bars {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .3rem .6rem !important;
+        margin: .1rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-row {
+        grid-template-columns: minmax(0, 1fr) 2rem !important;
+        gap: .2rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-track {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        height: .75rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-row strong {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice {
+        padding: .4rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice .button,
+      .mission-end[data-screen="report"] .profile-actions .button {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .history-list {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .25rem !important;
+        margin: .1rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .history-item {
+        padding: .35rem .45rem !important;
+        font-size: 1rem !important;
+        line-height: 1.25 !important;
+      }
+      .mission-end[data-screen="report"] .history-item small {
+        font-size: .9rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-report-note {
+        max-height: 18rem !important;
+        overflow: auto !important;
+        padding: .55rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-report-note h2 {
+        margin: .25rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .m5-rubric-note {
+        margin: .1rem 0 !important;
+        padding: .4rem .55rem !important;
+      }
+      .mission-end[data-screen="report"] .profile-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: .1rem 0 0 !important;
+      }
+    }
+    @media (min-width: 760px) and (max-width: 1239px) {
+      .stage:has(.m5-review-card) {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding-bottom: .1rem !important;
+      }
+      .stage:has(.m5-review-card) > #stage-content {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+      }
+      .stage:has(.m5-review-card) > #action-bar {
+        position: static !important;
+        grid-row: auto !important;
+        margin-top: .4rem !important;
+      }
+      .m5-review-card {
+        gap: .35rem !important;
+        margin: .1rem auto .2rem !important;
+        padding: .5rem .7rem !important;
+      }
+      .m5-review-card .mission-heading {
+        gap: .4rem !important;
+      }
+      .m5-review-card .mission-heading h1 {
+        font-size: 2rem !important;
+      }
+      .m5-review-card .mission-heading > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .m5-review-card .mission-heading .m5-heading-label {
+        max-width: none !important;
+        margin-top: .35rem !important;
+        padding: .3rem .45rem !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        grid-template-areas:
+          "editor privacy"
+          "editor finding"
+          "checklist requirements" !important;
+        align-items: start !important;
+        gap: .35rem .55rem !important;
+      }
+      .m5-card .m5-review-layout > .m5-panel:first-child,
+      .m5-card .m5-review-layout > .m5-review-sidebar {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area {
+        display: grid !important;
+        grid-area: editor !important;
+        align-content: start !important;
+        gap: .3rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > h2 {
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .25rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > label {
+        margin: 0 !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > input {
+        min-height: 2.5rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > textarea {
+        height: 7rem !important;
+        min-height: 7rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding {
+        grid-area: finding !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-review-stale {
+        grid-area: finding !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        position: relative !important;
+        z-index: 3;
+        display: flex;
+        grid-area: privacy !important;
+        justify-content: flex-end;
+        align-self: start;
+        overflow: visible;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .m5-card .m5-engine-info { position: relative; }
+      .m5-card .m5-engine-info summary {
+        display: grid;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--hint-soft);
+        box-shadow: 0 2px 0 var(--ink);
+        font-size: 1.1rem;
+        font-weight: 900;
+        cursor: pointer;
+        list-style: none;
+      }
+      .m5-card .m5-engine-info summary::-webkit-details-marker { display: none; }
+      .m5-card .m5-engine-info summary:hover { background: var(--yellow); }
+      .m5-card .m5-engine-message {
+        position: absolute;
+        top: calc(100% + .45rem);
+        right: 0;
+        z-index: 10;
+        width: min(22rem, calc(100vw - 2rem));
+        padding: .65rem .75rem;
+        border: 2px solid var(--ink);
+        border-radius: .75rem;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        font-size: .82rem;
+        line-height: 1.3;
+      }
+      .m5-card .m5-engine-message p { margin: .2rem 0 0 !important; }
+      .m5-card .m5-engine-message strong { display: block; }
+      .m5-card .m5-review-layout .m5-finding-nav {
+        gap: .2rem;
+        margin: .2rem 0;
+      }
+      .m5-card .m5-review-layout .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+        box-shadow: 0 1px 0 rgba(30, 27, 36, .12);
+      }
+      .m5-card .m5-review-layout .m5-token {
+        padding: .12rem .35rem !important;
+        font-size: .9rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding > p {
+        margin: .2rem 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset {
+        grid-area: checklist !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .2rem !important;
+        margin-top: .2rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist label {
+        min-height: 2.3rem !important;
+        padding: .2rem .3rem !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset > p {
+        margin: .2rem 0 0 !important;
+        font-size: .78rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements {
+        grid-area: requirements !important;
+        min-width: 0 !important;
+        padding: .45rem !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements h2 {
+        margin: 0 0 .2rem !important;
+        font-size: .9rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-panel > p,
+      .m5-card .m5-review-sidebar .m5-line-count {
+        margin: .2rem 0 !important;
+        font-size: .78rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-counter-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .2rem !important;
+        margin: .25rem 0 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-counter {
+        padding: .25rem .35rem !important;
+        font-size: .78rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-card {
+        padding: .45rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-card h3 {
+        margin: .15rem 0 !important;
+        font-size: .9rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-step-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .3rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-options .button {
+        min-width: 0 !important;
+        min-height: 3rem !important;
+        padding: .25rem .35rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence {
+        margin-top: .35rem !important;
+        padding: .35rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence h3 {
+        margin: 0 0 .15rem !important;
+        font-size: .9rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend,
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status,
+      .m5-card .m5-review-layout .m5-evidence-list {
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend {
+        margin: .15rem 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status {
+        margin: .15rem 0 !important;
+        padding: .2rem .3rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list {
+        gap: .1rem !important;
+        margin-top: .2rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list li {
+        padding: .1rem .25rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-engine-message {
+        width: min(18rem, calc(100vw - 2rem));
+        padding: .5rem .6rem;
+        font-size: .8rem;
+        line-height: 1.25;
+      }
+      .m5-card .m5-engine-message p {
+        margin: .2rem 0 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-engine-info[open] {
+        width: 100%;
+      }
+      .m5-card .m5-engine-info[open] .m5-engine-message {
+        position: static;
+        width: 100%;
+        margin-top: .35rem;
+      }
+      .m5-card .m5-review-sidebar .m5-counter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (min-width: 760px) and (max-width: 1239px) and (max-height: 700px) {
+      .stage:has(.m5-review-card) {
+        display: grid !important;
+        grid-template-rows: minmax(0, 1fr) auto !important;
+        gap: .3rem !important;
+        overflow: hidden !important;
+        min-height: 0 !important;
+      }
+      .stage:has(.m5-review-card) > #stage-content {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+      }
+      .stage:has(.m5-review-card) > #action-bar {
+        align-self: end !important;
+        margin: 0 !important;
+      }
     }
   `;
   document.head.append(styles);
@@ -787,7 +2302,6 @@ function cargarPerfil(id) {
   state.m5Titulo = borradorM5?.titulo || "";
   state.m5Cuerpo = borradorM5?.cuerpo || "";
   state.m5Checks = {
-    tildes: false,
     destinatario: Boolean(borradorM5?.checks?.destinatario),
     proposito: Boolean(borradorM5?.checks?.proposito)
   };
@@ -858,7 +2372,7 @@ function reiniciarProgresoPerfil() {
     seleccionM1: null
   });
   state.m5Fase = "redactar";
-  state.m5Checks = { tildes: false, destinatario: false, proposito: false };
+  state.m5Checks = { destinatario: false, proposito: false };
   state.m5PracticaIndice = 0;
   state.m5PracticaResuelta = false;
   state.m5PracticaFeedback = "";
@@ -899,14 +2413,15 @@ function mapaSilabico(palabra, conPosiciones = false) {
 }
 
 function explicaTilde(palabra) {
+  const termina = palabra.termina || palabra.palabra.slice(-1).toLocaleLowerCase("es-PE");
   if (palabra.clase === "aguda") {
     return palabra.lleva_tilde
-      ? `Es aguda porque la fuerza cae al final; termina en «${palabra.termina}», por eso lleva tilde.`
-      : `Es aguda porque la fuerza cae al final; termina en «${palabra.termina}», por eso no lleva tilde.`;
+      ? `Es aguda porque la fuerza cae al final; termina en «${termina}», por eso lleva tilde.`
+      : `Es aguda porque la fuerza cae al final; termina en «${termina}», por eso no lleva tilde.`;
   }
   if (palabra.clase === "grave") {
     return palabra.lleva_tilde
-      ? `Es grave porque la fuerza cae en la penúltima sílaba; termina en «${palabra.termina}», por eso lleva tilde.`
+      ? `Es grave porque la fuerza cae en la penúltima sílaba; termina en «${termina}», por eso lleva tilde.`
       : "Es grave porque la fuerza cae en la penúltima sílaba y termina en vocal, «n» o «s», por eso no lleva tilde.";
   }
   if (palabra.clase === "esdrújula") {
@@ -2017,8 +3532,8 @@ function renderizarConstruccionM3() {
     }).join("")}</div>
   </fieldset>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-builder">
-    ${m3CabeceraMarkup("C) Construcción · arma el diagrama en el orden correcto.", 0, 1)}
-    <p class="m3-step">Toca una tarjeta y luego una casilla, o arrástrala. Los dos distractores no pertenecen al método.</p>
+    ${m3CabeceraMarkup("C) Construcción · arma el diagrama por grupos.", 0, 1)}
+    <p class="m3-step">Toca una tarjeta y luego una casilla, o arrástrala. Ubica cada tarjeta en el grupo que corresponde; el orden dentro de cada grupo no importa.</p>
     <div class="m3-card-pool" role="group" aria-label="Tarjetas para el diagrama">${tarjetas}</div>
     <div class="m3-slots-area">${grupos}</div>
   </section>`;
@@ -2089,9 +3604,21 @@ function actualizarTableroM3() {
 
 function validarDiagramaM3() {
   if (state.m3Tablero.some((id) => !id)) return;
-  const esperado = M3_CASILLAS.flatMap((grupo) => grupo.ids);
-  if (!state.m3Tablero.every((id, indice) => id === esperado[indice])) {
-    m3MostrarFeedback("error_leve", "Hay tarjetas que todavía no encajan o se coló un distractor. Revisa el orden y las casillas con calma.");
+  const [proceso, posiciones, reglas] = M3_CASILLAS;
+  const inicioPosiciones = proceso.ids.length;
+  const inicioReglas = inicioPosiciones + posiciones.ids.length;
+  const coincideElGrupo = (idsEsperados, idsColocados) =>
+    idsColocados.length === idsEsperados.length
+    && new Set(idsColocados).size === idsEsperados.length
+    && idsEsperados.every((id) => idsColocados.includes(id));
+  const procesoEnOrden = proceso.ids.every((id, indice) => state.m3Tablero[indice] === id);
+  const posicionesCorrectas = coincideElGrupo(
+    posiciones.ids,
+    state.m3Tablero.slice(inicioPosiciones, inicioReglas)
+  );
+  const reglasCorrectas = coincideElGrupo(reglas.ids, state.m3Tablero.slice(inicioReglas));
+  if (!procesoEnOrden || !posicionesCorrectas || !reglasCorrectas) {
+    m3MostrarFeedback("error_leve", "Hay tarjetas fuera de su grupo o quedó un distractor. Revisa cada grupo con calma.");
     return;
   }
   state.m3DiagramaCompleto = true;
@@ -3087,8 +4614,8 @@ function combinarHallazgosM5(locales, remotos, anteriores = []) {
     .sort((a, b) => (a.campo === b.campo ? a.inicio - b.inicio : a.campo === "titulo" ? -1 : 1));
 }
 
-function lineasNotaM5() {
-  return state.m5Cuerpo.split(/\r?\n/).map((linea) => linea.trim()).filter(Boolean);
+function contarPalabrasCuerpoM5() {
+  return state.m5Cuerpo.match(/\p{L}+/gu)?.length || 0;
 }
 
 function contarRequisitosNotaM5() {
@@ -3111,8 +4638,7 @@ function requisitosNotaListos() {
 }
 
 function notaBaseLista() {
-  const lineas = lineasNotaM5();
-  return Boolean(state.m5Destinatario && state.m5Proposito && state.m5Titulo.trim() && lineas.length >= 4 && lineas.length <= 6);
+  return Boolean(state.m5Destinatario && state.m5Proposito && state.m5Titulo.trim() && contarPalabrasCuerpoM5() >= 25);
 }
 
 function hallazgosResueltosM5() {
@@ -3123,7 +4649,8 @@ function puedePublicarM5() {
   return state.m5Fase === "revisar"
     && firmaNotaM5() === state.m5TextoRevisado
     && hallazgosResueltosM5()
-    && Object.values(state.m5Checks).every(Boolean)
+    && state.m5Checks.destinatario
+    && state.m5Checks.proposito
     && notaBaseLista()
     && requisitosNotaListos();
 }
@@ -3143,17 +4670,16 @@ function markupRequisitosNotaM5() {
 
 function markupChecklistM5() {
   const items = [
-    ["tildes", "Confirmo que revisé los hallazgos de tildación", !state.m5TextoRevisado || !hallazgosResueltosM5()],
     ["destinatario", "¿Mi texto se entiende para mi destinatario?", false],
     ["proposito", "¿Cumple mi propósito?", false]
   ];
   return `<fieldset class="m5-panel">
     <legend class="m5-field-label">Lista de revisión</legend>
-    <ul class="m5-checklist">${items.map(([id, texto, bloqueada]) => `<li>
-      <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""} ${bloqueada ? "disabled" : ""}>
+    <ul class="m5-checklist">${items.map(([id, texto]) => `<li>
+      <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
-    <p class="m5-line-count">Se habilita al terminar la revisión. Solo confirma que leíste las sugerencias; tú decides si editas.</p>
+    <p class="m5-line-count">Marca ambas cuando hayas comprobado que la nota se entiende y cumple su propósito.</p>
   </fieldset>`;
 }
 
@@ -3179,7 +4705,6 @@ function enlazarCamposNotaM5() {
     state.m5Cuerpo = cuerpo.value;
     if (state.m5Fase === "revisar" || state.m5TextoRevisado) {
       state.m5Fase = "redactar";
-      state.m5Checks.tildes = false;
       state.m5TextoRevisado = "";
       const actual = stage.querySelector("#m5-current-finding");
       if (actual) actual.hidden = true;
@@ -3202,10 +4727,10 @@ function enlazarCamposNotaM5() {
 function actualizarContadoresM5() {
   const contenedor = stage.querySelector("#m5-counters");
   if (contenedor) contenedor.innerHTML = markupRequisitosNotaM5();
-  const lineas = stage.querySelector("#m5-line-count");
-  if (lineas) {
-    const cantidad = lineasNotaM5().length;
-    lineas.textContent = `${cantidad} de 4 a 6 líneas · ${notaBaseLista() ? "Extensión lista" : "Completa el título y las decisiones para continuar"}`;
+  const contadorPalabras = stage.querySelector("#m5-line-count");
+  if (contadorPalabras) {
+    const cantidad = contarPalabrasCuerpoM5();
+    contadorPalabras.textContent = `${cantidad} de 25 palabras como mínimo · ${notaBaseLista() ? "Extensión lista" : "Completa el título y las decisiones para continuar"}`;
   }
 }
 
@@ -3223,7 +4748,7 @@ function markupFormularioM5() {
       </div>
     </div>
     <div><label for="m5-title">Título de la nota</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}" placeholder="Escribe un titular claro"></div>
-    <div><label for="m5-body">Nota o crónica breve · 4 a 6 líneas</label>
+    <div><label for="m5-body">Nota o crónica breve · mínimo 25 palabras</label>
       <textarea id="m5-body" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
       <p id="m5-line-count" class="m5-line-count"></p>
     </div>
@@ -3303,7 +4828,6 @@ async function revisarNotaM5() {
     return;
   }
   state.m5Fase = "revisar";
-  state.m5Checks.tildes = false;
   resetearRevisionM5();
   state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), hallazgosIA, hallazgosAnteriores);
   if (state.m5Hallazgos.every((hallazgo) => hallazgo.estado !== "pendiente")) {
@@ -3395,7 +4919,7 @@ function responderTonicaM5(indice) {
   if (indice === candidata.tonica) {
     state.m5Tonica = indice;
     state.m5Paso = "terminacion";
-    state.m5Feedback = `¡Eso es! La fuerza cae en «${candidata.silabas[indice]}».`;
+    state.m5Feedback = `¡Eso es! La fuerza cae en «${candidata.silabas[indice]}»; la palabra es ${candidata.clase}. Ahora mira su última letra.`;
   } else {
     establecerError(candidata);
     state.m5Feedback = "Casi. Pronuncia la palabra despacio y compara qué sílaba suena con más fuerza; vuelve a intentarlo.";
@@ -3408,7 +4932,7 @@ function responderTerminacionM5(respuesta) {
   if (respuesta === terminoPalabraM5(candidata)) {
     state.m5Terminacion = respuesta;
     state.m5Paso = "tilde";
-    state.m5Feedback = `Correcto: termina en ${respuesta}.`;
+    state.m5Feedback = `Correcto: termina en ${respuesta}. ${explicarReglaNotaM5(candidata)}`;
   } else {
     establecerError(candidata);
     state.m5Feedback = "Mira la última letra de la palabra, no la última sílaba. Identifica si termina en vocal, n, s u otra consonante.";
@@ -3427,7 +4951,7 @@ function responderTildeM5(respuesta) {
       `m5:${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`,
       10
     );
-    state.m5Feedback = `¡Bien revisado! Corregí «${hallazgo.texto}» por «${candidata.palabra}» en tu nota.${sumoPuntos ? " +10 puntos." : ""}`;
+    state.m5Feedback = `¡Bien revisado! «${candidata.palabra}»: ${explicarReglaNotaM5(candidata)}${sumoPuntos ? " +10 puntos." : ""}`;
     avanzarHallazgoM5();
   } else {
     establecerError(candidata);
@@ -3484,17 +5008,99 @@ function markupNavegacionHallazgosM5() {
   </nav>`;
 }
 
+function hallazgoParaTokenM5(token) {
+  return state.m5Hallazgos.find((hallazgo) =>
+    hallazgo.campo === token.campo && hallazgo.inicio === token.inicio
+  );
+}
+
+function coincidenciasExactasNotaM5() {
+  const indice = indiceVigiladas();
+  return palabrasNotaM5().flatMap((token) => {
+    const base = sinTildes(token.texto).toLocaleLowerCase("es-PE");
+    const candidata = (indice.get(base) || []).find((item) =>
+      item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE")
+    );
+    return candidata ? [{ ...token, candidata }] : [];
+  });
+}
+
+function explicarReglaNotaM5(candidata) {
+  if (candidata.clase === "esdrújula" || candidata.clase === "sobreesdrújula") {
+    return `Es ${candidata.clase}; siempre lleva tilde.`;
+  }
+  const termina = terminoPalabraM5(candidata);
+  const terminaEnGrupo = ["vocal", "n", "s"].includes(termina);
+  if (candidata.clase === "aguda") {
+    return terminaEnGrupo
+      ? `Es aguda y termina en ${termina}; lleva tilde.`
+      : "Es aguda y termina en otra consonante; no lleva tilde.";
+  }
+  return terminaEnGrupo
+    ? `Es grave y termina en ${termina}; no lleva tilde.`
+    : "Es grave y termina en otra consonante; lleva tilde.";
+}
+
+function markupEvidenciaM5() {
+  const indice = indiceVigiladas();
+  const palabras = palabrasNotaM5().flatMap((token) => {
+    const hallazgo = hallazgoParaTokenM5(token);
+    const base = sinTildes(token.texto).toLocaleLowerCase("es-PE");
+    const candidata = (indice.get(base) || []).find((item) =>
+      item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE")
+    ) || hallazgo?.candidatos.find((item) =>
+      item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE")
+    ) || hallazgo?.candidatos[0];
+    if (!hallazgo && !candidata) return [];
+    const clase = hallazgo?.estado === "pendiente"
+      ? "is-pending"
+      : hallazgo?.estado === "ignorado"
+        ? "is-ignored"
+        : "";
+    const detalle = hallazgo?.estado === "pendiente"
+      ? hallazgo.tipo === "ambiguo"
+        ? "Confirma qué palabra querías escribir."
+        : hallazgo.tipo === "tilde-faltante"
+          ? "Posible tilde faltante; decide con las pistas."
+          : "Posible tilde de más; decide con las pistas."
+      : hallazgo?.estado === "ignorado"
+        ? "Sugerencia omitida; queda a tu criterio."
+        : candidata
+          ? `${claseBonita(candidata.clase)} · ${candidata.lleva_tilde ? "lleva" : "no lleva"} tilde`
+          : "Palabra revisada.";
+    return [{ texto: token.texto, campo: token.campo, detalle, clase }];
+  });
+  const palabrasUnicas = [...new Map(palabras.map((palabra) => [
+    `${palabra.campo}:${palabra.texto.toLocaleLowerCase("es-PE")}:${palabra.clase}`,
+    palabra
+  ])).values()];
+  const coincidencias = coincidenciasExactasNotaM5().length;
+  const resumen = coincidencias
+    ? `Banco local: ${coincidencias} palabras reconocidas · revisa las coral.`
+    : "Sin coincidencias en el banco local; eso no significa que estén mal.";
+  return `<section class="m5-evidence" aria-label="Palabras identificadas en tu nota">
+    <h3>Palabras detectadas</h3>
+    <p class="m5-evidence-legend">Verde: reconocida · Coral: revisa · Beige: omitida</p>
+    <p class="m5-review-status">${escaparHTML(resumen)}</p>
+    ${palabrasUnicas.length ? `<ul class="m5-evidence-list">${palabrasUnicas.map((palabra) => `<li class="${palabra.clase}">
+      <mark class="m5-evidence-mark${palabra.clase === "is-pending" ? " is-pending" : palabra.clase === "is-ignored" ? " is-ignored" : ""}">${escaparHTML(palabra.texto)}</mark>
+      <span>${palabra.campo === "titulo" ? "Titular" : "Nota"} · ${escaparHTML(palabra.detalle)}</span>
+    </li>`).join("")}</ul>` : ""}
+  </section>`;
+}
+
 function renderizarRevisionM5() {
   const hallazgo = hallazgoM5Actual();
-  const finalizada = state.m5TextoRevisado === firmaNotaM5() && hallazgosResueltosM5();
   stage.innerHTML = `<section class="mission-card sticker m5-card m5-review-card">
     ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
     <div class="m5-review-layout">
       <section class="m5-panel">
-        <h2>Tú decides qué cambiar</h2>
-        <div class="m5-fields">
-          <label for="m5-title">Título · puedes editarlo aquí</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}">
-          <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
+        <div class="m5-editor-area">
+          <h2>Tú decides qué cambiar</h2>
+          <div class="m5-fields">
+            <label for="m5-title">Título · puedes editarlo aquí</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}">
+            <label for="m5-body">Nota · puedes editarla aquí</label><textarea id="m5-body" maxlength="1600">${escaparHTML(state.m5Cuerpo)}</textarea>
+          </div>
         </div>
         <div id="m5-current-finding" ${state.m5Fase !== "revisar" ? "hidden" : ""}>
         ${state.m5Hallazgos.length ? markupNavegacionHallazgosM5() : ""}
@@ -3505,15 +5111,24 @@ function renderizarRevisionM5() {
           <div class="m5-word-actions">
             <button class="m5-ignore-link" id="m5-ignore" type="button">Omitir esta sugerencia</button>
           </div>`
-          : `<p class="m5-review-status">${finalizada ? "Revisión guiada completa. No cambiamos ninguna palabra: si decides editar, vuelve a tu borrador." : "No se encontraron coincidencias en la lista vigilada. Revisa también palabras no incluidas."}</p>`}
+          : ""}
+        ${markupEvidenciaM5()}
         </div>
         <p id="m5-review-stale" class="m5-review-status" hidden></p>
-        <p class="m5-privacy">Motor usado: ${escaparHTML(state.m5RevisionMotor)}. ${escaparHTML(state.m5RevisionAviso || "Al resolver un hallazgo se corrige solo esa aparición; también puedes editar el texto a mano.")}</p>
+        <div class="m5-privacy">
+          <details class="m5-engine-info">
+            <summary aria-label="Información del motor de revisión" title="Información del motor de revisión">?</summary>
+            <div class="m5-engine-message">
+              <strong>Motor usado: ${escaparHTML(state.m5RevisionMotor)}.</strong>
+              <p>${escaparHTML(state.m5RevisionAviso || "La revisión en línea está disponible. Las sugerencias automáticas deben comprobarse.")}</p>
+            </div>
+          </details>
+        </div>
       </section>
       <aside class="m5-fields m5-review-sidebar">
         ${markupChecklistM5()}
         <section class="m5-panel m5-requirements"><h2>Requisitos de tildación</h2><p id="m5-line-count" class="m5-line-count"></p><div id="m5-counters">${markupRequisitosNotaM5()}</div>
-          <p>La IA puede revisar palabras fuera del banco y considerar el contexto, pero puede equivocarse. Sin conexión, se usa el banco local.</p>
+          <p>El banco no reconoce todas las palabras y puede equivocarse. Tú decides.</p>
         </section>
       </aside>
     </div>
@@ -3592,7 +5207,7 @@ function renderizarPublicacionM5() {
   stage.querySelector("#m5-edit-published").addEventListener("click", () => {
     state.m5Fase = "redactar";
     state.misionesCompletadas = state.misionesCompletadas.filter((id) => id !== "mision5");
-    state.m5Checks = { tildes: false, destinatario: false, proposito: false };
+    state.m5Checks = { destinatario: false, proposito: false };
     const perfil = perfilActual();
     if (perfil?.textos) perfil.textos.notaEnEdicion = true;
     guardarBorradorM5();
@@ -3781,22 +5396,12 @@ function renderizarInforme() {
       <h2>Errores por clase</h2>
       ${markupBarrasInforme()}
       <h2>Palabras para practicar</h2>
-      <p>Practica tres sílabas con un toque en cada palabra. La explicación aparece después de tu intento.</p>
       ${markupMiniPracticaInforme()}
       <h2>Ediciones anteriores</h2>
       ${historialMarkup(perfil)}
       <h2>Nota publicada</h2>
       ${nota ? markupNotaPublicadaM5(nota, "m5-report-note") : "<p>Todavía no hay una nota publicada.</p>"}
-      <details class="m5-rubric-note">
-        <summary>Fundamento didáctico y aplicación en aula</summary>
-        <p>La secuencia avanza de reconocer la sílaba tónica a explicar reglas, revisar una noticia y producir una nota para un destinatario y propósito elegidos. El corrector guía con preguntas y deja la decisión y la edición en manos del estudiante.</p>
-        <ul>
-          <li>Contexto: estudiantes de 3.º de secundaria; la nota se dirige a compañeros, dirección o familias.</li>
-          <li>Personalización: destinatario, propósito, borrador local, pista paso a paso, modo breve y reducción de movimiento.</li>
-          <li>Uso responsable: la revisión es local, no envía texto a servicios externos y no aplica cambios automáticos.</li>
-          <li>Aplicación viable: el docente puede modelar una palabra, revisar el texto con su autor y ofrecer lectura en pareja; si una palabra no aparece en la lista, se conversa y se consulta un diccionario.</li>
-        </ul>
-      </details>
+
       <div class="button-row profile-actions">
         <button id="return-cover" class="button" type="button">Portada</button>
         ${nota ? '<button id="report-print" class="button button-primary" type="button">Imprimir nota / PDF</button>' : ""}
@@ -3858,9 +5463,7 @@ function renderizarPortada() {
         <p class="kicker">Credencial de prensa</p>
         <h1 tabindex="-1">Bienvenido/a, editor/a ${escaparHTML(perfil.nombre)}</h1>
         <p class="welcome-caption">Puntaje guardado: ${Number(progreso.puntaje) || 0} · Última vez: ${fechaVisible(perfil.ultimaVez)}</p>
-        <div class="press-pass-preview" role="img" aria-label="Credencial de prensa de La Tilde a nombre de ${escaparHTML(perfil.nombre)}">
-          <span>PRENSA</span><strong>LA TILDE</strong><small>${escaparHTML(perfil.nombre)}</small>
-        </div>
+
         <button id="continue-profile" class="button button-primary button-wide profile-primary-action" type="button">${tieneProgreso ? "Continuar" : "Comenzar"} <span aria-hidden="true">→</span></button>
         <details class="profile-admin">
           <summary>Administrar perfiles y progreso</summary>
@@ -3924,7 +5527,7 @@ function renderizarPortada() {
           <button class="button button-primary button-wide" type="submit">Comenzar <span aria-hidden="true">→</span></button>
           </form>
           ${state.crearPerfilVisible ? '<button id="welcome-back" class="button button-wide" type="button">Volver a perfiles</button>' : ""}
-          <div class="press-pass-preview" role="img" aria-label="Credencial de prensa de La Tilde"><span>PRENSA</span><strong>LA TILDE</strong><small id="press-pass-name">EDITOR/A</small></div>
+
         ${Object.keys(store.perfiles).length ? '<button id="delete-all" class="button button-coral button-wide" type="button">Borrar todo</button>' : ""}
         ${comoFuncionaMarkup()}
         <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
