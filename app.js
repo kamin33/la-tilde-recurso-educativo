@@ -57,6 +57,7 @@ const state = {
   perfilId: "",
   misionActual: "portada",
   puntaje: 0,
+  recompensasPuntaje: [],
   racha: 0,
   mejorRacha: 0,
   erroresPorClase: crearErroresVacios(),
@@ -692,6 +693,7 @@ function crearProgresoVacio() {
   return {
     misionActual: "mision1",
     puntaje: 0,
+    recompensasPuntaje: [],
     racha: 0,
     mejorRacha: 0,
     erroresPorClase: crearErroresVacios(),
@@ -755,6 +757,9 @@ function cargarPerfil(id) {
   state.misionActual = progreso.misionActual || "mision1";
   if (!MISIONES.some((mision) => mision.id === state.misionActual)) state.misionActual = "mision1";
   state.puntaje = Number(progreso.puntaje) || 0;
+  state.recompensasPuntaje = Array.isArray(progreso.recompensasPuntaje)
+    ? progreso.recompensasPuntaje.filter((id) => typeof id === "string")
+    : [];
   state.racha = Number(progreso.racha) || 0;
   state.mejorRacha = Number(progreso.mejorRacha) || 0;
   state.erroresPorClase = { ...crearErroresVacios(), ...(progreso.erroresPorClase || {}) };
@@ -814,6 +819,7 @@ function guardarProgreso(opciones = {}) {
   perfil.progreso = {
     misionActual: state.misionActual,
     puntaje: state.puntaje,
+    recompensasPuntaje: [...state.recompensasPuntaje],
     racha: state.racha,
     mejorRacha: state.mejorRacha,
     erroresPorClase: { ...state.erroresPorClase },
@@ -1103,6 +1109,16 @@ function actualizarPuntaje(anterior) {
   };
   window.requestAnimationFrame(tick);
   actualizarCabecera();
+}
+
+function otorgarPuntosUnaVez(id, puntos) {
+  if (state.recompensasPuntaje.includes(id)) return false;
+  const anterior = state.puntaje;
+  state.recompensasPuntaje.push(id);
+  state.puntaje += puntos;
+  guardarProgreso();
+  actualizarPuntaje(anterior);
+  return true;
 }
 
 function establecerError(palabra) {
@@ -1638,12 +1654,14 @@ function comprobarMision2() {
     actualizarPuntaje(anterior);
     abrirHoja(`${state.feedbackM2}${mapaSilabico(palabra, true)}`, avanzarMision2, "Siguiente palabra →", "ok");
   } else {
-    const elegido = stage.querySelector(`[data-class="${state.seleccionClase}"]`);
+    const elegido = state.seleccionClase === palabra.clase
+      ? stage.querySelector(`[data-tilde="${state.seleccionTilde}"]`)
+      : stage.querySelector(`[data-class="${state.seleccionClase}"]`);
     establecerError(palabra);
     if (state.pistaM2 < 3) {
       state.pistaM2 += 1;
-      state.seleccionClase = "";
-      state.seleccionTilde = null;
+      if (state.seleccionClase !== palabra.clase) state.seleccionClase = "";
+      if (state.seleccionTilde !== palabra.lleva_tilde) state.seleccionTilde = null;
       state.feedbackM2 = retroalimentacion("error_leve", "Tienes otra oportunidad; usa la pista para afinar la decisión.");
       const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
       actualizarMedidorPistas();
@@ -1718,18 +1736,18 @@ function m3CabeceraMarkup(tituloFase, indice, total) {
       <h1 tabindex="-1">Semáforo de la tilde</h1>
       <p class="m3-phase-label">${escaparHTML(tituloFase)}</p>
     </div>
-    <span class="page-sticker">${indice + 1} / ${total}</span>
+    <span class="page-sticker">${indice < 0 ? `${total} palabras` : `${indice + 1} / ${total}`}</span>
   </header>`;
 }
 
-function m4CabeceraMarkup(tituloFase, indice, total) {
+function m4CabeceraMarkup(tituloFase, indice, total, contador = `${indice + 1} / ${total}`) {
   return `<header class="mission-heading">
     <div>
       <p class="kicker">Página 4 · Fe de erratas</p>
       <h1 tabindex="-1">Fe de erratas</h1>
       <p class="m4-phase-label">${escaparHTML(tituloFase)}</p>
     </div>
-    <span class="page-sticker">${indice + 1} / ${total}</span>
+    <span class="page-sticker">${escaparHTML(contador)}</span>
   </header>`;
 }
 
@@ -2160,13 +2178,14 @@ function renderizarPruebaM3() {
 }
 
 function actualizarSeleccionPruebaM3() {
+  const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
   stage.querySelectorAll("[data-m3-test-class]").forEach((boton) => {
     boton.setAttribute("aria-pressed", String(boton.dataset.m3TestClass === state.m3Clase));
-    boton.disabled = state.m3Resuelta;
+    boton.disabled = state.m3Resuelta || state.m3Clase === palabra.clase;
   });
   stage.querySelectorAll("[data-m3-test-tilde]").forEach((boton) => {
     boton.setAttribute("aria-pressed", String((boton.dataset.m3TestTilde === "true") === state.m3Tilde));
-    boton.disabled = state.m3Resuelta;
+    boton.disabled = state.m3Resuelta || state.m3Tilde === palabra.lleva_tilde;
   });
   actualizarBarraParaMision();
 }
@@ -2176,13 +2195,14 @@ function comprobarPruebaM3() {
   const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
   if (state.m3Clase !== palabra.clase || state.m3Tilde !== palabra.lleva_tilde) {
     m3ContarError(palabra);
-    m3MostrarFeedback("error_leve", "Compara tu decisión con los pasos de tu método y vuelve a intentarlo.");
+    m3MostrarFeedback("error_leve", "Compara tu decisión con los pasos de tu método y vuelve a intentarlo. Una parte correcta se queda marcada; ajusta solo la otra.");
     return;
   }
   state.m3Resuelta = true;
-  celebrar(true);
+  const sumoPuntos = otorgarPuntosUnaVez(`m3-prueba:${palabra.palabra}`, 10);
+  celebrar(true, sumoPuntos ? 10 : 0);
   actualizarSeleccionPruebaM3();
-  m3MostrarFeedback("acierto", `${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`, "ok");
+  m3MostrarFeedback("acierto", `${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}${sumoPuntos ? " +10 puntos." : ""}`, "ok");
 }
 
 function avanzarPruebaM3() {
@@ -2415,8 +2435,13 @@ function panelCorreccionM4() {
 
 function renderizarCorreccionTextoM4() {
   stage.innerHTML = `<section class="mission-card sticker m4-card">
-    ${m4CabeceraMarkup("B) Corrige la noticia", contarErroresPracticaReparadosM4(), erroresPracticaTextoM4().length)}
-    <p class="m4-intro">Revisa tres palabras marcadas. Las otras dos palabras destacadas ya están correctas y no debes tocarlas.</p>
+    ${m4CabeceraMarkup(
+      "B) Corrige la noticia",
+      contarErroresPracticaReparadosM4(),
+      erroresPracticaTextoM4().length,
+      `${contarErroresPracticaReparadosM4()} / ${erroresPracticaTextoM4().length} corregidas`
+    )}
+    <p class="m4-intro">Revisa ${erroresPracticaTextoM4().length} palabras marcadas. Las otras dos palabras destacadas ya están correctas y no debes tocarlas.</p>
     <p class="m4-progress">Corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length}</p>
     <div class="m4-news-layout">
       ${renderizarNoticiaM4()}
@@ -2514,8 +2539,8 @@ function renderizarProduceM4() {
           <p id="m4-produce-note" class="m4-progress">La forma «practicó» debe aparecer completa, con tilde y como palabra independiente.</p>
         </section>
         <aside class="m4-panel">
-          <h2>Al publicar, se crea un ejercicio con hueco</h2>
-          <p class="m4-own-sentence">Ayer, el equipo ______ para el torneo escolar.</p>
+          <h2>Al publicar, se crea un reto</h2>
+          <p class="m4-own-sentence">La otra persona verá tu propia oración con un espacio en blanco.</p>
           <p class="helper-note">La otra persona elegirá entre práctica / practica / practicó.</p>
         </aside>
       </div>
@@ -2775,11 +2800,16 @@ function palabrasNotaM5() {
   ];
   for (const item of fuente) {
     const expresion = /\p{L}+/gu;
+    const ocurrencias = new Map();
     let coincidencia;
     while ((coincidencia = expresion.exec(item.texto))) {
+      const base = sinTildes(coincidencia[0]).toLocaleLowerCase("es-PE");
+      const ocurrencia = ocurrencias.get(base) || 0;
+      ocurrencias.set(base, ocurrencia + 1);
       resultado.push({
         campo: item.campo,
         texto: coincidencia[0],
+        ocurrencia,
         inicio: coincidencia.index,
         fin: coincidencia.index + coincidencia[0].length
       });
@@ -2810,11 +2840,13 @@ function detectarHallazgosM5() {
     const base = sinTildes(token.texto).toLocaleLowerCase("es-PE");
     const candidatos = indice.get(base) || [];
     if (!candidatos.length) return [];
+    if (candidatos.some((candidata) =>
+      token.texto.toLocaleLowerCase("es-PE") === candidata.palabra.toLocaleLowerCase("es-PE")
+    )) return [];
     if (candidatos.length > 1) {
       return [{ ...token, tipo: "ambiguo", candidatos, estado: "pendiente" }];
     }
     const candidata = candidatos[0];
-    if (token.texto.toLocaleLowerCase("es-PE") === candidata.palabra.toLocaleLowerCase("es-PE")) return [];
     return [{
       ...token,
       tipo: candidata.lleva_tilde ? "tilde-faltante" : "tilde-de-mas",
@@ -2866,6 +2898,9 @@ function validarHallazgosIA_M5(respuesta) {
       || (item.issue !== "ambiguo" && candidatos.length !== 1)) {
       throw new Error("La revisión en línea devolvió opciones ambiguas o incompletas.");
     }
+    if (candidatos.some((candidata) =>
+      token.texto.toLocaleLowerCase("es-PE") === candidata.palabra.toLocaleLowerCase("es-PE")
+    )) return null;
     return {
       ...token,
       tipo: item.issue,
@@ -2874,7 +2909,7 @@ function validarHallazgosIA_M5(respuesta) {
       fuente: "ia"
     };
   });
-  return hallazgos;
+  return hallazgos.filter(Boolean);
 }
 
 async function solicitarRevisionIA_M5() {
@@ -2956,13 +2991,25 @@ function explicarFalloRevisionIA_M5(error) {
   return "No se pudo conectar con la revisión en línea. Revisa la conexión y que el origen del sitio esté permitido en Supabase.";
 }
 
-function combinarHallazgosM5(locales, remotos) {
+function claveHallazgoM5(hallazgo) {
+  return `${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`;
+}
+
+function combinarHallazgosM5(locales, remotos, anteriores = []) {
   const resultado = [...locales];
   for (const hallazgo of remotos) {
     const duplicado = resultado.some((actual) => actual.campo === hallazgo.campo && actual.inicio === hallazgo.inicio);
     if (!duplicado) resultado.push(hallazgo);
   }
-  return resultado.sort((a, b) => (a.campo === b.campo ? a.inicio - b.inicio : a.campo === "titulo" ? -1 : 1));
+  const estadosAnteriores = new Map(anteriores
+    .filter((hallazgo) => hallazgo.estado !== "pendiente")
+    .map((hallazgo) => [claveHallazgoM5(hallazgo), hallazgo]));
+  return resultado
+    .map((hallazgo) => {
+      const anterior = estadosAnteriores.get(claveHallazgoM5(hallazgo));
+      return anterior ? { ...hallazgo, estado: anterior.estado, notaIgnorado: anterior.notaIgnorado } : hallazgo;
+    })
+    .sort((a, b) => (a.campo === b.campo ? a.inicio - b.inicio : a.campo === "titulo" ? -1 : 1));
 }
 
 function lineasNotaM5() {
@@ -3058,7 +3105,7 @@ function enlazarCamposNotaM5() {
     if (state.m5Fase === "revisar" || state.m5TextoRevisado) {
       state.m5Fase = "redactar";
       state.m5Checks.tildes = false;
-      resetearRevisionM5();
+      state.m5TextoRevisado = "";
       const actual = stage.querySelector("#m5-current-finding");
       if (actual) actual.hidden = true;
       const aviso = stage.querySelector("#m5-review-stale");
@@ -3145,6 +3192,7 @@ async function revisarNotaM5() {
   if (!notaBaseLista()) return;
   if (state.m5Revisando) return;
   const firmaAlIniciar = firmaNotaM5();
+  const hallazgosAnteriores = state.m5Hallazgos;
   state.m5Revisando = true;
   state.m5RevisionAviso = "";
   const estado = stage.querySelector("#m5-review-launch-status");
@@ -3182,8 +3230,10 @@ async function revisarNotaM5() {
   state.m5Fase = "revisar";
   state.m5Checks.tildes = false;
   resetearRevisionM5();
-  state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), hallazgosIA);
-  if (!state.m5Hallazgos.length) state.m5TextoRevisado = firmaNotaM5();
+  state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), hallazgosIA, hallazgosAnteriores);
+  if (state.m5Hallazgos.every((hallazgo) => hallazgo.estado !== "pendiente")) {
+    state.m5TextoRevisado = firmaNotaM5();
+  }
   state.m5HallazgoIndex = buscarHallazgoPendienteM5(0);
   state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
   guardarBorradorM5();
@@ -3244,7 +3294,7 @@ function responderTonicaM5(indice) {
     state.m5Feedback = `¡Eso es! La fuerza cae en «${candidata.silabas[indice]}».`;
   } else {
     establecerError(candidata);
-    state.m5Feedback = "Casi. Escucha otra vez la palabra y prueba otra sílaba.";
+    state.m5Feedback = "Casi. Pronuncia la palabra despacio y compara qué sílaba suena con más fuerza; vuelve a intentarlo.";
   }
   renderizarRevisionM5();
 }
@@ -3257,7 +3307,7 @@ function responderTerminacionM5(respuesta) {
     state.m5Feedback = `Correcto: termina en ${respuesta}.`;
   } else {
     establecerError(candidata);
-    state.m5Feedback = "Revisa la última letra escrita en esa palabra.";
+    state.m5Feedback = "Mira la última letra de la palabra, no la última sílaba. Identifica si termina en vocal, n, s u otra consonante.";
   }
   renderizarRevisionM5();
 }
@@ -3268,11 +3318,15 @@ function responderTildeM5(respuesta) {
     const hallazgo = hallazgoM5Actual();
     hallazgo.estado = "resuelto";
     state.m5Tilde = respuesta;
-    state.m5Feedback = "¡Bien revisado! Ahora tú decides si editas la palabra en tu nota.";
+    const sumoPuntos = otorgarPuntosUnaVez(
+      `m5:${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`,
+      10
+    );
+    state.m5Feedback = `¡Bien revisado! Ahora tú decides si editas la palabra en tu nota.${sumoPuntos ? " +10 puntos." : ""}`;
     avanzarHallazgoM5();
   } else {
     establecerError(candidata);
-    state.m5Feedback = "Vuelve a mirar la clase y la terminación antes de decidir.";
+    state.m5Feedback = "Vuelve a mirar dónde cae la fuerza y cómo termina la palabra antes de decidir.";
     renderizarRevisionM5();
   }
 }
