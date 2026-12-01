@@ -1,6 +1,11 @@
 /* 1. Configuración de misiones y estado de trabajo */
 const M1_IDS = ["canción", "árbol", "teléfono"];
-const M2_IDS = ["café", "reloj", "árbol", "página", "cuéntamelo"];
+// M2: 8 ejercicios, 2 por clase. Aguda: café (sí) y reloj (no).
+// Grave: árbol (sí) y examen (no). Esdrújula: página y teléfono
+// (siempre llevan tilde). Sobreesdrújula: cuéntamelo y préstamelo
+// (siempre llevan tilde). Las 5 primeras se mantienen en su orden
+// original; las 3 nuevas van al final de su clase.
+const M2_IDS = ["café", "reloj", "árbol", "examen", "página", "teléfono", "cuéntamelo", "préstamelo"];
 const M3_GUIADO_IDS = ["animal", "ventana", "médico"];
 const M3_HUECOS_IDS = ["ciudad", "lunes", "sábado"];
 const M3_PRUEBA_IDS = ["arroz", "brújula", "préstamelo"];
@@ -1189,8 +1194,16 @@ function instalarAjustesEscritorio() {
       }
       .m3-card > .m3-word {
         grid-column: 1 !important;
-        grid-row: 3 / span 6 !important;
+        /* Antes era fila 3: la caja de la palabra empezaba a la altura
+           de los botones de sílabas, un renglón por debajo de la
+           instrucción, y quedaba desnivelada. Ahora arranca en la
+           fila 2, a la misma altura que la primera instrucción, y su
+           contenido queda centrado en vertical. Solo afecta a guiado
+           y huecos: en prueba la palabra no es hija directa de la
+           tarjeta, y en construcción/texto no hay caja de palabra. */
+        grid-row: 2 / span 6 !important;
         align-self: stretch !important;
+        align-content: center !important;
         padding: .65rem !important;
       }
       .m3-card > .m3-step,
@@ -2450,31 +2463,65 @@ function explicarReglaTildacion(palabra, incluirSeparacion = true) {
   return `«${palabra.palabra}» ${partida} sobreesdrújula, la fuerza cae antes de la antepenúltima y siempre lleva tilde.`;
 }
 
+/* Retroalimentación de error: socrática y por opción elegida.
+   NUNCA revela la respuesta: no nombra la palabra con tilde, ni su
+   separación con tilde, ni la sílaba tónica, ni su posición, ni su
+   clase, ni su terminación correcta. Solo habla de la opción que
+   tocó el estudiante y le pide que vuelva a escuchar / mirar.
+   La respuesta solo se muestra en la revelación final, marcada
+   como "Respuesta editorial" (M1 tras el 2.º intento, M2 tras
+   agotar las 3 pistas, M4 tras agotar las 3 pistas). */
 function explicarErrorTonica(palabra, seleccion) {
-  const posicionElegida = palabra.silabas.length - seleccion - 1;
-  const posiciones = ["última", "penúltima", "antepenúltima", "anterior a la antepenúltima"];
-  const posicionTocada = posiciones[Math.min(posicionElegida, posiciones.length - 1)];
-  return `«${palabra.palabra}» se divide ${palabra.silabas.join("-")}; la fuerza cae en la ${posicionTonica(palabra)}, no en la ${posicionTocada} que tocaste. Escúchala otra vez y prueba de nuevo.`;
+  const silabaElegida = sinTildes(palabra.silabas[seleccion]);
+  // La opción elegida está después de la tónica (más cerca del final):
+  // el impulso está más atrás. Si está antes, el impulso está más adelante.
+  // Decir solo la dirección no entrega qué sílaba es la tónica.
+  if (seleccion > palabra.tonica) {
+    if (seleccion === palabra.tonica + 1) {
+      return `Elegiste «${silabaElegida}». Compara su fuerza con las sílabas que van antes de ella: ¿dónde cae de verdad el golpe de voz?`;
+    }
+    if (seleccion === palabra.silabas.length - 1) {
+      return `Probaste con «${silabaElegida}». Lee la palabra en voz alta cargando ahí la fuerza: ¿suena natural o sientes el impulso antes?`;
+    }
+    return `Marcarte «${silabaElegida}» te ubica cerca del final. Pronúnciala despacio: ¿la voz se apoya ahí o más atrás?`;
+  }
+  return `Elegiste «${silabaElegida}». Pronúnciala despacio: ¿la voz se apoya ahí o un poco más adelante, hacia el final?`;
 }
 
-function explicarErrorM2(palabra, pista) {
-  if (pista === 1) {
-    return `«${palabra.palabra}» se separa ${palabra.silabas.join("-")}; la fuerza cae en la ${posicionTonica(palabra)}. Cuenta desde el final y revisa tu clasificación.`;
+function explicarErrorTerminacion(palabra, seleccion) {
+  // `seleccion`: "vocal" | "ns" | "consonante". Solo se nombra lo que
+  // eligió el estudiante; nunca la terminación correcta ni la letra final.
+  if (seleccion === "vocal") {
+    return "Elegiste vocal. Mira solo la última letra de la palabra: ¿es una vocal o es otra letra? Pronúnciala y fíjate en cómo termina.";
   }
-  return `${explicarReglaTildacion(palabra)} Compara esos datos con tu decisión.`;
+  if (seleccion === "ns") {
+    return "Elegiste n o s. Mira solo la última letra: ¿termina en n, en s o en otra letra?";
+  }
+  return "Elegiste otra consonante. Mira solo la última letra: ¿es una consonante distinta de n y s, o termina en vocal, n o s?";
+}
+
+function explicarErrorM2(palabra, detalle = {}) {
+  const claseMal = detalle.claseMal !== false;
+  const tildeMal = detalle.tildeMal !== false;
+  if (claseMal && tildeMal) {
+    return "Las dos decisiones no encajan todavía. Primero escucha dónde cae la fuerza y cuenta desde el final; después mira la última letra. Revisa una por una.";
+  }
+  if (claseMal) {
+    return "La clase no encaja todavía. Pronuncia la palabra despacio y cuenta desde el final: última, penúltima, antepenúltima… ¿dónde cae la fuerza?";
+  }
+  return "La clase está bien; revisa tu decisión sobre la tilde. Con esa clase, mira la última letra y revisa la regla de tu manual.";
 }
 
 function obtenerPista(palabra, nivel) {
   if (nivel === 1) return "Separa en sílabas y escucha la fuerza.";
   if (nivel === 2) {
-    if (palabra.clase === "aguda") return "Si la fuerza cae al final, lleva tilde cuando termina en vocal, n o s.";
-    if (palabra.clase === "grave") return "Si la fuerza cae en la penúltima, lleva tilde cuando NO termina en vocal, n ni s.";
-    return "Cuenta las sílabas desde el final: última, penúltima, antepenúltima… ¿dónde cae la fuerza?";
+    return "Cuenta desde el final y mira la última letra: la regla cambia según dónde cae la fuerza y cómo termina la palabra.";
   }
   if (nivel === 3) {
-    return `${claseBonita(palabra.clase)}; ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`;
+    return "Pronuncia la palabra sílaba por sílaba y quédate con la que suena más fuerte; luego mira solo su última letra. Todavía no te digo la clase ni la tilde: decide tú con esos dos datos.";
   }
   if (nivel === 4) {
+    // Nivel 4 solo se usa en la revelación final ("Respuesta editorial").
     return `${claseBonita(palabra.clase)}; ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}`;
   }
   throw new RangeError(`Nivel de pista no válido: ${nivel}`);
@@ -2754,6 +2801,29 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
 function actualizarBarraParaMision() {
   if (!state.perfilId) {
     document.querySelector("#action-bar").hidden = true;
+    return;
+  }
+  // Pantallas de cierre de misión: la barra es "Abrir página N →".
+  // Antes, al cerrar el navbar, se llegaba aquí y las ramas de abajo
+  // la ocultaban (M1 siempre la oculta, M3 oculta si está completada,
+  // M4 oculta si m4Parte es "fin", M2 mostraba un "Siguiente" que no
+  // correspondía), así que la barra no volvía a aparecer y la secuencia
+  // se rompía. El cierre de M5 (informe) no entra aquí: su barra debe
+  // seguir oculta porque el informe trae sus propios botones.
+  if (state.misionActual === "mision1" && state.palabraM1 >= palabrasM1.length) {
+    actualizarBarraAccion("Abrir página 2 →", () => irA("mision2"));
+    return;
+  }
+  if (state.misionActual === "mision2" && state.palabraM2 >= palabrasM2.length) {
+    actualizarBarraAccion("Abrir página 3 →", () => irA("mision3"));
+    return;
+  }
+  if (state.misionActual === "mision3" && state.misionesCompletadas.includes("mision3")) {
+    actualizarBarraAccion("Abrir página 4 →", () => irA("mision4"));
+    return;
+  }
+  if (state.misionActual === "mision4" && state.m4Parte === "fin") {
+    actualizarBarraAccion("Abrir página 5 →", () => irA("mision5"));
     return;
   }
   if (state.misionActual === "mision2") {
@@ -3160,8 +3230,9 @@ function avanzarPistaM2() {
   actualizarMedidorPistas();
   const palabra = palabrasM2[state.palabraM2];
   const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
-  const mapa = state.pistaM2 === 3 ? mapaSilabico(palabra) : "";
-  abrirHoja(`${retroalimentacion("error_leve", "Una pista más para revisar la edición.")}${pista}${mapa}`,
+  // Sin mapa aquí: mapaSilabico marca la sílaba tónica y la entregaría
+  // antes de agotar las pistas. El mapa solo aparece al acertar o al revelar.
+  abrirHoja(`${retroalimentacion("error_leve", "Una pista más para revisar la edición.")}${pista}`,
     null, "Volver a la actividad", "hint");
 }
 
@@ -3222,12 +3293,15 @@ function comprobarMision2() {
       state.pistaM2 += 1;
       if (state.seleccionClase !== palabra.clase) state.seleccionClase = "";
       if (state.seleccionTilde !== palabra.lleva_tilde) state.seleccionTilde = null;
-      state.feedbackM2 = retroalimentacion("error_leve", explicarErrorM2(palabra, state.pistaM2));
+      state.feedbackM2 = retroalimentacion("error_leve", explicarErrorM2(palabra, {
+        claseMal: state.seleccionClase !== palabra.clase,
+        tildeMal: state.seleccionTilde !== palabra.lleva_tilde
+      }));
       const pista = `<div class="hint-card"><strong>Pista ${state.pistaM2} de 3</strong>${escaparHTML(obtenerPista(palabra, state.pistaM2))}</div>`;
       actualizarMedidorPistas();
       celebrar(false, 0, elegido);
-      const mapa = state.pistaM2 === 3 ? mapaSilabico(palabra) : "";
-      abrirHoja(`${state.feedbackM2}${pista}${mapa}`, null, "Volver a la actividad", "error");
+      // Sin mapa aquí: marcaría la sílaba tónica antes de agotar las pistas.
+      abrirHoja(`${state.feedbackM2}${pista}`, null, "Volver a la actividad", "error");
     } else {
       revelarRespuestaM2(false);
     }
@@ -3287,12 +3361,15 @@ function m3TerminacionMarkup() {
   </div>`;
 }
 
-function m3CabeceraMarkup(tituloFase, indice, total) {
+function m3CabeceraMarkup(seccion, indice, total) {
+  // Cabecera mínima: solo misión + sección y el título. La píldora
+  // larga con la explicación de la fase se quitó porque distraía y
+  // alargaba la cabecera; "Manual de estilo" es el nombre de la
+  // misión 3 y el semáforo es su actividad.
   return `<header class="mission-heading">
     <div>
-      <p class="kicker">Página 3 · Manual de estilo</p>
+      <p class="kicker">Misión 3 · ${escaparHTML(seccion)}</p>
       <h1 tabindex="-1">Semáforo de la tilde</h1>
-      <p class="m3-phase-label">${escaparHTML(tituloFase)}</p>
     </div>
     <span class="page-sticker">${indice < 0 ? `${total} palabras` : `${indice + 1} / ${total}`}</span>
   </header>`;
@@ -3343,20 +3420,18 @@ function renderizarGuiadoM3() {
     `<button class="button button-primary" type="button" data-m3-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`
   ).join("");
   const paso = state.m3Paso === 0
-    ? `<p class="m3-step">1. Separa en sílabas.</p>
-     <div class="m3-syllables" role="group" aria-label="Sílabas de ${escaparHTML(sinTildes(palabra.palabra))}">${silabas}</div>
-     <p class="m3-step">2. Toca la sílaba que suena con más fuerza.</p>`
+    ? `<p class="m3-step">La palabra ya viene separada en sílabas: toca la que suena con más fuerza.</p>
+     <div class="m3-syllables" role="group" aria-label="Sílabas de ${escaparHTML(sinTildes(palabra.palabra))}">${silabas}</div>`
     : state.m3Paso === 1
-    ? `<p class="m3-step">3. Contando desde el final: última / penúltima / antepenúltima.</p>
+    ? `<p class="m3-step">2. Contando desde el final: última / penúltima / antepenúltima.</p>
          ${mapaSilabico(palabra)}
          <div class="m3-count">La fuerza cae en la ${escaparHTML(m3Posicion(palabra))}.</div>
-         <p class="m3-step">4. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`
-      : `<p class="m3-step">5. Resultado del semáforo</p>
+         <p class="m3-step">3. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`
+      : `<p class="m3-step">4. Resultado del semáforo</p>
          <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
          <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
   stage.innerHTML = `<section class="mission-card sticker m3-card">
-    ${m3CabeceraMarkup("A) Guiado · sigue los pasos con la app.", state.m3Indice, m3GuiadoIdsActuales.length)}
-    <p class="phase-label">Sección: semáforo guiado</p>
+    ${m3CabeceraMarkup("A · Guiado", state.m3Indice, m3GuiadoIdsActuales.length)}
     <div class="m3-word"><small>PALABRA DEL BANCO</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
     ${paso}
   </section>`;
@@ -3370,15 +3445,20 @@ function renderizarGuiadoM3() {
       }
       state.m3Paso = 1;
       renderizarGuiadoM3();
-      m3MostrarFeedback("acierto", `¡La fuerza está en «${palabra.silabas[palabra.tonica]}»! Contando desde el final: ${m3Posicion(palabra)}.`, "ok");
+      // La sílaba se muestra SIN tilde: con tilde («sá») le adelantaba
+      // al estudiante que la palabra lleva tilde, que es el resultado
+      // final del semáforo (paso 4), no el de este paso.
+      m3MostrarFeedback("acierto", `¡La fuerza está en «${sinTildes(palabra.silabas[palabra.tonica])}»! Contando desde el final: ${m3Posicion(palabra)}.`, "ok");
     });
   });
   stage.querySelectorAll("[data-m3-ending]").forEach((boton) => {
     boton.addEventListener("click", () => {
       if (boton.dataset.m3Ending !== m3GrupoTerminacion(palabra)) {
         m3ContarError(palabra);
-        const grupo = m3GrupoTerminacion(palabra) === "ns" ? "n o s" : m3GrupoTerminacion(palabra);
-        m3MostrarFeedback("error_leve", `«${palabra.palabra}» termina en «${palabra.termina}» (${grupo}). Revisa esa terminación y vuelve a elegir.`);
+        // Caso de la captura de "ciudad": antes decía que termina en
+        // "d" y cuenta como consonante, es decir, entregaba la respuesta.
+        // Ahora solo se nombra lo que eligió y se le pide mirar la última letra.
+        m3MostrarFeedback("error_leve", explicarErrorTerminacion(palabra, boton.dataset.m3Ending));
         return;
       }
       state.m3Paso = 2;
@@ -3428,16 +3508,16 @@ function renderizarHuecosM3() {
   const palabra = buscarPalabra(m3HuecosIdsActuales[state.m3Indice]);
   let pasoMarkup = "";
   if (state.m3Paso === 0) {
-    pasoMarkup = `<p class="m3-step">1. Paso tapado: separa en sílabas y ubica la tónica.</p>
+    pasoMarkup = `<p class="m3-step">1. La palabra ya viene separada en sílabas; toca la tónica.</p>
       <div class="m3-syllables" role="group" aria-label="Opciones de sílaba tónica">
         ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-m3-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`).join("")}
       </div>`;
   } else if (state.m3Paso === 1) {
-    pasoMarkup = `<p class="m3-step">2. Paso tapado: cuenta desde el final y elige la clase.</p>${m3OpcionesClaseMarkup()}`;
+    pasoMarkup = `<p class="m3-step">2. Cuenta desde el final y elige la clase.</p>${m3OpcionesClaseMarkup()}`;
   } else if (state.m3Paso === 2) {
-    pasoMarkup = `<p class="m3-step">3. Paso tapado: ¿cómo termina la palabra?</p>${m3TerminacionMarkup()}`;
+    pasoMarkup = `<p class="m3-step">3. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`;
   } else if (state.m3Paso === 3) {
-    pasoMarkup = `<p class="m3-step">4. Paso tapado: con esa clase y terminación, ¿lleva tilde?</p>${m3OpcionTildeMarkup()}`;
+    pasoMarkup = `<p class="m3-step">4. Con esa clase y terminación, ¿lleva tilde?</p>${m3OpcionTildeMarkup()}`;
   } else {
     pasoMarkup = `<p class="m3-step">5. Semáforo completo</p>
       <div class="m3-count">Contando desde el final: ${escaparHTML(m3Posicion(palabra))}.</div>
@@ -3445,8 +3525,7 @@ function renderizarHuecosM3() {
       <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
   }
   stage.innerHTML = `<section class="mission-card sticker m3-card">
-    ${m3CabeceraMarkup("B) Con huecos · completa las pistas que faltan.", state.m3Indice, m3HuecosIdsActuales.length)}
-    <p class="phase-label">Sección: arma el semáforo</p>
+    ${m3CabeceraMarkup("B · Con huecos", state.m3Indice, m3HuecosIdsActuales.length)}
     <div class="m3-word"><small>PALABRA NUEVA</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
     ${pasoMarkup}
   </section>`;
@@ -3471,13 +3550,12 @@ function renderizarHuecosM3() {
 function explicarErrorHuecoM3(palabra, paso, seleccion) {
   if (paso === "tonica") return explicarErrorTonica(palabra, seleccion);
   if (paso === "clase") {
-    return `Elegiste ${claseBonita(seleccion)}, pero «${palabra.palabra}» se separa ${palabra.silabas.join("-")} y la fuerza cae en la ${posicionTonica(palabra)}. Cuenta desde el final antes de elegir la clase.`;
+    return `Elegiste ${claseBonita(seleccion)}. Pronuncia la palabra despacio y cuenta desde el final: última, penúltima, antepenúltima… ¿dónde cae de verdad la fuerza?`;
   }
-  if (paso === "terminacion") {
-    const grupo = m3GrupoTerminacion(palabra) === "ns" ? "n o s" : m3GrupoTerminacion(palabra);
-    return `Elegiste ${seleccion === "ns" ? "n o s" : seleccion}, pero «${palabra.palabra}» termina en «${palabra.termina}» y cuenta como ${grupo}. Revisa esa pista.`;
-  }
-  return `Elegiste ${seleccion ? "sí lleva tilde" : "no lleva tilde"}. ${explicarReglaTildacion(palabra)} Usa la clase y la terminación para revisar tu decisión.`;
+  if (paso === "terminacion") return explicarErrorTerminacion(palabra, seleccion);
+  return seleccion
+    ? "Elegiste que sí lleva tilde. Con la clase y la terminación que ya revisaste, vuelve a tu manual: ¿esa combinación pide tilde o no?"
+    : "Elegiste que no lleva tilde. Con la clase y la terminación que ya revisaste, vuelve a tu manual: ¿esa combinación pide tilde o no?";
 }
 
 function validarHuecoM3(palabra, correcto, paso, seleccion = null) {
@@ -3489,7 +3567,9 @@ function validarHuecoM3(palabra, correcto, paso, seleccion = null) {
   state.m3Paso += 1;
   renderizarHuecosM3();
   const explicaciones = [
-    `¡Encontraste la sílaba tónica «${palabra.silabas[palabra.tonica]}»!`,
+    // Sin tilde: «sá» le adelantaba al estudiante que la palabra
+    // lleva tilde, que es la decisión del paso 4, no la de este paso.
+    `¡Encontraste la sílaba tónica «${sinTildes(palabra.silabas[palabra.tonica])}»!`,
     `¡Correcto! Desde el final, la fuerza cae en la ${m3Posicion(palabra)}.`,
     `¡Bien! La palabra termina en «${palabra.termina}».`,
     `¡El paso final encaja! ${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde.`
@@ -3532,7 +3612,7 @@ function renderizarConstruccionM3() {
     }).join("")}</div>
   </fieldset>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-builder">
-    ${m3CabeceraMarkup("C) Construcción · arma el diagrama por grupos.", 0, 1)}
+    ${m3CabeceraMarkup("C · Construcción", 0, 1)}
     <p class="m3-step">Toca una tarjeta y luego una casilla, o arrástrala. Ubica cada tarjeta en el grupo que corresponde; el orden dentro de cada grupo no importa.</p>
     <div class="m3-card-pool" role="group" aria-label="Tarjetas para el diagrama">${tarjetas}</div>
     <div class="m3-slots-area">${grupos}</div>
@@ -3671,7 +3751,7 @@ function renderizarTextoM3() {
     ["terminacion", "Menciona la terminación de la palabra."]
   ].map(([clave, etiqueta]) => `<li data-manual-check="${clave}" aria-checked="${revision[clave]}">${revision[clave] ? "✓" : "○"} ${etiqueta}</li>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-writing-card">
-    ${m3CabeceraMarkup("D) Texto instructivo · escribe tu propio método.", 0, 1)}
+    ${m3CabeceraMarkup("D · Tu texto", 0, 1)}
     <div class="m3-writing-layout">
       <div class="m3-writing-editor">
         <label class="m3-step" for="m3-manual-text">Explícale a un compañero de primero cómo saber si una palabra lleva tilde.</label>
@@ -3726,7 +3806,7 @@ function renderizarPruebaM3() {
   const clases = CLASES.map((clase) => `<button class="button button-primary" type="button" data-m3-test-class="${escaparHTML(clase)}" aria-pressed="${state.m3Clase === clase}">${escaparHTML(claseBonita(clase))}</button>`).join("");
   const tilde = [true, false].map((valor) => `<button class="button button-primary" type="button" data-m3-test-tilde="${valor}" aria-pressed="${state.m3Tilde === valor}">${valor ? "Sí lleva tilde" : "No lleva tilde"}</button>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card">
-    ${m3CabeceraMarkup("E) Prueba de tu método · úsalo con palabras nuevas.", state.m3Indice, m3PruebaIdsActuales.length)}
+    ${m3CabeceraMarkup("E · Prueba", state.m3Indice, m3PruebaIdsActuales.length)}
     <div class="m3-test-layout">
       <p class="m3-step">Aplica los pasos que explicaste. Tu texto sigue visible para consultarlo.</p>
       <aside class="m3-method-panel"><strong>Tu método</strong><p>${escaparHTML(texto)}</p></aside>
@@ -3783,7 +3863,15 @@ function comprobarPruebaM3() {
       : state.m3Tilde === palabra.lleva_tilde
         ? "La decisión sobre la tilde está bien; revisa la clase."
         : "Revisa tanto la clase como la decisión sobre la tilde.";
-    m3MostrarFeedback("error_leve", `${explicarReglaTildacion(palabra, false)} ${parteCorrecta} Una parte correcta se queda marcada; ajusta solo la otra.`);
+    // Antes aquí se anteponía explicarReglaTildacion(), que decía la
+    // palabra con tilde, su clase y su terminación (caso "brújula").
+    // Ahora solo se dice qué parte está bien y se da una pista socrática.
+    const consejo = state.m3Clase === palabra.clase
+      ? "Con esa clase, mira la última letra y revisa la regla de tu manual."
+      : state.m3Tilde === palabra.lleva_tilde
+        ? "Pronuncia la palabra despacio y cuenta desde el final: ¿dónde cae la fuerza?"
+        : "Primero escucha dónde cae la fuerza y cuenta desde el final; después mira la última letra.";
+    m3MostrarFeedback("error_leve", `${parteCorrecta} ${consejo} Una parte correcta se queda marcada; ajusta solo la otra.`);
     return;
   }
   state.m3Resuelta = true;
@@ -3841,13 +3929,28 @@ function sentidoPorClaseM4(clase) {
 }
 
 function explicarErrorDecisionM4(par, formaElegida) {
-  const elegida = formaM4(par, formaElegida);
-  const correcta = formaM4(par, par.correcta);
-  return `«${elegida.forma}» es ${claseBonita(elegida.clase)}: la fuerza cae en la ${posicionTonica(elegida)}; en estos pares suele referirse a ${sentidoPorClaseM4(elegida.clase)}. La frase necesita hablar de ${sentidoPorClaseM4(correcta.clase)}: ${par.pistaSentido} Relee el contexto y prueba otra forma.`;
+  // Solo se nombra la forma que eligió el estudiante. No se dice su
+  // clase, ni dónde cae su fuerza, ni el sentido que necesita la frase,
+  // ni cuál es la forma correcta: eso lo decide él releyendo el contexto.
+  return `Probaste con «${formaElegida}». Relee la frase completa: ¿quién hace la acción y cuándo ocurre? ¿esa forma encaja con ese momento o necesitas otra?`;
 }
 
-function explicarErrorReglaM4(target) {
-  return `${explicarReglaTildacion(palabraCorregidaM4(target))} Revisa cuál de tus dos decisiones no coincide y vuelve a probar.`;
+function explicarErrorReglaM4(target, tildeElegida = null, reglaElegida = "") {
+  // Caso de la captura de "arbol": antes se decía «árbol», su separación,
+  // su clase y su terminación. Ahora solo se habla de las decisiones que
+  // tomó el estudiante, sin nombrar la palabra con tilde ni la regla correcta.
+  if (target && tildeElegida !== null && reglaElegida) {
+    const palabra = palabraCorregidaM4(target);
+    const tildeMal = tildeElegida !== target.lleva_tilde;
+    const reglaMal = reglaElegida !== reglaM4(palabra);
+    if (tildeMal && !reglaMal) {
+      return `Elegiste «${tildeElegida ? "sí lleva tilde" : "no lleva tilde"}». Pronuncia la palabra despacio y mira su última letra: ¿esa decisión encaja con la regla que marcaste?`;
+    }
+    if (reglaMal && !tildeMal) {
+      return "La decisión sobre la tilde está bien; revisa la regla que elegiste. ¿esa regla habla de la clase y la terminación de esta palabra?";
+    }
+  }
+  return "Revisa tus dos decisiones por separado: primero escucha dónde cae la fuerza en la palabra que elegiste, luego mira su última letra. ¿coinciden con la regla que marcaste? Vuelve a probar.";
 }
 
 function reglaM4(palabra) {
@@ -3974,7 +4077,12 @@ function listaErroresTextoM4() {
 }
 
 function erroresPracticaTextoM4() {
-  return listaErroresTextoM4().slice(0, state.modoBreve ? 2 : 3);
+  // Siempre las 3, también en versión breve: antes el modo breve
+  // recortaba a 2 y la tercera palabra (música) aparecía ya
+  // corregida en la noticia, como si el ejercicio estuviera roto.
+  // Con solo 4 oraciones no hay nada que recortar aquí; el modo
+  // breve sigue acortando M1, M3 y M4-A.
+  return listaErroresTextoM4().slice(0, 3);
 }
 
 function contarErroresPracticaReparadosM4() {
@@ -4013,7 +4121,7 @@ function panelCorreccionM4() {
       <h2>${pendientes ? "Elige una palabra para revisar" : "¡Noticia revisada!"}</h2>
       <p>${pendientes
       ? "Toca una palabra marcada y decide si lleva tilde y qué regla explica el caso."
-      : "Ya revisaste las tres palabras seleccionadas. Las palabras subrayadas en verde ya estaban bien desde el inicio."}</p>
+      : "Ya revisaste las tres palabras seleccionadas. La palabra subrayada en verde ya estaba bien desde el inicio."}</p>
     </aside>`;
   }
   const tildeOpciones = [
@@ -4043,7 +4151,7 @@ function renderizarCorreccionTextoM4() {
       erroresPracticaTextoM4().length,
       `${contarErroresPracticaReparadosM4()} / ${erroresPracticaTextoM4().length} corregidas`
     )}
-    <p class="m4-intro">Revisa ${erroresPracticaTextoM4().length} palabras marcadas. Las otras dos palabras destacadas ya están correctas y no debes tocarlas.</p>
+    <p class="m4-intro">Revisa ${erroresPracticaTextoM4().length} palabras marcadas. La otra palabra destacada ya está correcta y no debes tocarla.</p>
     <p class="m4-progress">Corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length}</p>
     <div class="m4-news-layout">
       ${renderizarNoticiaM4()}
@@ -4266,7 +4374,9 @@ function pistaActualM4() {
   if (!target) return "Vuelve a leer la frase con atención.";
   if (state.m4Pista === 1) return "Lee el contexto y pronuncia la palabra despacio.";
   if (state.m4Pista === 2) return obtenerPista({ clase: target.clase }, 2);
-  return `La sílaba que suena con más fuerza es «${target.silabas[target.tonica]}».`;
+  // La pista 3 antes nombraba la sílaba tónica con tilde. Ahora solo
+  // pide pronunciar sílaba por sílaba; la respuesta llega solo al revelar.
+  return "Pronuncia la palabra sílaba por sílaba y quédate con la que suena más fuerte; luego mira solo su última letra.";
 }
 
 function abrirPistaM4(explicacion = "") {
@@ -4331,7 +4441,7 @@ function comprobarCorreccionTextoM4() {
       avanzarCorreccionTextoM4, "Siguiente palabra →", "ok");
     return;
   }
-  const explicacion = explicarErrorReglaM4(target);
+  const explicacion = explicarErrorReglaM4(target, state.m4SeleccionTilde, state.m4Regla);
   registrarErrorM4(target);
   state.m4SeleccionTilde = null;
   state.m4Regla = "";
@@ -4763,11 +4873,7 @@ function renderizarBorradorM5() {
     <div class="m5-layout">
       ${markupFormularioM5()}
       <div class="m5-fields">
-        <section class="m5-panel"><h2>Checklist de tildación en vivo</h2>
-          <p>Incluye palabras de estas clases. Escribe cada una con la tilde correcta cuando corresponda.</p>
-          <div id="m5-counters">${markupRequisitosNotaM5()}</div>
-          <p class="m5-privacy" id="m5-privacy">Si está configurada la revisión en línea, se envía el borrador completo a Gemini y, si falla, también a Groq. Si no está disponible, se usa el banco local.</p>
-        </section>
+        
         ${markupChecklistM5()}
       </div>
     </div>
@@ -4919,7 +5025,12 @@ function responderTonicaM5(indice) {
   if (indice === candidata.tonica) {
     state.m5Tonica = indice;
     state.m5Paso = "terminacion";
-    state.m5Feedback = `¡Eso es! La fuerza cae en «${candidata.silabas[indice]}»; la palabra es ${candidata.clase}. Ahora mira su última letra.`;
+    // Antes aquí se nombraba la clase, y eso adelantaba la decisión
+    // de tilde (p. ej., esdrújula = siempre lleva tilde). Ahora solo
+    // se confirma la sílaba que ya acertó.
+    // Sin tilde: con tilde le adelantaba al estudiante que la palabra
+    // lleva tilde, que es la decisión del paso 3, no la de este paso.
+    state.m5Feedback = `¡Eso es! La fuerza cae en «${sinTildes(candidata.silabas[indice])}». Ahora mira su última letra.`;
   } else {
     establecerError(candidata);
     state.m5Feedback = "Casi. Pronuncia la palabra despacio y compara qué sílaba suena con más fuerza; vuelve a intentarlo.";
@@ -4932,7 +5043,10 @@ function responderTerminacionM5(respuesta) {
   if (respuesta === terminoPalabraM5(candidata)) {
     state.m5Terminacion = respuesta;
     state.m5Paso = "tilde";
-    state.m5Feedback = `Correcto: termina en ${respuesta}. ${explicarReglaNotaM5(candidata)}`;
+    // Antes aquí se añadía explicarReglaNotaM5(), que decía la clase y
+    // si lleva tilde, entregando el paso 3 antes de decidirlo. Ahora
+    // solo se confirma la terminación que ya acertó.
+    state.m5Feedback = `Correcto: termina en ${respuesta}. Ahora, con esa sílaba y esa terminación, ¿lleva tilde?`;
   } else {
     establecerError(candidata);
     state.m5Feedback = "Mira la última letra de la palabra, no la última sílaba. Identifica si termina en vocal, n, s u otra consonante.";
@@ -5127,9 +5241,7 @@ function renderizarRevisionM5() {
       </section>
       <aside class="m5-fields m5-review-sidebar">
         ${markupChecklistM5()}
-        <section class="m5-panel m5-requirements"><h2>Requisitos de tildación</h2><p id="m5-line-count" class="m5-line-count"></p><div id="m5-counters">${markupRequisitosNotaM5()}</div>
-          <p>El banco no reconoce todas las palabras y puede equivocarse. Tú decides.</p>
-        </section>
+       
       </aside>
     </div>
   </section>`;
@@ -5191,7 +5303,7 @@ function renderizarPublicacionM5() {
   const nota = perfil?.textos?.notaPublicada;
   stage.innerHTML = `<section class="mission-card sticker m5-card">
     ${m5CabeceraMarkup("Nota publicada en la edición escolar.")}
-    <p class="m5-review-status">¡Publicada! Esta app guarda la nota en este navegador; no la publica en internet.</p>
+
     ${markupNotaPublicadaM5(nota)}
     <div class="button-row">
       <button class="button button-primary" id="m5-print" type="button">Imprimir o guardar como PDF</button>
