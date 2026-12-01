@@ -377,9 +377,18 @@ function instalarAjustesEscritorio() {
     }
     .m3-steps-done {
       margin: 0;
-      font-size: .92rem;
+      padding: .5rem .65rem;
+      border: 2px solid var(--ink);
+      border-radius: .7rem;
+      background: var(--white);
+      font-size: .95rem;
       font-weight: 800;
-      color: #155c51;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .m3-steps-done .m3-steps-done-check {
+      color: var(--ok);
+      font-size: 1.05rem;
     }
     .m3-choices, .m3-syllables {
       display: grid;
@@ -393,6 +402,10 @@ function instalarAjustesEscritorio() {
       min-width: 0;
       min-height: 2.8rem;
       padding: .45rem;
+      /* Opciones = turquesa (sistema de color): el botón principal
+         oscuro es solo para navegación; sin esto las opciones de M3
+         (sílabas, terminación, clase, tilde) salían oscuras. */
+      background: var(--turquoise);
     }
     .m3-choices .button[aria-pressed="true"], .m3-card .button[aria-pressed="true"] {
       background: var(--yellow);
@@ -417,8 +430,34 @@ function instalarAjustesEscritorio() {
       font-weight: 900;
       text-align: center;
     }
-    .m3-result.is-yes { background: var(--bad-soft); color: #8a2318; }
-    .m3-result.is-no { background: var(--ok-soft); color: #0f5a39; }
+    .m3-result.is-yes { background: var(--bad-soft); color: #8f1d1d; }
+    .m3-result.is-no { background: var(--ok-soft); color: #0a5c36; }
+    /* La explicación del resultado (explicaTilde) salía como texto
+       plano fuera de todo cuadro: ahora es un cuadro "Por qué"
+       dentro de la tarjeta, con el color del resultado. */
+    .m3-result-why {
+      display: grid;
+      gap: .1rem;
+      margin-top: .5rem;
+      padding: .6rem .75rem;
+      border: 2px solid var(--ink);
+      border-left-width: .45rem;
+      border-radius: .7rem;
+      background: var(--white);
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .m3-result-why.is-yes { border-left-color: var(--bad); }
+    .m3-result-why.is-no { border-left-color: var(--ok); }
+    .m3-result-why strong {
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .m3-result-why.is-yes strong { color: #8f1d1d; }
+    .m3-result-why.is-no strong { color: #0a5c36; }
     .m3-builder { display: grid; gap: .6rem; }
     .m3-slot-group { margin: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; }
     /* Estilo 6 (segunda revisión): la leyenda quedaba cortada por el
@@ -439,13 +478,13 @@ function instalarAjustesEscritorio() {
       cursor: pointer;
     }
     .m3-slot.is-filled { border-style: solid; background: var(--white); }
-    .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; }
+    .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3d2b9e; outline-offset: 2px; }
     .m3-card-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem; }
     .m3-card-token { min-height: 2.45rem; padding: .35rem; font-size: .78rem; line-height: 1.15; background: var(--turquoise); /* Estilo 6: evita la "s" huérfana en la tarjeta de grave. */ hyphens: auto; }
     .m3-card-token.is-placed { opacity: .48; }
     .m3-checklist { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
     .m3-checklist li { padding: .25rem .4rem; border-radius: .5rem; background: var(--paper-deep); font-weight: 800; }
-    .m3-checklist li[aria-checked="true"] { background: var(--ok-soft); color: #0f5a39; }
+    .m3-checklist li[aria-checked="true"] { background: var(--ok-soft); color: #0a5c36; }
     .m3-textarea { width: 100%; min-height: 9rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
     .mission-card.m3-writing-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .45rem; margin-bottom: 0; padding: .7rem .7rem .3rem; }
     .m3-writing-card > * { grid-column: 1 / -1; min-width: 0; }
@@ -469,7 +508,7 @@ function instalarAjustesEscritorio() {
     .m3-method-panel { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
     .m3-method-panel p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .m3-class-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
-    .m3-class-grid .button { min-width: 0; padding: .4rem; font-size: .86rem; }
+    .m3-class-grid .button { min-width: 0; padding: .4rem; font-size: .86rem; background: var(--turquoise); }
     @media (min-width: 700px) {
       .m3-card { padding: .85rem 1rem; }
       .m3-builder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
@@ -507,7 +546,7 @@ function instalarAjustesEscritorio() {
       .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; background: var(--turquoise); }
       /* P5: la forma errónea ya probada en M4-A queda marcada en rojo
          (como las opciones erróneas de M2), no se borra sin más. */
-      .m4-options .button[data-state="wrong"] { border-color: var(--bad); background: var(--bad-soft); color: #8a2318; }
+      .m4-options .button[data-state="wrong"] { border-color: var(--bad); background: var(--bad-soft); color: #8f1d1d; }
       .m4-tilde-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .m4-hint-note { margin: .45rem 0 0; padding: .5rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 800; }
       .m4-form-analysis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .65rem; }
@@ -533,7 +572,7 @@ function instalarAjustesEscritorio() {
         outline-offset: 2px;
       }
       .m4-word-error[data-fixed="true"] { background: var(--ok-soft); text-decoration: none; }
-      .m4-word-protected { font-weight: 900; text-decoration: underline dashed #16815a; text-decoration-thickness: 2px; text-underline-offset: .22em; background: var(--ok-soft); padding: 0 .15rem; border-radius: .25rem; }
+      .m4-word-protected { font-weight: 900; text-decoration: underline dashed #007a52; text-decoration-thickness: 2px; text-underline-offset: .22em; background: var(--ok-soft); padding: 0 .15rem; border-radius: .25rem; }
       .m4-empty-panel { display: grid; min-height: 100%; align-content: center; padding: 1rem; border: 2px dashed var(--ink); border-radius: .8rem; background: var(--hint-soft); text-align: center; }
       .m4-empty-panel p { margin: .25rem 0; }
       .m4-selected-word { margin: 0; font-size: 1.6rem; font-weight: 900; text-align: center; }
@@ -581,17 +620,17 @@ function instalarAjustesEscritorio() {
       .m5-counter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .55rem 0; }
       .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
       .m5-counter.is-met { background: var(--ok-soft); }
-      .m5-line-count { color: var(--muted); font-size: .85rem; font-weight: 900; }
+      .m5-line-count { margin: .4rem 0 0; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--white); color: var(--ink); font-size: .95rem; font-weight: 900; line-height: 1.4; }
       .m5-privacy { padding: .5rem .65rem; border-radius: .65rem; background: var(--hint-soft); font-size: .85rem; font-weight: 800; }
       .m5-checklist { display: grid; gap: .35rem; margin: .5rem 0 0; padding: 0; list-style: none; }
       .m5-checklist label { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem .5rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); font-weight: 800; }
-      .m5-checklist input { width: 1.2rem; height: 1.2rem; min-height: 1.2rem; flex: 0 0 auto; padding: 0; border: 0; background: transparent; accent-color: #16815a; }
+      .m5-checklist input { width: 1.2rem; height: 1.2rem; min-height: 1.2rem; flex: 0 0 auto; padding: 0; border: 0; background: transparent; accent-color: #007a52; }
       .m5-review-status { padding: .55rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 900; }
-      .m5-review-sidebar > .m5-panel { border-color: #b6ad98; border-radius: .75rem; background: #fffaf0; }
+      .m5-review-sidebar > .m5-panel { border-color: #c9b995; border-radius: .75rem; background: #fffaf0; }
       .m5-review-sidebar > .m5-panel h2 { font-family: var(--body); font-size: .95rem; font-weight: 900; }
       .m5-review-sidebar > fieldset.m5-panel { min-width: 0; padding-top: .35rem; }
       .m5-review-sidebar > fieldset.m5-panel legend { padding: 0 .3rem; font-size: .95rem; font-weight: 900; }
-      .m5-review-sidebar .m5-checklist label { border-color: #d7cebb; background: var(--white); }
+      .m5-review-sidebar .m5-checklist label { border-color: #e0d3b3; background: var(--white); }
       .m5-review-sidebar .m5-line-count { color: var(--muted); line-height: 1.35; }
       .m5-review-sidebar > .m5-panel > p:last-child { color: var(--muted); font-size: .8rem; line-height: 1.4; }
       .m5-finding-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; margin: .4rem 0; }
@@ -614,8 +653,8 @@ function instalarAjustesEscritorio() {
       .m5-evidence-legend { margin: 0 0 .25rem; color: var(--muted); font-size: .84rem; font-weight: 800; }
       .m5-evidence > .m5-review-status { margin: .2rem 0; padding: .3rem .4rem; font-size: .85rem; line-height: 1.25; }
       .m5-evidence-mark { padding: 0 .12em; border-radius: .2em; color: var(--ink); font-weight: 900; }
-      mark.m5-evidence-mark { background: var(--ok-soft); box-shadow: inset 0 -2px 0 #16815a; }
-      mark.m5-evidence-mark.is-pending { background: var(--bad-soft); box-shadow: inset 0 -2px 0 #a52c22; }
+      mark.m5-evidence-mark { background: var(--ok-soft); box-shadow: inset 0 -2px 0 #007a52; }
+      mark.m5-evidence-mark.is-pending { background: var(--bad-soft); box-shadow: inset 0 -2px 0 #8f1d1d; }
       mark.m5-evidence-mark.is-ignored { background: var(--paper-deep); box-shadow: inset 0 -2px 0 var(--muted); }
       .m5-evidence-list { display: flex; flex-wrap: wrap; gap: .25rem; margin: .3rem 0 0; padding: 0; list-style: none; }
       .m5-evidence-list li { padding: .15rem .3rem; border-radius: .45rem; background: var(--ok-soft); font-size: .84rem; line-height: 1.2; }
@@ -632,12 +671,12 @@ function instalarAjustesEscritorio() {
          máximo y quedan centrados en su celda. */
       .m5-step-options .button { width: 100%; max-width: 20rem; margin-left: auto; margin-right: auto; background: var(--turquoise); }
       .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
-      .m5-step-feedback.is-good { color: #155c51; }
-      .m5-step-feedback.is-try { color: #8d291f; }
+      .m5-step-feedback.is-good { color: #007a6e; }
+      .m5-step-feedback.is-try { color: #8f1d1d; }
       .m5-word-actions { margin-top: .25rem; }
-      .m5-ignore-link { padding: .2rem 0; border: 0; background: transparent; color: #4d4955; font-size: .82rem; font-weight: 900; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
-      .m5-ignore-link:hover { color: #1e1b24; }
-      .m5-ignore-link:focus-visible { outline: 3px solid #3b2a8c; outline-offset: 2px; border-radius: .2rem; }
+      .m5-ignore-link { padding: .2rem 0; border: 0; background: transparent; color: #5a5470; font-size: .82rem; font-weight: 900; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+      .m5-ignore-link:hover { color: #1d1730; }
+      .m5-ignore-link:focus-visible { outline: 3px solid #3d2b9e; outline-offset: 2px; border-radius: .2rem; }
       .m5-note-paper { padding: clamp(.8rem, 2vw, 1.5rem); border: 3px double var(--ink); background: var(--white); box-shadow: var(--shadow-sm); }
       .m5-note-masthead { display: flex; justify-content: space-between; gap: .75rem; padding-bottom: .5rem; border-bottom: 3px double var(--ink); font-size: .82rem; font-weight: 900; }
       .m5-note-paper h2 { margin: .8rem 0 .4rem; font-family: var(--display); font-size: clamp(1.35rem, 3vw, 2rem); }
@@ -652,6 +691,9 @@ function instalarAjustesEscritorio() {
       .report-bar-row:nth-child(3) .report-bar-fill { background: var(--violet); }
       .report-bar-row:nth-child(4) .report-bar-fill { background: var(--yellow); }
       .m5-practice { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+      .m5-practice-done { text-align: center; }
+      .m5-practice-done .m5-practice-words { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .6rem 0 .2rem; }
+      .m5-practice-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--ok-soft); color: #0a5c36; font-weight: 900; }
       .m5-practice-word { margin: .25rem 0; font-size: 1.5rem; font-weight: 900; text-align: center; }
       /* Sin tope ni barra interna: con 15rem el pie "LA TILDE ★" quedaba
          cortado hasta desplazar la nota; la página del informe ya
@@ -695,7 +737,7 @@ function instalarAjustesEscritorio() {
         .m5-layout > .m5-panel > div > input,
         .m5-layout > .m5-panel .m5-recipient-purpose select { min-height: 2.35rem; padding: .3rem .45rem; }
         .m5-layout > .m5-panel .m5-recipient-purpose { gap: .35rem; }
-        .m5-layout > .m5-panel .m5-line-count { margin: .15rem 0 0; font-size: .72rem; }
+        .m5-layout > .m5-panel .m5-line-count { margin: .4rem 0 0; font-size: .85rem; }
         .m5-review-layout { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .75fr); align-items: stretch; gap: .75rem; }
         .m5-review-layout > aside { grid-template-columns: minmax(0, 1fr); align-items: start; gap: .6rem; }
         .m5-review-layout > aside .m5-panel { padding: .7rem; }
@@ -723,7 +765,7 @@ function instalarAjustesEscritorio() {
         body * { visibility: hidden !important; }
         #stage-content .m5-note-paper, #stage-content .m5-note-paper * { visibility: visible !important; }
         #stage-content .m5-note-paper { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; border: 0; box-shadow: none; }
-        .m5-note-paper { border-color: #222; box-shadow: none; }
+        .m5-note-paper { border-color: #1d1730; box-shadow: none; }
       }
       @media (max-width: 480px) {
       .m3-card { padding: .65rem; gap: .4rem; }
@@ -1073,7 +1115,7 @@ function instalarAjustesEscritorio() {
         padding: .35rem !important;
         border-radius: .65rem !important;
         background: var(--paper) !important;
-        box-shadow: 0 -3px 0 rgba(30, 27, 36, .12) !important;
+        box-shadow: 0 -3px 0 rgba(29, 23, 48, .12) !important;
       }
       #action-bar:not(:has(#secondary-action:not([hidden]))) {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -1082,6 +1124,22 @@ function instalarAjustesEscritorio() {
         min-height: 3rem !important;
         padding: .45rem .8rem !important;
         font-size: 1rem !important;
+      }
+      /* Informe: "Portada" flota en la esquina inferior derecha (lo
+         mismo que la regla base, pero con !important para ganarle al
+         sticky del escritorio). */
+      .stage:has(.mission-end[data-screen="report"]) > #action-bar {
+        position: fixed !important;
+        left: auto !important;
+        right: 1rem !important;
+        bottom: 1rem !important;
+        width: auto !important;
+        grid-template-columns: auto !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        z-index: 30 !important;
       }
       /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
          Antes era un elemento en flujo bajo la tarjeta: al abrirse
@@ -1691,7 +1749,7 @@ function instalarAjustesEscritorio() {
       }
       .m5-card .m5-review-sidebar .m5-line-count,
       .m5-card .m5-review-sidebar .m5-panel > p {
-        font-size: .85rem !important;
+        font-size: .9rem !important;
         line-height: 1.25 !important;
       }
       .m5-card .m5-review-sidebar > .m5-requirements > p:last-child {
@@ -1778,7 +1836,7 @@ function instalarAjustesEscritorio() {
         padding: .2rem .4rem !important;
         font-size: .78rem !important;
         line-height: 1.1 !important;
-        box-shadow: 0 1px 0 rgba(30, 27, 36, .12);
+        box-shadow: 0 1px 0 rgba(29, 23, 48, .12);
       }
       .m5-card .m5-review-layout .m5-token {
         padding: .12rem .35rem !important;
@@ -2177,7 +2235,7 @@ function instalarAjustesEscritorio() {
         padding: .2rem .4rem !important;
         font-size: .78rem !important;
         line-height: 1.1 !important;
-        box-shadow: 0 1px 0 rgba(30, 27, 36, .12);
+        box-shadow: 0 1px 0 rgba(29, 23, 48, .12);
       }
       .m5-card .m5-review-layout .m5-token {
         padding: .12rem .35rem !important;
@@ -2223,8 +2281,8 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-sidebar .m5-panel > p,
       .m5-card .m5-review-sidebar .m5-line-count {
         margin: .2rem 0 !important;
-        font-size: .78rem !important;
-        line-height: 1.2 !important;
+        font-size: .9rem !important;
+        line-height: 1.3 !important;
       }
       .m5-card .m5-review-sidebar .m5-counter-grid {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -2690,7 +2748,7 @@ function Reaccion(tipo, mensaje, explicacion) {
     <section class="reaction" aria-live="polite">
       <div class="reaction-art">
         <svg viewBox="0 0 80 80" role="img" aria-label="${alt}">
-          <circle cx="40" cy="40" r="34" fill="#fffdf7" stroke="#1e1b24" stroke-width="3"></circle>
+          <circle cx="40" cy="40" r="34" fill="#fffdf7" stroke="#1d1730" stroke-width="3"></circle>
           <text x="40" y="52" text-anchor="middle" font-size="38" aria-hidden="true">${emoji}</text>
         </svg>
       </div>
@@ -2707,7 +2765,7 @@ function retroalimentacion(tipo, explicacion) {
 
 function iniciarConfeti() {
   if (state.reduceMotion) return;
-  const colores = ["#ffd447", "#ff7468", "#54d6ca", "#b9a2ff"];
+  const colores = ["#ffd60a", "#ff5d5d", "#00b3a6", "#6a4dff"];
   for (let i = 0; i < 18; i += 1) {
     const pieza = document.createElement("span");
     pieza.className = `confetti-piece ${i % 3 === 0 ? "circle" : i % 3 === 1 ? "strip" : ""}`;
@@ -2913,17 +2971,20 @@ function enfocarTitulo() {
 
 function terminarRender(pantalla, opciones = {}) {
   const cambio = pantallaRenderizada !== pantalla;
-  if (cambio) {
-    pantallaRenderizada = pantalla;
-    if (opciones.entering !== false) {
-      const card = stage.querySelector(".mission-card, .mission-end, .welcome-card");
-      if (card && !state.reduceMotion) {
-        card.classList.add("is-entering");
-        card.addEventListener("animationend", () => card.classList.remove("is-entering"), { once: true });
-      }
+  if (cambio) pantallaRenderizada = pantalla;
+  if (opciones.entering !== false) {
+    const card = stage.querySelector(".mission-card, .mission-end, .welcome-card");
+    if (card && !state.reduceMotion) {
+      // Cambio de pantalla/paso/palabra: pop; mismo contenido que se
+      // vuelve a dibujar (construcción, borrador, informe): fundido
+      // suave con button-enter, que ya existía. Antes esos redibujos
+      // aparecían de golpe, como un parpadeo.
+      const claseEntrada = cambio ? "is-entering" : "is-entering-soft";
+      card.classList.add(claseEntrada);
+      card.addEventListener("animationend", () => card.classList.remove(claseEntrada), { once: true });
     }
-    if (opciones.focusTitle !== false) enfocarTitulo();
   }
+  if (cambio && opciones.focusTitle !== false) enfocarTitulo();
 }
 
 function transicionarRender(callback) {
@@ -3589,19 +3650,13 @@ function m3CabeceraMarkup(seccion, indice, total) {
   // larga con la explicación de la fase se quitó porque distraía y
   // alargaba la cabecera; "Manual de estilo" es el nombre de la
   // misión 3 y el semáforo es su actividad.
-  // Las secciones A–D son práctica y no suman puntos (solo la prueba E
-  // suma, +10 por palabra): se dice en la cabecera para que el puntaje
-  // quieto no se lea como un error de la app.
-  const notaPractica = seccion.startsWith("E")
-    ? ""
-    : `<p class="helper-note">Práctica sin puntos: el semáforo se aprende aquí; la prueba E suma +10 por palabra.</p>`;
   return `<header class="mission-heading">
     <div>
       <p class="kicker">Misión 3 · ${escaparHTML(seccion)}</p>
       <h1 tabindex="-1">Semáforo de la tilde</h1>
     </div>
     <span class="page-sticker">${indice < 0 ? `${total} palabras` : `${indice + 1} / ${total}`}</span>
-  </header>${notaPractica}`;
+  </header>`;
 }
 
 function m4CabeceraMarkup(tituloFase, indice, total, contador = `${indice + 1} / ${total}`) {
@@ -3661,7 +3716,7 @@ function renderizarGuiadoM3() {
          <p class="m3-step">3. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`
       : `<p class="m3-step">4. Resultado del semáforo</p>
          <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
-         <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
+         <div class="m3-result-why ${palabra.lleva_tilde ? "is-yes" : "is-no"}"><strong>Por qué</strong><span>${escaparHTML(explicaTilde(palabra))}</span></div>`;
   stage.innerHTML = `<section class="mission-card sticker m3-card">
     ${m3CabeceraMarkup("A · Guiado", state.m3Indice, m3GuiadoIdsActuales.length)}
     <div class="m3-word"><small>PALABRA DEL BANCO</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
@@ -3750,7 +3805,7 @@ function renderizarHuecosM3() {
   if (state.m3Paso > 2) pasosHechos.push(`3. Termina en «${palabra.termina}»`);
   if (state.m3Paso > 3) pasosHechos.push(`4. ${palabra.lleva_tilde ? "Lleva" : "No lleva"} tilde`);
   const resumenPasos = pasosHechos.length
-    ? `<p class="m3-steps-done">✓ ${pasosHechos.join(" · ")}</p>`
+    ? `<p class="m3-steps-done"><span class="m3-steps-done-check">✓</span> ${pasosHechos.join(" · ")}</p>`
     : "";
   let pasoMarkup = "";
   if (state.m3Paso === 0) {
@@ -3768,7 +3823,7 @@ function renderizarHuecosM3() {
     pasoMarkup = `<p class="m3-step">5. Semáforo completo</p>
       <div class="m3-count">Contando desde el final: ${escaparHTML(m3Posicion(palabra))}.</div>
       <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
-      <p class="helper-note">${escaparHTML(explicaTilde(palabra))}</p>`;
+      <div class="m3-result-why ${palabra.lleva_tilde ? "is-yes" : "is-no"}"><strong>Por qué</strong><span>${escaparHTML(explicaTilde(palabra))}</span></div>`;
   }
   stage.innerHTML = `<section class="mission-card sticker m3-card">
     ${m3CabeceraMarkup("B · Con huecos", state.m3Indice, m3HuecosIdsActuales.length)}
@@ -5070,7 +5125,7 @@ function markupChecklistM5() {
       <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
-    <p class="m5-line-count">Marca ambas cuando hayas comprobado que la nota se entiende y cumple su propósito. Sin las dos marcas, «Publicar nota» no se activa.</p>
+    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo, una aguda, una grave y una esdrújula con tilde, y estas dos marcas.</p>
   </fieldset>`;
 }
 
@@ -5133,7 +5188,7 @@ function actualizarContadoresM5() {
     const avisoClases = faltantes.length
       ? ` · Te falta: ${faltantes.length > 1 ? `${faltantes.slice(0, -1).join(", ")} y ${faltantes[faltantes.length - 1]}` : faltantes[0]}`
       : " · Clases listas: aguda, grave y esdrújula";
-    contadorPalabras.textContent = `${cantidad} de 25 palabras como mínimo · ${notaBaseLista() ? "Extensión lista" : "Completa el título y las decisiones para continuar"}${avisoClases}`;
+    contadorPalabras.textContent = `${cantidad} / 25 palabras${cantidad >= 25 ? " ✓ mínimo cumplido" : ` · te faltan ${25 - cantidad}`} · ${notaBaseLista() ? "Lista para revisar" : "Completa el título, el destinatario y el propósito"}${avisoClases}`;
   }
 }
 
@@ -5514,10 +5569,14 @@ function renderizarRevisionM5() {
   // silencio y no se sabía si ya se podía publicar. "Coral" son los
   // hallazgos pendientes de decidir.
   const pendientesM5 = state.m5Hallazgos.filter((item) => item.estado === "pendiente").length;
+  const palabrasM5 = contarPalabrasCuerpoM5();
+  const avisoPalabrasM5 = palabrasM5 < 25
+    ? ` Te faltan ${25 - palabrasM5} ${25 - palabrasM5 === 1 ? "palabra" : "palabras"} para llegar a las 25 mínimas.`
+    : "";
   const mensajeRevisionM5 = state.m5Fase === "revisar"
     ? `<p class="m5-review-status">${pendientesM5
-      ? `Revisión terminada: tienes ${pendientesM5} ${pendientesM5 === 1 ? "palabra" : "palabras"} en coral para revisar antes de publicar.`
-      : "Revisión terminada: no hay palabras en coral. Revisa las verdes, marca las dos casillas y publica tu nota."}</p>`
+      ? `Revisión terminada: tienes ${pendientesM5} ${pendientesM5 === 1 ? "palabra" : "palabras"} en coral para revisar antes de publicar.${avisoPalabrasM5}`
+      : `Revisión terminada: no hay palabras en coral. Revisa las verdes, marca las dos casillas y publica tu nota.${avisoPalabrasM5}`}</p>`
     : "";
   stage.innerHTML = `<section class="mission-card sticker m5-card m5-review-card">
     ${m5CabeceraMarkup("El corrector pregunta; tú decides y editas.")}
@@ -5731,7 +5790,13 @@ function markupMiniPracticaInforme() {
   const palabras = palabrasParaPracticarM5();
   const palabra = palabras[state.m5PracticaIndice];
   if (!palabra) {
-    return `<section class="m5-practice"><h3>Mini práctica completada</h3><p>¡Tres toques editoriales listos!</p></section>`;
+    const hechas = palabrasParaPracticarM5();
+    return `<section class="m5-practice m5-practice-done">
+      <p class="kicker">Mini práctica · 3 de 3</p>
+      <h3>¡Mini práctica completada!</h3>
+      <p>¡Tres toques editoriales listos! Estas son las palabras que repasaste:</p>
+      <p class="m5-practice-words">${hechas.map((entrada) => `<span class="m5-practice-chip">✓ ${escaparHTML(entrada.palabra)}</span>`).join("")}</p>
+    </section>`;
   }
   return `<section class="m5-practice">
     <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
