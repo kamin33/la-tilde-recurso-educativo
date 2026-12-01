@@ -409,6 +409,7 @@ function instalarAjustesEscritorio() {
     }
     .m3-choices .button[aria-pressed="true"], .m3-card .button[aria-pressed="true"] {
       background: var(--yellow);
+      color: var(--ink);
       /* El botón principal ya es amarillo: sin borde, lo pulsado no
          se distinguía de lo no pulsado. */
       outline: 3px solid var(--ink);
@@ -568,6 +569,7 @@ function instalarAjustesEscritorio() {
       .m4-options .button[aria-pressed="true"], .m4-tilde-options .button[aria-pressed="true"], .m4-rules .button[aria-pressed="true"] {
         /* Sistema de colores: la selección es amarilla. */
         background: var(--yellow);
+        color: var(--ink);
         outline: 3px solid var(--ink);
         outline-offset: 2px;
       }
@@ -5116,19 +5118,70 @@ function contarPalabrasCuerpoM5() {
   return state.m5Cuerpo.match(/\p{L}+/gu)?.length || 0;
 }
 
+/* Duodécima tanda (2026-12-01): clasificar por la tilde escrita las
+   palabras que NO están en el banco vigilado. La tilde escrita marca la
+   sílaba tónica, así que la clase se deduce contando los núcleos vocálicos
+   que hay después de la vocal tildada: 0 = aguda, 1 = grave,
+   2 = esdrújula, 3 o más = sobreesdrújula (no cuenta para el requisito).
+   Solo se usa cuando el banco no reconoce la palabra exacta; las palabras
+   del banco siguen mandando, y una palabra sin tilde escrita nunca cuenta,
+   porque sin tilde no se puede saber dónde cae la fuerza. */
+function clasePorTildeEscrita(palabra) {
+  const texto = String(palabra || "").toLocaleLowerCase("es-PE");
+  const indiceTilde = [...texto].findIndex((caracter) => "áéíóú".includes(caracter));
+  if (indiceTilde < 0) return null;
+  const esVocal = (caracter) => "aeiouáéíóúü".includes(caracter);
+  const esDebil = (caracter) => "iuíúü".includes(caracter);
+  const esFuerte = (caracter) => "aeoáéó".includes(caracter);
+  /* ¿La vocal siguiente forma diptongo con la anterior? Una vocal débil
+     tildada (í, ú) rompe el diptongo con una fuerte siguiente (púa, río);
+     dos fuertes seguidas siempre son hiato; en los demás casos
+     (débil+fuerte, fuerte+débil, débil+débil) es un solo núcleo. */
+  const formaDiptongo = (anterior, actual, anteriorTildada) => {
+    if (anteriorTildada && esDebil(anterior) && esFuerte(actual)) return false;
+    if (esFuerte(anterior) && esFuerte(actual)) return false;
+    return true;
+  };
+  let nucleosDespues = 0;
+  let vocalAnterior = texto[indiceTilde];
+  let anteriorTildada = true;
+  for (let i = indiceTilde + 1; i < texto.length; i += 1) {
+    const caracter = texto[i];
+    if (caracter === "h") continue; // la h no rompe el diptongo
+    if (!esVocal(caracter)) { vocalAnterior = ""; anteriorTildada = false; continue; }
+    if (vocalAnterior && formaDiptongo(vocalAnterior, caracter, anteriorTildada)) {
+      vocalAnterior = caracter; anteriorTildada = false; continue;
+    }
+    nucleosDespues += 1;
+    vocalAnterior = caracter; anteriorTildada = false;
+  }
+  if (nucleosDespues === 0) return "aguda";
+  if (nucleosDespues === 1) return "grave";
+  if (nucleosDespues === 2) return "esdrújula";
+  return "sobreesdrújula";
+}
+
 function contarRequisitosNotaM5() {
   const indice = indiceVigiladas();
   const conteos = { aguda: 0, grave: 0, esdrújula: 0 };
   for (const token of palabrasNotaM5()) {
     const candidatas = (indice.get(sinTildes(token.texto).toLocaleLowerCase("es-PE")) || [])
       .filter((item) => item.palabra.toLocaleLowerCase("es-PE") === token.texto.toLocaleLowerCase("es-PE"));
-    for (const candidata of candidatas) {
-      // P7 (segunda revisión 2026-12-01): aguda y grave también deben llevar
-      // tilde para contar; antes bastaba "colegio"/"ciudad" sin tilde y la
-      // nota se podía publicar sin ninguna tilde. Solo la esdrújula lo exigía.
-      if ((candidata.clase === "aguda" || candidata.clase === "grave" || candidata.clase === "esdrújula")
-        && candidata.lleva_tilde) conteos[candidata.clase] += 1;
+    if (candidatas.length) {
+      for (const candidata of candidatas) {
+        // P7 (segunda revisión 2026-12-01): aguda y grave también deben llevar
+        // tilde para contar; antes bastaba "colegio"/"ciudad" sin tilde y la
+        // nota se podía publicar sin ninguna tilde. Solo la esdrújula lo exigía.
+        if ((candidata.clase === "aguda" || candidata.clase === "grave" || candidata.clase === "esdrújula")
+          && candidata.lleva_tilde) conteos[candidata.clase] += 1;
+      }
+      continue;
     }
+    // Duodécima tanda: la palabra lleva tilde escrita pero no está en el
+    // banco (p. ej. "marcó", "paró"). La tilde marca la tónica, así que su
+    // clase se deduce por la regla y cuenta igual que una del banco.
+    const clase = clasePorTildeEscrita(token.texto);
+    if (clase && Object.hasOwn(conteos, clase)) conteos[clase] += 1;
   }
   return conteos;
 }

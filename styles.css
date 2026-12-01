@@ -548,6 +548,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 /* Estados: cada color significa una sola cosa */
 .syllable-button[aria-pressed="true"], .choice-button[aria-pressed="true"] {
   background: var(--yellow);
+  color: var(--ink);
   box-shadow: 1px 1px 0 var(--ink);
   transform: translate(2px, 2px);
 }
