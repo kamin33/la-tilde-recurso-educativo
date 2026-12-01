@@ -3252,6 +3252,35 @@ function candidatoM5Actual(hallazgo = hallazgoM5Actual()) {
   return hallazgo?.candidatos[state.m5CandidatoIndex] || hallazgo?.candidatos[0] || null;
 }
 
+function aplicarCorreccionHallazgoM5(hallazgo, candidata) {
+  const claveCampo = hallazgo.campo === "titulo" ? "m5Titulo" : "m5Cuerpo";
+  const original = state[claveCampo];
+  const baseHallazgo = sinTildes(hallazgo.texto).toLocaleLowerCase("es-PE");
+  let ocurrencia = 0;
+  let reemplazado = false;
+  const texto = original.replace(/\p{L}+/gu, (palabra) => {
+    const coincide = sinTildes(palabra).toLocaleLowerCase("es-PE") === baseHallazgo;
+    if (!coincide) return palabra;
+    const coincideHallazgo = ocurrencia === hallazgo.ocurrencia;
+    ocurrencia += 1;
+    if (!coincideHallazgo) return palabra;
+    const inicial = [...palabra][0];
+    const forma = [...candidata.palabra];
+    if (inicial === inicial.toLocaleUpperCase("es-PE")) {
+      forma[0] = forma[0].toLocaleUpperCase("es-PE");
+    }
+    reemplazado = true;
+    return forma.join("");
+  });
+  if (!reemplazado) {
+    throw new Error(`No se encontró la aparición ${hallazgo.ocurrencia + 1} de «${hallazgo.texto}» en el borrador.`);
+  }
+  state[claveCampo] = texto;
+  state.m5TextoRevisado = firmaNotaM5();
+  guardarBorradorM5();
+  return texto;
+}
+
 function terminoPalabraM5(palabra) {
   const letra = sinTildes(palabra.palabra.slice(-1)).toLocaleLowerCase("es-PE");
   if ("aeiou".includes(letra)) return "vocal";
@@ -3311,13 +3340,14 @@ function responderTildeM5(respuesta) {
   const candidata = candidatoM5Actual();
   if (respuesta === candidata.lleva_tilde) {
     const hallazgo = hallazgoM5Actual();
+    aplicarCorreccionHallazgoM5(hallazgo, candidata);
     hallazgo.estado = "resuelto";
     state.m5Tilde = respuesta;
     const sumoPuntos = otorgarPuntosUnaVez(
       `m5:${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`,
       10
     );
-    state.m5Feedback = `¡Bien revisado! Ahora tú decides si editas la palabra en tu nota.${sumoPuntos ? " +10 puntos." : ""}`;
+    state.m5Feedback = `¡Bien revisado! Corregí «${hallazgo.texto}» por «${candidata.palabra}» en tu nota.${sumoPuntos ? " +10 puntos." : ""}`;
     avanzarHallazgoM5();
   } else {
     establecerError(candidata);
@@ -3398,7 +3428,7 @@ function renderizarRevisionM5() {
           : `<p class="m5-review-status">${finalizada ? "Revisión guiada completa. No cambiamos ninguna palabra: si decides editar, vuelve a tu borrador." : "No se encontraron coincidencias en la lista vigilada. Revisa también palabras no incluidas."}</p>`}
         </div>
         <p id="m5-review-stale" class="m5-review-status" hidden></p>
-        <p class="m5-privacy">Motor usado: ${escaparHTML(state.m5RevisionMotor)}. ${escaparHTML(state.m5RevisionAviso || "La revisión puede procesar tu borrador fuera del navegador; no se corrige automáticamente.")}</p>
+        <p class="m5-privacy">Motor usado: ${escaparHTML(state.m5RevisionMotor)}. ${escaparHTML(state.m5RevisionAviso || "Al resolver un hallazgo se corrige solo esa aparición; también puedes editar el texto a mano.")}</p>
       </section>
       <aside class="m5-fields m5-review-sidebar">
         ${markupChecklistM5()}
