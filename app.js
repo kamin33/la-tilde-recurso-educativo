@@ -2513,11 +2513,6 @@ function renderizarProduceM4() {
             ${par.formas.map((forma) => `<button class="button button-primary" type="button" data-m4-pair="${escaparHTML(forma)}" aria-pressed="${state.m4Seleccion === forma}">${escaparHTML(forma)}</button>`).join("")}
           </div>
         </section>
-        <aside class="m4-panel">
-          <h2>Oración original</h2>
-          <p class="m4-own-sentence">${escaparHTML(state.m4TextoProduce)}</p>
-          <p class="helper-note">El reto se acepta si tu oración contiene exactamente la forma «practicó», con la tilde donde corresponde.</p>
-        </aside>
       </div>
     </section>`;
     stage.querySelectorAll("[data-m4-pair]").forEach((boton) => {
