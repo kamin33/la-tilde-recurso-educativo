@@ -891,10 +891,31 @@ function instalarAjustesEscritorio() {
       .welcome-card[data-screen="selected-profile"] .profile-actions .button { min-height: 3rem; padding: .6rem .8rem; font-size: .9rem; }
       .welcome-card[data-screen="selected-profile"] .profile-primary-action { min-height: 3.5rem; margin-top: .6rem; font-size: 1.05rem; }
       .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .75rem; }
+      #feedback-sheet { position: relative; }
+      .sheet-close-x {
+        position: absolute;
+        top: .45rem;
+        right: .45rem;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--ink);
+        font-size: 1.35rem;
+        font-weight: 900;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .sheet-close-x:hover { background: var(--paper-deep); }
+      .sheet-close-x:active { transform: scale(.92); }
       .feedback-sheet:not([hidden]) {
         grid-template-columns: minmax(0, 1fr);
         gap: .6rem;
-        padding: 1rem 1.2rem;
+        padding: 1rem 3.25rem 1rem 1.2rem;
       }
       .feedback-sheet .reaction,
       .feedback-sheet .hint-card,
@@ -1258,7 +1279,7 @@ function instalarAjustesEscritorio() {
         width: min(56rem, calc(100vw - 2rem)) !important;
         max-height: min(40dvh, 22rem) !important;
         margin: 0 auto !important;
-        padding: .65rem !important;
+        padding: .65rem 3rem .65rem .65rem !important;
         overflow: auto !important;
         grid-template-columns: minmax(0, 1fr) !important;
       }
@@ -3290,24 +3311,14 @@ function cerrarHoja() {
   // El medidor de pistas siempre refleja el estado actual al cerrar
   // la hoja, para que el conteo nunca parezca volver a cero.
   actualizarMedidorPistas();
-  // Vigésima tanda: al abrirse, la hoja subió el escenario para que
-  // la tarjeta quedara por encima de ella; al cerrarse se devuelve
-  // el escenario a la posición que tenía.
-  const escenario = document.querySelector("#stage");
-  if (escenario) {
-    document.querySelector("#sheet-spacer")?.remove();
-    if (escenario.dataset.scrollPrevio !== undefined) {
-      const previo = Number(escenario.dataset.scrollPrevio);
-      delete escenario.dataset.scrollPrevio;
-      escenario.scrollTo({ top: previo, behavior: state.reduceMotion ? "auto" : "smooth" });
-    }
-  }
+  // La hoja ya no mueve el escenario al abrirse, asi que al cerrarse
+  // no hay nada que devolver: la tarjeta quedo siempre en su sitio.
 }
 
 function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "hint") {
   const sheet = document.querySelector("#feedback-sheet");
   sheet.dataset.tone = tono;
-  sheet.innerHTML = `${contenido}
+  sheet.innerHTML = `<button id="sheet-x" class="sheet-close-x" type="button" aria-label="Cerrar">×</button>${contenido}
     <div class="sheet-actions">
       ${siguiente ? `<button id="sheet-next" class="button button-primary" type="button">${etiqueta}</button>` : '<button id="sheet-close" class="button button-primary" type="button">Volver a la actividad</button>'}
     </div>`;
@@ -3323,62 +3334,15 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   // display:none el pie subía y se veía "moverse" al abrir/cerrar.
   const barraAccion = document.querySelector("#action-bar");
   if (barraAccion) barraAccion.style.visibility = "hidden";
-  // La hoja es fija solo en PC (>=1100px); en móvil va en flujo y no tapa
-  // nada. Se mide si la hoja tapa de verdad la tarjeta y solo entonces se
-  // sube el escenario lo justo (el solape real + un poco de aire). Sin
-  // solape no se mueve nada: antes scrollIntoView(block:"end") subía la
-  // tarjeta aunque ya se viera entera, y el padding de 24rem dejaba un
-  // hueco invisible enorme.
-  // El hueco se crea con un ESPACIADOR en flujo (#sheet-spacer) al final
-  // de #stage-content, no con padding-bottom: #stage es un grid
-  // (grid-template-rows: minmax(0,1fr) auto) y su fila 1fr absorbe el
-  // padding, así que scrollHeight no crecía y scrollBy se recortaba sin
-  // avisar — en M4-A/C la tarjeta quedaba 250-335px bajo la hoja. El
-  // espaciador sí es contenido real y aumenta scrollHeight en su altura.
-  // La medición se hace en el siguiente frame: la tarjeta puede haberse
-  // vuelto a dibujar justo antes de abrir la hoja (en M4-A/C el mapa de
-  // sílabas aparece al acertar y la tarjeta crece), y medir en el mismo
-  // turno leía la altura anterior. Tras subir, se verifica y se corrige
-  // si aún tapa, alargando el espaciador.
-  const escenario = document.querySelector("#stage");
-  const contenidoEscenario = document.querySelector("#stage-content");
-  // La tarjeta es el último hijo que no es el espaciador (si la hoja se
-  // reabre sin cerrarse, el espaciador anterior sigue al final).
-  const tarjeta = contenidoEscenario && [...contenidoEscenario.children].reverse().find((el) => el.id !== "sheet-spacer");
-  if (escenario && tarjeta && getComputedStyle(sheet).position === "fixed") {
-    const subirSiTapa = (instantaneo = false) => {
-      if (sheet.hidden) return;
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const arribaHoja = window.innerHeight - (1.5 * rem) - sheet.offsetHeight;
-      const solapa = tarjeta.getBoundingClientRect().bottom - arribaHoja;
-      if (solapa > 0) {
-        if (escenario.dataset.scrollPrevio === undefined) {
-          escenario.dataset.scrollPrevio = String(escenario.scrollTop);
-        }
-        const aire = Math.ceil(solapa) + 16;
-        let espaciador = document.querySelector("#sheet-spacer");
-        if (!espaciador) {
-          espaciador = document.createElement("div");
-          espaciador.id = "sheet-spacer";
-          espaciador.setAttribute("aria-hidden", "true");
-          espaciador.style.cssText = "flex:none;height:0;margin:0;";
-          contenidoEscenario.append(espaciador);
-        }
-        espaciador.style.height = `${(parseFloat(espaciador.style.height) || 0) + aire}px`;
-        escenario.scrollBy({ top: aire, behavior: instantaneo || state.reduceMotion ? "auto" : "smooth" });
-      }
-    };
-    requestAnimationFrame(() => {
-      document.querySelector("#sheet-spacer")?.remove();
-      subirSiTapa();
-      // Segunda pasada tras el desplazamiento suave: si la tarjeta
-      // sigue tapada (por ejemplo, porque el scroll se interrumpió),
-      // se alarga el espaciador y se sube lo que falte de golpe.
-      window.setTimeout(() => subirSiTapa(true), 500);
-    });
-  }
+  // La hoja es un overlay fijo en PC (>=1100px) y NO mueve la tarjeta:
+  // al abrirse no se mide solape, no hay espaciador ni scroll. Antes el
+  // espaciador + scrollBy subia la tarjeta de golpe al abrir una pista
+  // o un feedback y se veia brusco. Ahora la tarjeta queda quieta y
+  // la hoja se cierra con la X de arriba a la derecha o con
+  // "Volver a la actividad". Decision del usuario 2026-12-02.
   if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", () => siguiente());
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
+  sheet.querySelector("#sheet-x").addEventListener("click", cerrarHoja);
 }
 
 function actualizarBarraParaMision() {
@@ -3501,7 +3465,7 @@ function actualizarBarraParaMision() {
         prepararRetoProduceM4,
         "",
         null,
-        !(contieneFormaExacta(state.m4TextoProduce, "terminó") && contieneMarcadorPasadoM4(state.m4TextoProduce))
+        !(contieneFormaExacta(state.m4TextoProduce, "terminó") && tieneMinimoPalabrasM4(state.m4TextoProduce, 3))
       );
     } else if (state.m4Parte === "produce") {
       actualizarBarraAccion(
@@ -4852,6 +4816,11 @@ function textoProduceM4() {
   return typeof perfil?.textos?.feErratasPropia === "string" ? perfil.textos.feErratasPropia : "";
 }
 
+function tieneMinimoPalabrasM4(texto, n) {
+  const palabras = String(texto || "").trim().split(/\s+/).filter(Boolean);
+  return palabras.length >= n;
+}
+
 function contieneFormaExacta(texto, forma) {
   return (String(texto).toLocaleLowerCase("es-PE").match(/\p{L}+/gu) || [])
     .includes(forma.toLocaleLowerCase("es-PE"));
@@ -4890,10 +4859,10 @@ function renderizarProduceM4() {
       <div class="m4-layout">
         <section class="m4-panel">
           <h2>Usa exactamente «terminó»</h2>
-          <p class="m4-intro">Escribe una oración sobre otra persona (él, ella, un compañero…) y di cuándo pasó (ayer, anoche, el lunes…).</p>
+          <p class="m4-intro">Escribe una oración sobre otra persona (él, ella, un compañero…) usando la palabra «terminó».</p>
           <label class="m3-step" for="m4-own-sentence">Tu oración</label>
           <textarea id="m4-own-sentence" class="m4-produced" maxlength="300" aria-describedby="m4-produce-note">${escaparHTML(state.m4TextoProduce)}</textarea>
-          <p id="m4-produce-note" class="m4-progress">La palabra «terminó» debe aparecer completa, con tilde y como palabra independiente, y la oración debe decir cuándo pasó (ayer, anoche, el lunes…): sin ese dato, «termino» también podría encajar.</p>
+          <p id="m4-produce-note" class="m4-progress">Ejemplos válidos: «Ayer, mi compañero terminó la tarea.» · «El lunes, ella terminó el libro.» La única regla: tu oración debe tener la palabra «terminó» y al menos 3 palabras.</p>
         </section>
         <aside class="m4-panel">
           <h2>Al publicar, se crea un reto</h2>
@@ -4921,14 +4890,9 @@ function renderizarProduceM4() {
 
 // El reto solo es inequívoco si la oración dice cuándo pasó: sin
 // marcador de pasado, otra forma también podría encajar al vaciarla.
-function contieneMarcadorPasadoM4(texto) {
-  const t = ` ${String(texto || "").toLocaleLowerCase("es-PE").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}]+/gu, " ")} `;
-  return / (ayer|anoche|anteayer|pasado|pasada|hace|otro dia|el lunes|el martes|el miercoles|el jueves|el viernes|el sabado|el domingo) /.test(t);
-}
-
 function prepararRetoProduceM4() {
   if (!contieneFormaExacta(state.m4TextoProduce, "terminó")) return;
-  if (!contieneMarcadorPasadoM4(state.m4TextoProduce)) return;
+  if (!tieneMinimoPalabrasM4(state.m4TextoProduce, 3)) return;
   state.m4ProducePaso = "reto";
   state.m4Seleccion = "";
   guardarProgreso();
