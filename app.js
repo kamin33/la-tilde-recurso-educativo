@@ -1298,6 +1298,13 @@ function instalarAjustesEscritorio() {
          en M5: la tarjeta necesita aire abajo para que su contenido
          suba por encima de la barra al bajar. */
       .m5-card { padding-bottom: 6rem !important; }
+      /* El aire no bastó: el borrador bajaba con toda la página y la
+         barra fija lo tapaba. Como en la revisión, el contenido baja
+         dentro de su propio área y la barra queda fija abajo sin
+         tapar nada. */
+      .stage:has(.m5-card) { overflow: hidden !important; }
+      .stage:has(.m5-card) > #stage-content { overflow-y: auto !important; overscroll-behavior: contain; }
+      .stage:has(.m5-card) > #action-bar { position: static !important; align-self: end !important; }
       /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
          Antes era un elemento en flujo bajo la tarjeta: al abrirse
          empujaba la barra y el pie hacia abajo y al cerrarse todo
