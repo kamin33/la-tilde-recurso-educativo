@@ -252,6 +252,7 @@
       '<div class="arena-actions">' +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar solo</button>' +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="crear-sala" ' + (online ? '' : 'disabled') + '>Crear sala versus</button>' +
+      '<button type="button" class="arena-btn arena-btn-primary" data-arena="crear-grupo" ' + (online ? '' : 'disabled') + '>Crear sala grupal</button>' +
       '</div>' +
       '<div class="arena-join">' +
       '<input id="arena-codigo" type="text" maxlength="4" placeholder="Código de sala" autocomplete="off" ' + (online ? '' : 'disabled') + '>' +
@@ -294,19 +295,52 @@
       finished: false,
       submitted: false,
       rival: { name: (opts.rivalName || ''), score: 0, answered: 0, finished: false, points: 0, correct: 0 },
+      rivals: {},
+      expected: [],
       lastPoints: 0,
       lastOk: null,
       lastWord: null
     };
+    (opts.players || []).forEach(function (pl) {
+      if (!pl || !pl.playerId || pl.playerId === playerId()) return;
+      game.rivals[pl.playerId] = { name: pl.name || '', score: 0, answered: 0, correct: 0, finished: false };
+      game.expected.push(pl.playerId);
+    });
+    if (mode === 'versus' && !game.rival.name && game.expected.length) {
+      game.rival.name = game.rivals[game.expected[0]].name || '';
+    }
     renderGame();
     showWord();
   }
   function currentWord() { return game.words[game.index]; }
   function rivalLabel() { return game.rival.name || 'Rival'; }
 
+  function rankingGrupal() {
+    var todos = [{ playerId: playerId(), name: playerName() || 'Tú', score: game.score, correct: game.correct, yo: true }];
+    Object.keys(game.rivals).forEach(function (pid) {
+      var rv = game.rivals[pid];
+      todos.push({ playerId: pid, name: rv.name || 'Rival', score: rv.score, correct: rv.correct, yo: false });
+    });
+    todos.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return b.correct - a.correct;
+    });
+    return todos;
+  }
   function scoreboardHtml() {
-    if (game.mode !== 'versus') {
+    if (game.mode === 'solo') {
       return '<div class="arena-score">Puntos: <strong>' + game.score + '</strong> · Racha: <strong>' + game.streak + '</strong></div>';
+    }
+    if (game.mode === 'grupal') {
+      var rank = rankingGrupal();
+      var miPos = 1;
+      rank.forEach(function (p, i) { if (p.yo) miPos = i + 1; });
+      var lider = rank[0];
+      return '<div class="arena-versus-bar">' +
+        '<div class="arena-vs-cell arena-vs-you"><span>Tú</span><strong>' + game.score + '</strong><small>' + game.index + '/' + WORDS_PER_MATCH + ' · ' + miPos + '.º de ' + rank.length + '</small></div>' +
+        '<div class="arena-vs-mid">VS</div>' +
+        '<div class="arena-vs-cell"><span>' + esc(lider.yo ? '¡Vas primero!' : lider.name) + '</span><strong>' + lider.score + '</strong><small>' + rank.length + ' jugadores</small></div>' +
+        '</div>';
     }
     return '<div class="arena-versus-bar">' +
       '<div class="arena-vs-cell arena-vs-you"><span>Tú</span><strong>' + game.score + '</strong><small>' + game.index + '/' + WORDS_PER_MATCH + '</small></div>' +
@@ -318,7 +352,7 @@
     var w = currentWord();
     show(
       '<div class="arena-card arena-game">' +
-      headerRow(game.mode === 'versus' ? 'Versus' : 'Arena en solitario', 'Palabra ' + (game.index + 1) + ' de ' + WORDS_PER_MATCH) +
+      headerRow(game.mode === 'versus' ? 'Versus' : (game.mode === 'grupal' ? 'Sala grupal' : 'Arena en solitario'), 'Palabra ' + (game.index + 1) + ' de ' + WORDS_PER_MATCH) +
       '<div class="arena-body">' +
       scoreboardHtml() +
       '<div class="arena-timer"><div class="arena-timer-fill" id="arena-timer-fill"></div><span id="arena-timer-num">' + SECONDS_PER_WORD + 's</span></div>' +
@@ -403,7 +437,7 @@
       else if (b.getAttribute('data-clase') === clase) b.classList.add('arena-opt-error');
     });
     refreshScoreboard();
-    if (game.mode === 'versus') broadcast('score', {
+    if (game.mode !== 'solo') broadcast('score', {
       playerId: playerId(), name: playerName(),
       score: game.score, answered: game.index + 1,
       correct: game.correct
@@ -427,7 +461,7 @@
       if (b.getAttribute('data-clase') === w.clase) b.classList.add('arena-opt-correcta');
     });
     refreshScoreboard();
-    if (game.mode === 'versus') broadcast('score', {
+    if (game.mode !== 'solo') broadcast('score', {
       playerId: playerId(), name: playerName(),
       score: game.score, answered: game.index + 1,
       correct: game.correct
@@ -439,6 +473,26 @@
     game.index += 1;
     if (game.index >= WORDS_PER_MATCH) { finishGame(); return; }
     showWord();
+  }
+  function todosTerminaronGrupal() {
+    if (!game || game.mode !== 'grupal') return false;
+    return game.expected.every(function (pid) {
+      var rv = game.rivals[pid];
+      return rv && rv.finished;
+    });
+  }
+  function renderEsperaGrupal() {
+    var terminados = game.expected.filter(function (pid) { var rv = game.rivals[pid]; return rv && rv.finished; }).length;
+    var total = game.expected.length + 1;
+    show(
+      '<div class="arena-card">' +
+      headerRow('Partida terminada', 'Esperando a los demás…') +
+      '<div class="arena-body"><div class="arena-big-score">' + game.score + ' puntos</div>' +
+      '<p class="arena-sub">Acertaste ' + game.correct + ' de ' + WORDS_PER_MATCH + ' palabras.</p>' +
+      '<p class="arena-note">Han terminado ' + (terminados + 1) + ' de ' + total + ' jugadores. Si tardan más de un minuto, verás el resultado con lo que llevan.</p>' +
+      '<div class="arena-actions"><button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button></div>' +
+      '</div></div>'
+    );
   }
   async function finishGame() {
     if (!game || game.finished) return;
@@ -467,6 +521,17 @@
       rivalFinishTimer = setTimeout(function () {
         if (game && game.finished && !game.rival.finished) renderResult();
       }, RIVAL_TIMEOUT_MS);
+    } else if (game.mode === 'grupal') {
+      broadcast('finished', {
+        playerId: playerId(), name: playerName(),
+        score: game.score, correct: game.correct
+      });
+      if (todosTerminaronGrupal()) { renderResult(); return; }
+      renderEsperaGrupal();
+      clearRivalTimer();
+      rivalFinishTimer = setTimeout(function () {
+        if (game && game.finished) renderResult();
+      }, RIVAL_TIMEOUT_MS);
     } else {
       renderResult();
     }
@@ -475,11 +540,24 @@
     clearRivalTimer();
     if (!game) { renderHome(); return; }
     var esVersus = game.mode === 'versus';
+    var esGrupal = game.mode === 'grupal';
     var rival = game.rival;
-    var titulo, detalle;
-    if (!esVersus) {
+    var titulo, detalle, tablaGrupal = '';
+    if (!esVersus && !esGrupal) {
       titulo = '¡Partida terminada!';
       detalle = 'Hiciste <strong>' + game.score + '</strong> puntos y acertaste <strong>' + game.correct + ' de ' + WORDS_PER_MATCH + '</strong> palabras.';
+    } else if (esGrupal) {
+      var rank = rankingGrupal();
+      var miPos = 1;
+      rank.forEach(function (p, i) { if (p.yo) miPos = i + 1; });
+      titulo = miPos === 1 ? '¡Ganaste la sala grupal!' : 'Puesto ' + miPos + ' de ' + rank.length;
+      detalle = 'Hiciste <strong>' + game.score + '</strong> puntos (' + game.correct + '/' + WORDS_PER_MATCH + ').';
+      tablaGrupal = '<ol class="arena-board">' + rank.map(function (p, i) {
+        return '<li class="arena-board-row' + (p.yo ? ' arena-board-yo' : '') + '"><span class="arena-board-pos">' + (i + 1) + '</span>' +
+          '<span class="arena-board-name">' + esc(p.name) + (p.yo ? ' (tú)' : '') + '</span>' +
+          '<span class="arena-board-pts">' + p.score + ' pts</span>' +
+          '<span class="arena-board-sub">' + p.correct + '/' + WORDS_PER_MATCH + '</span></li>';
+      }).join('') + '</ol>';
     } else if (rival.finished) {
       if (game.score > rival.score) { titulo = '¡Ganaste el versus!'; }
       else if (game.score < rival.score) { titulo = 'Ganó ' + rival.name; }
@@ -494,12 +572,13 @@
     }
     show(
       '<div class="arena-card">' +
-      headerRow(titulo, esVersus ? 'Versus · sala ' + (room ? esc(room.code) : '') : 'Arena en solitario') +
+      headerRow(titulo, esVersus ? 'Versus · sala ' + (room ? esc(room.code) : '') : (esGrupal ? 'Sala grupal · ' + (room ? esc(room.code) : '') : 'Arena en solitario')) +
       '<div class="arena-body"><div class="arena-big-score">' + game.score + ' puntos</div>' +
       '<p class="arena-sub">' + detalle + '</p>' +
+      tablaGrupal +
       '<div class="arena-actions">' +
-      (esVersus && room && room.isHost ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="revancha">Revancha</button>' : '') +
-      (esVersus ? '<button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button>' : '') +
+      ((esVersus || esGrupal) && room && room.isHost ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="revancha">Revancha</button>' : '') +
+      ((esVersus || esGrupal) ? '<button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button>' : '') +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar de nuevo</button>' +
       '<button type="button" class="arena-btn" data-arena="leaderboard">Leaderboard</button>' +
       '<button type="button" class="arena-btn" data-arena="volver">Volver a la portada</button>' +
@@ -572,8 +651,51 @@
     var list = presenceList().filter(function (p) { return p.playerId && p.playerId !== playerId(); });
     return list.length ? list[0] : null;
   }
+  function otrosJugadores() {
+    return presenceList()
+      .filter(function (pl) { return pl.playerId && pl.playerId !== playerId(); })
+      .map(function (pl) { return { playerId: pl.playerId, name: pl.name || '' }; });
+  }
+  function renderLobbyGrupal() {
+    var jugadores = presenceList();
+    var host = null;
+    var otros = [];
+    jugadores.forEach(function (pl) {
+      if (!pl.playerId) return;
+      if (pl.isHost) host = pl;
+      else otros.push(pl);
+    });
+    var lista = [];
+    if (host) lista.push(host);
+    otros.forEach(function (pl) { lista.push(pl); });
+    if (!lista.length) lista.push({ playerId: playerId(), name: playerName() || 'Editor/a', isHost: true });
+    var total = lista.length;
+    var puedeIniciar = room.isHost && total >= 2;
+    show(
+      '<div class="arena-card">' +
+      headerRow('Sala grupal', room.isHost ? 'Comparte el código con tu clase' : 'Te uniste a la sala') +
+      '<div class="arena-body">' +
+      '<div class="arena-code">' + esc(room.code) + '</div>' +
+      '<p class="arena-sub">Código de sala · compártelo en voz alta o muéstralo en pantalla</p>' +
+      '<p class="arena-sub">' + total + ' jugador' + (total === 1 ? '' : 'es') + ' en la sala</p>' +
+      '<ul class="arena-players-list">' + lista.map(function (pl) {
+        var esYo = pl.playerId === playerId();
+        return '<li>' + esc(pl.name || 'Editor/a') + (pl.isHost ? ' · Anfitrión' : '') + (esYo ? ' · Tú' : '') + '</li>';
+      }).join('') + '</ul>' +
+      '<p class="arena-error" id="arena-error" hidden></p>' +
+      '<div class="arena-actions">' +
+      (room.isHost
+        ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="iniciar-sala" ' + (puedeIniciar ? '' : 'disabled') + '>¡A jugar!</button>'
+        : '<button type="button" class="arena-btn" disabled>Esperando a que el anfitrión inicie…</button>') +
+      '<button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button>' +
+      '</div>' +
+      '<p class="arena-note">Todos jugarán las mismas 10 palabras, cada uno a su ritmo. Gana quien sume más puntos.</p>' +
+      '</div></div>'
+    );
+  }
   function renderLobby() {
     if (!room) { renderHome(); return; }
+    if (room.kind === 'grupal') { renderLobbyGrupal(); return; }
     var rival = rivalFromPresence();
     var rivalName = rival ? rival.name : null;
     /* Nombres del lobby: el anfitrion es quien creo la sala (yo si soy
@@ -598,7 +720,7 @@
       '<p class="arena-error" id="arena-error" hidden></p>' +
       '<div class="arena-actions">' +
       (room.isHost
-        ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="iniciar-versus" ' + (rivalName ? '' : 'disabled') + '>¡A jugar!</button>'
+        ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="iniciar-sala" ' + (rivalName ? '' : 'disabled') + '>¡A jugar!</button>'
         : '<button type="button" class="arena-btn" disabled>' + (rivalName ? 'Esperando a que el anfitrión inicie…' : 'Esperando rival…') + '</button>') +
       '<button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button>' +
       '</div>' +
@@ -606,60 +728,95 @@
       '</div></div>'
     );
   }
-  function setupChannel(code, isHost, hostName) {
+  function setupChannel(code, isHost, hostName, kind) {
     var client = getSB();
     if (!client) return null;
     var channel = client.channel(channelName(code), {
       config: { broadcast: { self: true }, presence: { key: playerId() } }
     });
-    room = { code: code, channel: channel, isHost: isHost, hostName: hostName };
+    room = { code: code, channel: channel, isHost: isHost, hostName: hostName, kind: kind || 'versus' };
     channel.on('broadcast', { event: 'start' }, function (msg) {
       var p = msg.payload || {};
       if (p.seed == null) return;
-      var rival = rivalFromPresence();
-      startGame('versus', { seed: p.seed, rivalName: rival ? rival.name : (isHost ? room.guestName : hostName) });
+      var mode = p.mode || 'versus';
+      startGame(mode, { seed: p.seed, players: otrosJugadores() });
     });
     channel.on('broadcast', { event: 'score' }, function (msg) {
       var p = msg.payload || {};
       if (!p || p.playerId === playerId()) return;
-      if (!game || game.mode !== 'versus' || game.finished) return;
-      game.rival.name = p.name || game.rival.name;
-      game.rival.score = p.score || 0;
-      game.rival.answered = p.answered || 0;
-      game.rival.correct = p.correct || 0;
+      if (!game || game.mode === 'solo' || game.finished) return;
+      var rv = game.rivals[p.playerId] || (game.rivals[p.playerId] = { name: '', score: 0, answered: 0, correct: 0, finished: false });
+      rv.name = p.name || rv.name;
+      rv.score = p.score || 0;
+      rv.answered = p.answered || 0;
+      rv.correct = p.correct || 0;
+      if (game.mode === 'versus') {
+        game.rival.name = rv.name;
+        game.rival.score = rv.score;
+        game.rival.answered = rv.answered;
+        game.rival.correct = rv.correct;
+      }
       refreshScoreboard();
     });
     channel.on('broadcast', { event: 'finished' }, function (msg) {
       var p = msg.payload || {};
       if (!p || p.playerId === playerId()) return;
       if (!game) return;
-      game.rival.name = p.name || game.rival.name;
-      game.rival.score = p.score || 0;
-      game.rival.correct = p.correct || 0;
-      game.rival.finished = true;
-      if (game.finished) renderResult();
+      var rv = game.rivals[p.playerId] || (game.rivals[p.playerId] = { name: '', score: 0, answered: 0, correct: 0, finished: false });
+      rv.name = p.name || rv.name;
+      rv.score = p.score || 0;
+      rv.correct = p.correct || 0;
+      rv.finished = true;
+      if (game.mode === 'versus') {
+        game.rival.name = rv.name;
+        game.rival.score = rv.score;
+        game.rival.correct = rv.correct;
+        game.rival.finished = true;
+        if (game.finished) renderResult();
+      } else if (game.mode === 'grupal') {
+        if (game.finished) {
+          if (todosTerminaronGrupal()) renderResult();
+          else renderEsperaGrupal();
+        }
+        refreshScoreboard();
+      }
     });
     channel.on('broadcast', { event: 'rematch' }, function (msg) {
       var p = msg.payload || {};
       if (p.seed == null) return;
-      var rival = rivalFromPresence();
-      startGame('versus', { seed: p.seed, rivalName: rival ? rival.name : game.rival.name });
+      var mode = p.mode || 'versus';
+      startGame(mode, { seed: p.seed, players: otrosJugadores() });
     });
     channel.on('presence', { event: 'sync' }, function () {
       var rival = rivalFromPresence();
       if (room) room.guestName = rival ? rival.name : '';
-      /* En el lobby, refrescar al entrar/salir el rival. */
+      /* Si soy invitado, el tipo de sala viene del anfitrión (Presence). */
+      if (room && !room.isHost) {
+        var hostPres = null;
+        presenceList().forEach(function (pl) { if (pl.isHost) hostPres = pl; });
+        if (hostPres && hostPres.kind) room.kind = hostPres.kind;
+      }
+      /* En el lobby, refrescar al entrar/salir un jugador. */
       if (!game || game.finished) {
         if (root && $('.arena-code', root)) renderLobby();
       }
-      /* Rival se fue a mitad de partida: resolver como abandono. */
+      /* Rival se fue a mitad de partida 1v1: resolver como abandono. */
       if (game && game.mode === 'versus' && !game.finished && !rival) {
         finishGame();
+      }
+      /* En grupal, quien se va deja de contar para el resultado. */
+      if (game && game.mode === 'grupal') {
+        var presentes = presenceList().map(function (pl) { return pl.playerId; });
+        game.expected = game.expected.filter(function (pid) { return presentes.indexOf(pid) !== -1; });
+        Object.keys(game.rivals).forEach(function (pid) {
+          if (presentes.indexOf(pid) === -1) delete game.rivals[pid];
+        });
+        if (game.finished && todosTerminaronGrupal()) renderResult();
       }
     });
     channel.subscribe(function (status) {
       if (status === 'SUBSCRIBED') {
-        try { channel.track({ playerId: playerId(), name: playerName() || 'Editor/a' }); } catch (e) { /* noop */ }
+        try { channel.track({ playerId: playerId(), name: playerName() || 'Editor/a', isHost: !!isHost, kind: room.kind || 'versus' }); } catch (e) { /* noop */ } 
       }
     });
     return channel;
@@ -685,7 +842,15 @@
     if (!name) return;
     if (!sbOnline()) { showError('Sin conexión a Supabase: el versus necesita conexión.'); return; }
     var code = newRoomCode();
-    setupChannel(code, true, name);
+    setupChannel(code, true, name, 'versus');
+    renderLobby();
+  }
+  async function createGroupRoom() {
+    var name = ensureName();
+    if (!name) return;
+    if (!sbOnline()) { showError('Sin conexión a Supabase: la sala grupal necesita conexión.'); return; }
+    var code = newRoomCode();
+    setupChannel(code, true, name, 'grupal');
     renderLobby();
   }
   async function joinRoom() {
@@ -707,19 +872,19 @@
       }
     }, 2500);
   }
-  function startVersus() {
+  function startRoom() {
     if (!room || !room.isHost) return;
     var seed = Math.floor(Math.random() * 1e9);
-    broadcast('start', { seed: seed });
-    var rival = rivalFromPresence();
-    startGame('versus', { seed: seed, rivalName: rival ? rival.name : room.guestName });
+    var mode = room.kind || 'versus';
+    broadcast('start', { seed: seed, mode: mode });
+    startGame(mode, { seed: seed, players: otrosJugadores() });
   }
   function rematch() {
     if (!room || !room.isHost) return;
     var seed = Math.floor(Math.random() * 1e9);
-    broadcast('rematch', { seed: seed });
-    var rival = rivalFromPresence();
-    startGame('versus', { seed: seed, rivalName: rival ? rival.name : (game ? game.rival.name : '') });
+    var mode = room.kind || 'versus';
+    broadcast('rematch', { seed: seed, mode: mode });
+    startGame(mode, { seed: seed, players: otrosJugadores() });
   }
 
   /* ================= Entrada / salida ================= */
@@ -755,8 +920,9 @@
       startGame('solo', {});
     }
     else if (acc === 'crear-sala') { createRoom(); }
+    else if (acc === 'crear-grupo') { createGroupRoom(); }
     else if (acc === 'unirse-sala') { joinRoom(); }
-    else if (acc === 'iniciar-versus') { startVersus(); }
+    else if (acc === 'iniciar-sala') { startRoom(); }
     else if (acc === 'revancha') { rematch(); }
     else if (acc === 'salir-sala') { leaveRoom(); resetGame(); clearRivalTimer(); renderHome(); }
     else if (acc === 'leaderboard') { renderLeaderboard(); }
