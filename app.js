@@ -2264,6 +2264,7 @@ function instalarAjustesEscritorio() {
         justify-content: center !important;
         gap: .55rem !important;
         padding: 1rem !important;
+        min-height: 24rem !important;
       }
       .mission-end[data-screen="report"] .m5-practice-word {
         font-size: 2rem !important;
