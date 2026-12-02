@@ -115,6 +115,7 @@ const state = {
   m5Titulo: "",
   m5Cuerpo: "",
   m5Checks: { destinatario: false, proposito: false },
+  m5Comodines: { aguda: false, grave: false, esdrújula: false },
   m5Hallazgos: [],
   m5HallazgoIndex: 0,
   m5Paso: "significado",
@@ -627,6 +628,18 @@ function instalarAjustesEscritorio() {
       .m5-fields textarea { min-height: 9.5rem; resize: vertical; line-height: 1.4; }
       .m5-recipient-purpose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
       .m5-counter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .55rem 0; }
+      .m5-recipient-custom { width: 100%; margin-top: .4rem; }
+      .m5-recipient-custom[hidden] { display: none; }
+      .m5-layout > div.m5-fields > .m5-wildcards { grid-column: 1 / -1; }
+      .m5-wildcards h2 { margin-bottom: .35rem; }
+      .m5-wildcard-list { display: grid; gap: .45rem; margin-top: .45rem; }
+      .m5-wildcard { display: flex; align-items: center; gap: .5rem; padding: .5rem .6rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--paper); }
+      .m5-wildcard[data-clase="aguda"] { box-shadow: inset .35rem 0 0 var(--yellow); }
+      .m5-wildcard[data-clase="grave"] { box-shadow: inset .35rem 0 0 var(--turquoise); }
+      .m5-wildcard[data-clase="esdrújula"] { box-shadow: inset .35rem 0 0 var(--violet); }
+      .m5-wildcard-name { flex: 1 1 auto; font-weight: 900; }
+      .m5-wildcard-buy { flex: none; min-height: 2.75rem; padding: .35rem .8rem; font-size: .95rem; }
+      .m5-wildcard-buy.is-bought { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
       .m5-counter.is-met { background: var(--ok-soft); }
       .m5-line-count { margin: .4rem 0 0; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--white); color: var(--ink); font-size: .95rem; font-weight: 900; line-height: 1.4; }
@@ -2748,6 +2761,11 @@ function cargarPerfil(id) {
   state.m5Checks = {
     destinatario: Boolean(borradorM5?.checks?.destinatario),
     proposito: Boolean(borradorM5?.checks?.proposito)
+  };
+  state.m5Comodines = {
+    aguda: Boolean(borradorM5?.comodines?.aguda),
+    grave: Boolean(borradorM5?.comodines?.grave),
+    esdrújula: Boolean(borradorM5?.comodines?.esdrújula)
   };
   resetearRevisionM5();
   state.misionesCompletadas = Array.isArray(progreso.misionesCompletadas)
@@ -5143,7 +5161,8 @@ function guardarBorradorM5() {
     proposito: state.m5Proposito,
     titulo: state.m5Titulo,
     cuerpo: state.m5Cuerpo,
-    checks: { ...state.m5Checks }
+    checks: { ...state.m5Checks },
+    comodines: { ...state.m5Comodines }
   };
   perfil.ultimaVez = new Date().toISOString();
   guardarStore();
@@ -5438,12 +5457,17 @@ function contarRequisitosNotaM5() {
     const clase = clasePorTildeEscrita(token.texto);
     if (clase && Object.hasOwn(conteos, clase)) conteos[clase] += 1;
   }
+  // Comodines comprados: cada uno cuenta como una palabra de su clase.
+  for (const clase of ["aguda", "grave", "esdrújula"]) {
+    if (state.m5Comodines?.[clase]) conteos[clase] += 1;
+  }
   return conteos;
 }
 
 function requisitosNotaListos() {
+  // Se necesitan 2 palabras de cada tipo (aguda, grave y esdrújula).
   const conteos = contarRequisitosNotaM5();
-  return conteos.aguda > 0 && conteos.grave > 0 && conteos.esdrújula > 0;
+  return conteos.aguda >= 2 && conteos.grave >= 2 && conteos.esdrújula >= 2;
 }
 
 function notaBaseLista() {
@@ -5470,13 +5494,62 @@ function markupRequisitosNotaM5() {
   const conteos = contarRequisitosNotaM5();
   return `<div class="m5-counter-grid" aria-label="Requisitos de tildación">
     ${[
-      ["aguda", "Una palabra aguda"],
-      ["grave", "Una palabra grave"],
-      ["esdrújula", "Una esdrújula con tilde"]
-    ].map(([clase, texto]) => `<div class="m5-counter${conteos[clase] > 0 ? " is-met" : ""}" aria-live="polite">
-      ${conteos[clase] > 0 ? "✓" : "○"} ${texto}: ${conteos[clase]}
+      ["aguda", "Agudas con tilde"],
+      ["grave", "Graves con tilde"],
+      ["esdrújula", "Esdrújulas con tilde"]
+    ].map(([clase, texto]) => `<div class="m5-counter${conteos[clase] >= 2 ? " is-met" : ""}" aria-live="polite">
+      ${conteos[clase] >= 2 ? "✓" : "○"} ${texto}: ${conteos[clase]}/2
     </div>`).join("")}
   </div>`;
+}
+
+function markupComodinesM5() {
+  const clases = [
+    ["aguda", "Aguda"],
+    ["grave", "Grave"],
+    ["esdrújula", "Esdrújula"]
+  ];
+  return `<section class="m5-panel m5-wildcards" id="m5-wildcards">
+    <h2>Palabras con tilde · 2 de cada tipo</h2>
+    <div id="m5-counters"></div>
+    <p class="helper-note">¿Te falta una? El comodín vale 15 puntos y cuenta como una palabra de ese tipo. Solo puedes comprar uno de cada tipo.</p>
+    <div class="m5-wildcard-list">
+      ${clases.map(([clase, nombre]) => {
+        const comprado = Boolean(state.m5Comodines?.[clase]);
+        const falta = 15 - state.puntaje;
+        const etiqueta = comprado ? "✓ Comprado" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
+        return `<div class="m5-wildcard" data-clase="${clase}">
+          <span class="m5-wildcard-name">${nombre}</span>
+          <button class="button button-primary m5-wildcard-buy${comprado ? " is-bought" : ""}" type="button" data-m5-comodin="${clase}" ${comprado || falta > 0 ? "disabled" : ""}>${etiqueta}</button>
+        </div>`;
+      }).join("")}
+    </div>
+  </section>`;
+}
+
+function enlazarComodinesM5() {
+  stage.querySelectorAll("[data-m5-comodin]").forEach((boton) => {
+    boton.addEventListener("click", () => comprarComodinM5(boton.dataset.m5Comodin));
+  });
+}
+
+function comprarComodinM5(clase) {
+  if (!["aguda", "grave", "esdrújula"].includes(clase)) return;
+  if (state.m5Comodines?.[clase]) return;
+  if (state.puntaje < 15) return;
+  const anterior = state.puntaje;
+  state.puntaje -= 15;
+  state.m5Comodines[clase] = true;
+  guardarBorradorM5();
+  guardarProgreso();
+  actualizarPuntaje(anterior);
+  const panel = stage.querySelector("#m5-wildcards");
+  if (panel) {
+    panel.outerHTML = markupComodinesM5();
+    enlazarComodinesM5();
+  }
+  actualizarContadoresM5();
+  actualizarBarraParaMision();
 }
 
 function markupChecklistM5() {
@@ -5490,7 +5563,7 @@ function markupChecklistM5() {
       <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
-    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo, una aguda, una grave y una esdrújula con tilde, y estas dos marcas.</p>
+    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo, 2 agudas, 2 graves y 2 esdrújulas con tilde, y estas dos marcas.</p>
   </fieldset>`;
 }
 
@@ -5506,11 +5579,20 @@ function enlazarChecklistM5() {
 
 function enlazarCamposNotaM5() {
   const destinatario = stage.querySelector("#m5-recipient");
+  const destinatarioCustom = stage.querySelector("#m5-recipient-custom");
   const proposito = stage.querySelector("#m5-purpose");
   const titulo = stage.querySelector("#m5-title");
   const cuerpo = stage.querySelector("#m5-body");
   const actualizar = () => {
-    if (destinatario) state.m5Destinatario = destinatario.value;
+    if (destinatario) {
+      if (destinatario.value === "__personalizado__") {
+        if (destinatarioCustom) destinatarioCustom.hidden = false;
+        state.m5Destinatario = destinatarioCustom ? destinatarioCustom.value.trim() : "";
+      } else {
+        if (destinatarioCustom) destinatarioCustom.hidden = true;
+        state.m5Destinatario = destinatario.value;
+      }
+    }
     if (proposito) state.m5Proposito = proposito.value;
     state.m5Titulo = titulo.value;
     state.m5Cuerpo = cuerpo.value;
@@ -5529,7 +5611,7 @@ function enlazarCamposNotaM5() {
     actualizarContadoresM5();
     actualizarBarraParaMision();
   };
-  [destinatario, proposito, titulo, cuerpo].filter(Boolean).forEach((campo) => {
+  [destinatario, destinatarioCustom, proposito, titulo, cuerpo].filter(Boolean).forEach((campo) => {
     campo.addEventListener("input", actualizar);
     campo.addEventListener("change", actualizar);
   });
@@ -5542,16 +5624,16 @@ function actualizarContadoresM5() {
   if (contadorPalabras) {
     const cantidad = contarPalabrasCuerpoM5();
     // Sin reponer los paneles quitados: la línea del contador avisa
-    // qué clase falta para poder publicar (una aguda, una grave y una
-    // esdrújula con tilde). Se actualiza en vivo mientras se escribe.
+    // Qué clase falta para poder publicar (2 de cada tipo). Se actualiza
+    // en vivo mientras se escribe.
     const conteos = contarRequisitosNotaM5();
-    const faltantes = [
-      conteos.aguda > 0 ? "" : "una aguda",
-      conteos.grave > 0 ? "" : "una grave",
-      conteos.esdrújula > 0 ? "" : "una esdrújula con tilde"
-    ].filter(Boolean);
+    const nombresClase = { aguda: ["aguda", "agudas"], grave: ["grave", "graves"], esdrújula: ["esdrújula", "esdrújulas"] };
+    const faltantes = ["aguda", "grave", "esdrújula"].map((clase) => {
+      const falta = 2 - conteos[clase];
+      return falta > 0 ? `${falta} ${nombresClase[clase][falta === 1 ? 0 : 1]}` : "";
+    }).filter(Boolean);
     const avisoClases = faltantes.length
-      ? ` · Te falta: ${faltantes.length > 1 ? `${faltantes.slice(0, -1).join(", ")} y ${faltantes[faltantes.length - 1]}` : faltantes[0]}`
+      ? ` · Te falta: ${faltantes.join(", ")}`
       : " · Clases listas: aguda, grave y esdrújula";
     // Catorceava tanda: el aviso nombra solo los campos que faltan
     // (antes decía los tres aunque solo faltara el título).
@@ -5568,11 +5650,13 @@ function actualizarContadoresM5() {
 function markupFormularioM5() {
   const destinatarios = ["Un compañero de aula", "La directora", "Las familias"];
   const propositos = ["Informar", "Invitar", "Agradecer", "Tema libre"];
+  const esDestPersonalizado = Boolean(state.m5Destinatario) && !destinatarios.includes(state.m5Destinatario);
   return `<section class="m5-panel m5-fields">
     <h2>Redacta tu nota</h2>
     <div class="m5-recipient-purpose">
       <div><label for="m5-recipient">¿A quién escribes?</label>
-        <select id="m5-recipient"><option value="">Elige destinatario (opcional)</option>${destinatarios.map((opcion) => `<option ${state.m5Destinatario === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
+        <select id="m5-recipient"><option value="">Elige destinatario (opcional)</option>${destinatarios.map((opcion) => `<option ${state.m5Destinatario === opcion ? "selected" : ""}>${opcion}</option>`).join("")}<option value="__personalizado__"${esDestPersonalizado ? " selected" : ""}>Personalizado…</option></select>
+        <input id="m5-recipient-custom" class="m5-recipient-custom" type="text" maxlength="60" placeholder="Escribe el destinatario…" value="${esDestPersonalizado ? escaparHTML(state.m5Destinatario) : ""}"${esDestPersonalizado ? "" : " hidden"}>
       </div>
       <div><label for="m5-purpose">¿Para qué escribes?</label>
         <select id="m5-purpose"><option value="">Elige propósito (opcional)</option>${propositos.map((opcion) => `<option ${state.m5Proposito === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
@@ -5597,11 +5681,13 @@ function renderizarBorradorM5() {
       <div class="m5-fields">
         
         ${markupChecklistM5()}
+        ${markupComodinesM5()}
       </div>
     </div>
   </section>`;
   enlazarCamposNotaM5();
   enlazarChecklistM5();
+  enlazarComodinesM5();
   actualizarContadoresM5();
   actualizarCabecera();
   actualizarBarraParaMision();
@@ -5956,9 +6042,10 @@ function renderizarRevisionM5() {
   const faltantesM5 = [];
   if (!state.m5Titulo.trim()) faltantesM5.push("el título");
   const conteosM5 = contarRequisitosNotaM5();
-  if (!conteosM5.aguda) faltantesM5.push("una aguda con tilde");
-  if (!conteosM5.grave) faltantesM5.push("una grave con tilde");
-  if (!conteosM5.esdrújula) faltantesM5.push("una esdrújula con tilde");
+  for (const [clase, nombre] of [["aguda", "aguda"], ["grave", "grave"], ["esdrújula", "esdrújula"]]) {
+    const falta = 2 - conteosM5[clase];
+    if (falta > 0) faltantesM5.push(`${falta} ${nombre}${falta > 1 ? "s" : ""} con tilde`);
+  }
   const avisoFaltantesM5 = faltantesM5.length
     ? ` Te falta: ${faltantesM5.join(", ")}.`
     : "";
@@ -6604,7 +6691,7 @@ function prepararNotaDemoM5() {
     "La canción abre la mañana.",
     "El arbol dará sombra.",
     "La música suena en el patio.",
-    "El árbol cuida el recreo.",
+    "El árbol cuida el recreo y el pájaro canta.",
     "Publico una invitación para la comunidad."
   ].join("\n");
   guardarBorradorM5();
