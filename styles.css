@@ -944,7 +944,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 }
 
 @media (max-width: 480px) {
-  .newspaper-tagline, .edition, .date-block { display: none; }
+  /* En celular se oculta el texto de fecha, pero NO .date-block: ahí vive
+     el botón Arena y debe seguir visible y pulsable. */
+  .newspaper-tagline, .edition, .edition-date, .issue-number { display: none; }
   .paperhead { padding-top: max(.5rem, env(safe-area-inset-top)); }
 }
 
