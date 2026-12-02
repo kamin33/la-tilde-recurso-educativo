@@ -634,17 +634,20 @@ function instalarAjustesEscritorio() {
       .m5-wildcards { padding: .7rem; }
       .m5-wildcards h2 { margin-bottom: .1rem; font-size: 1.05rem; }
       .m5-wildcards .helper-note { margin: .1rem 0 .5rem; font-size: .9rem; }
-      .m5-wildcard-list { display: grid; gap: .45rem; }
-      .m5-wildcard { display: flex; align-items: center; gap: .55rem; padding: .45rem .6rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--paper); box-shadow: var(--shadow-sm); }
+      .m5-wildcard-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+      .m5-wildcard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem; padding: .6rem .45rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--paper); box-shadow: var(--shadow-sm); }
       .m5-wildcard[data-clase="aguda"] { border-left: .45rem solid var(--yellow); }
       .m5-wildcard[data-clase="grave"] { border-left: .45rem solid var(--turquoise); }
       .m5-wildcard[data-clase="esdrújula"] { border-left: .45rem solid var(--violet); }
-      .m5-wildcard-name { flex: 1 1 auto; font-weight: 900; font-size: 1.05rem; }
+      .m5-wildcard-name { flex: none; font-weight: 900; font-size: 1.05rem; }
       .m5-wildcard-count { flex: none; font-weight: 900; font-size: 1rem; padding: .15rem .55rem; border-radius: 999px; background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); }
       .m5-wildcard-count.is-met { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-wildcard-word { flex: none; font-weight: 900; font-size: 1.15rem; padding: .15rem .6rem; border-radius: .5rem; background: var(--answer-soft); border: 2px solid var(--ink); }
-      .m5-wildcard-buy { flex: none; min-height: 2.75rem; padding: .35rem .8rem; font-size: .95rem; }
+      .m5-wildcard-buy { flex: none; align-self: stretch; margin-top: auto; min-height: 2.75rem; padding: .35rem .5rem; font-size: .95rem; }
       .m5-wildcard-buy.is-bought { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+      @media (max-width: 700px) {
+        .m5-wildcard-list { grid-template-columns: minmax(0, 1fr); }
+      }
       .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
       .m5-counter.is-met { background: var(--ok-soft); }
       .m5-line-count { margin: .4rem 0 0; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--white); color: var(--ink); font-size: .95rem; font-weight: 900; line-height: 1.4; }
@@ -822,9 +825,7 @@ function instalarAjustesEscritorio() {
         .m5-card > .m4-intro { display: none; }
         .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: stretch; gap: .6rem; }
         .m5-layout > div.m5-fields { display: flex; flex-direction: column; gap: .4rem; }
-        .m5-layout > div.m5-fields > .m5-wildcards { flex: 1 1 auto; display: flex; flex-direction: column; }
-        .m5-layout > div.m5-fields > .m5-wildcards .m5-wildcard-list { flex: 1 1 auto; display: flex; flex-direction: column; }
-        .m5-layout > div.m5-fields > .m5-wildcards .m5-wildcard { flex: 1 1 auto; }
+        .m5-layout > div.m5-fields > .m5-wildcards { display: flex; flex-direction: column; }
         .m5-layout > section.m5-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .35rem .5rem; }
         .m5-layout > section.m5-panel > h2,
         .m5-layout > section.m5-panel > div:nth-of-type(3),
@@ -5541,13 +5542,13 @@ function markupComodinesM5() {
   const conteos = contarRequisitosNotaM5();
   return `<section class="m5-panel m5-wildcards" id="m5-wildcards">
     <h2>Comodines</h2>
-    <p class="helper-note">15 ★ cada uno · cuenta como una palabra · solo 1 por tipo</p>
+    <p class="helper-note">15 ★ · vale 1 palabra · 1 por tipo</p>
     <div class="m5-wildcard-list">
       ${clases.map(([clase, nombre]) => {
         const comprado = Boolean(state.m5Comodines?.[clase]);
         const palabra = typeof state.m5Comodines?.[clase] === "string" ? state.m5Comodines[clase] : "";
         const falta = 15 - state.puntaje;
-        const etiqueta = comprado ? "✓ Comprado" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
+        const etiqueta = comprado ? "✓" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
         const n = conteos[clase];
         return `<div class="m5-wildcard" data-clase="${clase}">
           <span class="m5-wildcard-name">${nombre}</span>
