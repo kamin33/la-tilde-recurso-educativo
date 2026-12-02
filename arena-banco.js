@@ -1,0 +1,80 @@
+/* La Tilde · Arena — banco extra de palabras para el modo multijugador.
+   Formato por entrada: "palabra|sílabas|índice tónico (0-based)|clase".
+   Se suma al banco base de vigiladas.js (263 palabras) en arena.js.
+   La clase se verifica por regla en el harness (ver arena-banco-check.js):
+   aguda = tónica última; grave = penúltima; esdrújula = antepenúltima;
+   sobreesdrújula = anterior. La tilde escrita debe estar en la sílaba tónica. */
+window.ARENA_BANCO_EXTRA = [
+  /* Agudas con tilde (40) */
+  "bambú|bam-bú|1|aguda", "tabú|ta-bú|1|aguda", "iglú|i-glú|1|aguda",
+  "champú|cham-pú|1|aguda", "hindú|hin-dú|1|aguda", "común|co-mún|1|aguda",
+  "jardín|jar-dín|1|aguda", "volcán|vol-cán|1|aguda", "alemán|a-le-mán|2|aguda",
+  "francés|fran-cés|1|aguda", "inglés|in-glés|1|aguda", "portugués|por-tu-gués|2|aguda",
+  "japonés|ja-po-nés|2|aguda", "arnés|ar-nés|1|aguda", "revés|re-vés|1|aguda",
+  "través|tra-vés|1|aguda", "ciprés|ci-prés|1|aguda", "cordón|cor-dón|1|aguda",
+  "listón|lis-tón|1|aguda", "salón|sa-lón|1|aguda", "avión|a-vión|1|aguda",
+  "león|le-ón|1|aguda", "peón|pe-ón|1|aguda", "reunión|re-u-nión|2|aguda",
+  "misión|mi-sión|1|aguda", "pasión|pa-sión|1|aguda", "tensión|ten-sión|1|aguda",
+  "visión|vi-sión|1|aguda", "fusión|fu-sión|1|aguda", "nación|na-ción|1|aguda",
+  "acción|ac-ción|1|aguda", "lección|lec-ción|1|aguda", "estación|es-ta-ción|2|aguda",
+  "atención|a-ten-ción|2|aguda", "corazón|co-ra-zón|2|aguda", "razón|ra-zón|1|aguda",
+  "buzón|bu-zón|1|aguda", "tizón|ti-zón|1|aguda", "jamón|ja-món|1|aguda",
+  "tacón|ta-cón|1|aguda",
+  /* Agudas sin tilde (32) */
+  "reloj|re-loj|1|aguda", "pared|pa-red|1|aguda", "ciudad|ciu-dad|1|aguda",
+  "verdad|ver-dad|1|aguda", "amistad|a-mis-tad|2|aguda", "libertad|li-ber-tad|2|aguda",
+  "unidad|u-ni-dad|2|aguda", "mitad|mi-tad|1|aguda", "papel|pa-pel|1|aguda",
+  "hotel|ho-tel|1|aguda", "pastel|pas-tel|1|aguda", "mantel|man-tel|1|aguda",
+  "pincel|pin-cel|1|aguda", "nivel|ni-vel|1|aguda", "color|co-lor|1|aguda",
+  "calor|ca-lor|1|aguda", "dolor|do-lor|1|aguda", "amor|a-mor|1|aguda",
+  "tambor|tam-bor|1|aguda", "motor|mo-tor|1|aguda", "actor|ac-tor|1|aguda",
+  "autor|au-tor|1|aguda", "mejor|me-jor|1|aguda", "peor|pe-or|1|aguda",
+  "ayer|a-yer|1|aguda", "taller|ta-ller|1|aguda", "comer|co-mer|1|aguda",
+  "cantar|can-tar|1|aguda", "vivir|vi-vir|1|aguda", "escribir|es-cri-bir|2|aguda",
+  "feliz|fe-liz|1|aguda", "arroz|a-rroz|1|aguda",
+  /* Graves con tilde (30) */
+  "cárcel|cár-cel|0|grave", "lápiz|lá-piz|0|grave", "álbum|ál-bum|0|grave",
+  "ángel|án-gel|0|grave", "útil|ú-til|0|grave", "fácil|fá-cil|0|grave",
+  "difícil|di-fí-cil|1|grave", "débil|dé-bil|0|grave", "hábil|há-bil|0|grave",
+  "móvil|mó-vil|0|grave", "mármol|már-mol|0|grave", "trébol|tré-bol|0|grave",
+  "césped|cés-ped|0|grave", "huésped|hués-ped|0|grave", "récord|ré-cord|0|grave",
+  "túnel|tú-nel|0|grave", "cáncer|cán-cer|0|grave", "carácter|ca-rác-ter|1|grave",
+  "azúcar|a-zú-car|1|grave", "ámbar|ám-bar|0|grave", "cóndor|cón-dor|0|grave",
+  "tórax|tó-rax|0|grave", "clímax|clí-max|0|grave", "tótem|tó-tem|0|grave",
+  "ítem|í-tem|0|grave", "líder|lí-der|0|grave", "súper|sú-per|0|grave",
+  "mástil|más-til|0|grave", "fémur|fé-mur|0|grave", "cráter|crá-ter|0|grave",
+  /* Graves sin tilde (35) */
+  "mesa|me-sa|0|grave", "casa|ca-sa|0|grave", "libro|li-bro|0|grave",
+  "perro|pe-rro|0|grave", "gato|ga-to|0|grave", "niño|ni-ño|0|grave",
+  "ventana|ven-ta-na|1|grave", "puerta|puer-ta|0|grave", "cocina|co-ci-na|1|grave",
+  "escuela|es-cue-la|1|grave", "joven|jo-ven|0|grave", "imagen|i-ma-gen|1|grave",
+  "origen|o-ri-gen|1|grave", "margen|mar-gen|0|grave", "orden|or-den|0|grave",
+  "resumen|re-su-men|1|grave", "volumen|vo-lu-men|1|grave", "lunes|lu-nes|0|grave",
+  "martes|mar-tes|0|grave", "jueves|jue-ves|0|grave", "viernes|vier-nes|0|grave",
+  "zapato|za-pa-to|1|grave", "tomate|to-ma-te|1|grave", "manzana|man-za-na|1|grave",
+  "naranja|na-ran-ja|1|grave", "amigo|a-mi-go|1|grave", "vecino|ve-ci-no|1|grave",
+  "camino|ca-mi-no|1|grave", "castillo|cas-ti-llo|1|grave", "martillo|mar-ti-llo|1|grave",
+  "cuchillo|cu-chi-llo|1|grave", "bolsillo|bol-si-llo|1|grave", "amarillo|a-ma-ri-llo|2|grave",
+  "caballo|ca-ba-llo|1|grave", "batalla|ba-ta-lla|1|grave",
+  /* Esdrújulas (30) */
+  "lámpara|lám-pa-ra|0|esdrújula", "cámara|cá-ma-ra|0|esdrújula", "sábado|sá-ba-do|0|esdrújula",
+  "pájaro|pá-ja-ro|0|esdrújula", "médico|mé-di-co|0|esdrújula", "público|pú-bli-co|0|esdrújula",
+  "clásico|clá-si-co|0|esdrújula", "básico|bá-si-co|0|esdrújula", "lógico|ló-gi-co|0|esdrújula",
+  "mágico|má-gi-co|0|esdrújula", "trágico|trá-gi-co|0|esdrújula", "práctico|prác-ti-co|0|esdrújula",
+  "rápido|rá-pi-do|0|esdrújula", "pálido|pá-li-do|0|esdrújula", "válido|vá-li-do|0|esdrújula",
+  "sólido|só-li-do|0|esdrújula", "líquido|lí-qui-do|0|esdrújula", "bélico|bé-li-co|0|esdrújula",
+  "cívico|cí-vi-co|0|esdrújula", "físico|fí-si-co|0|esdrújula", "químico|quí-mi-co|0|esdrújula",
+  "técnico|téc-ni-co|0|esdrújula", "único|ú-ni-co|0|esdrújula", "pánico|pá-ni-co|0|esdrújula",
+  "mecánico|me-cá-ni-co|1|esdrújula", "Atlántico|At-lán-ti-co|1|esdrújula", "Pacífico|Pa-cí-fi-co|1|esdrújula",
+  "América|A-mé-ri-ca|1|esdrújula", "África|Á-fri-ca|0|esdrújula", "México|Mé-xi-co|0|esdrújula",
+  /* Sobreesdrújulas (18) */
+  "cómetelo|có-me-te-lo|0|sobreesdrújula", "bébetelo|bé-be-te-lo|0|sobreesdrújula",
+  "dígaselo|dí-ga-se-lo|0|sobreesdrújula", "cómpramelo|cóm-pra-me-lo|0|sobreesdrújula",
+  "tráemelo|trá-e-me-lo|0|sobreesdrújula", "llévatelo|llé-va-te-lo|0|sobreesdrújula",
+  "guárdamelo|guár-da-me-lo|0|sobreesdrújula", "enséñamelo|en-sé-ña-me-lo|1|sobreesdrújula",
+  "devuélvemelo|de-vuél-ve-me-lo|1|sobreesdrújula", "explícamelo|ex-plí-ca-me-lo|1|sobreesdrújula",
+  "regálamelo|re-gá-la-me-lo|1|sobreesdrújula", "prepáramelo|pre-pá-ra-me-lo|1|sobreesdrújula",
+  "fácilmente|fá-cil-men-te|0|sobreesdrújula", "rápidamente|rá-pi-da-men-te|0|sobreesdrújula",
+  "últimamente|úl-ti-ma-men-te|0|sobreesdrújula", "únicamente|ú-ni-ca-men-te|0|sobreesdrújula",
+  "lógicamente|ló-gi-ca-men-te|0|sobreesdrújula", "básicamente|bá-si-ca-men-te|0|sobreesdrújula"
+];
