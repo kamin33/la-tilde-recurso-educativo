@@ -104,7 +104,15 @@
     }
 
     document.querySelector("#recargar").addEventListener("click", cargarTabla);
-    cargarTabla();
+    // Las librerias de Supabase se cargan con defer, asi que la primera
+    // carga debe esperar a que el documento termine: ahi ya existen
+    // window.supabase y window.LATILDE_SUPABASE. Antes se llamaba directo
+    // durante el parseo y siempre fallaba a la primera.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", cargarTabla);
+    } else {
+      cargarTabla();
+    }
   </script>
 </body>
 </html>

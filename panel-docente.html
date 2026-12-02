@@ -49,6 +49,16 @@
     th { background: var(--paper-deep); font-weight: 900; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     tr:last-child td { border-bottom: none; }
+    h3 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 1.1rem; margin: 1.2rem 0 .5rem; }
+    .notas-dos-columnas { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    @media (max-width: 700px) { .notas-dos-columnas { grid-template-columns: minmax(0, 1fr); } }
+    details.nota-detalle { margin-bottom: 1rem; }
+    details.nota-detalle summary { cursor: pointer; list-style: none; }
+    details.nota-detalle summary::-webkit-details-marker { display: none; }
+    .nota-resumen { display: flex; gap: .5rem; align-items: flex-start; }
+    .nota-toggle { flex: none; font-weight: 900; font-size: 1.1rem; line-height: 1.4; transition: transform .15s ease; }
+    details.nota-detalle[open ] .nota-toggle { transform: rotate(90deg); }
+    .nota-resumen-texto { flex: 1 1 auto; min-width: 0; }
     .top-link { display: inline-block; margin-top: 1rem; font-weight: 900; color: var(--ink); }
     .vacio { color: var(--muted); font-weight: 700; }
   </style>
@@ -76,7 +86,16 @@
       </div>
 
       <h2>Notas enviadas</h2>
-      <div id="notas"></div>
+      <div class="notas-dos-columnas">
+        <section aria-label="Pendientes">
+          <h3>Pendientes</h3>
+          <div id="notas-pendientes"></div>
+        </section>
+        <section aria-label="Revisadas">
+          <h3>Revisadas</h3>
+          <div id="notas-revisadas"></div>
+        </section>
+      </div>
 
       <h2>Tabla de misiones</h2>
       <p>Solo misiones (M1–M5) + puntos de nota revisada. Arena va aparte, con su propio ranking.</p>
@@ -138,38 +157,47 @@
       decir("");
     }
 
-    function pintarNotas(notas) {
-      const cont = document.querySelector("#notas");
-      if (!notas.length) {
-        cont.innerHTML = '<p class="vacio">Aún no hay notas enviadas.</p>';
-        return;
-      }
-      cont.innerHTML = notas.map((nota) => `
-        <article class="card" data-nota="${esc(nota.id)}">
-          <div class="nota-head">
-            <strong>${esc(nota.player_name)}</strong>
-            <span class="nota-fecha">${esc(fechaVisible(nota.created_at))}</span>
-            <span class="pill ${nota.revisado ? "pill-revisada" : "pill-pendiente"}">${nota.revisado ? "Revisada" : "Pendiente"}</span>
-            <span class="pill pill-puntos">★ ${nota.puntos == null ? "sin puntos" : esc(nota.puntos) + " pts"}</span>
-          </div>
-          <p class="nota-titulo">${esc(nota.titulo)}</p>
+    function tarjetaNotaHTML(nota) {
+      return `
+        <details class="card nota-detalle">
+          <summary class="nota-resumen">
+            <span class="nota-toggle" aria-hidden="true">\u25b8</span>
+            <div class="nota-resumen-texto">
+              <div class="nota-head">
+                <strong>${esc(nota.player_name)}</strong>
+                <span class="nota-fecha">${esc(fechaVisible(nota.created_at))}</span>
+                <span class="pill ${nota.revisado ? "pill-revisada" : "pill-pendiente"}">${nota.revisado ? "Revisada" : "Pendiente"}</span>
+                <span class="pill pill-puntos">\u2605 ${nota.puntos == null ? "sin puntos" : esc(nota.puntos) + " pts"}</span>
+              </div>
+              <p class="nota-titulo">${esc(nota.titulo)}</p>
+            </div>
+          </summary>
           <p class="nota-cuerpo">${esc(nota.cuerpo)}</p>
-          <p class="nota-meta">Para: ${esc(nota.destinatario)} · Propósito: ${esc(nota.proposito)}</p>
+          <p class="nota-meta">Para: ${esc(nota.destinatario)} \u00b7 Prop\u00f3sito: ${esc(nota.proposito)}</p>
           <div class="acciones">
             <label>Puntos <input type="number" min="0" step="1" value="${nota.puntos == null ? "" : esc(nota.puntos)}" data-puntos="${esc(nota.id)}" aria-label="Puntos para la nota de ${esc(nota.player_name)}"></label>
             <button type="button" data-guardar="${esc(nota.id)}">Guardar puntos</button>
             <button type="button" class="secundario" data-revisado="${esc(nota.id)}" data-actual="${nota.revisado ? "1" : "0"}">${nota.revisado ? "Quitar revisada" : "Marcar revisada"}</button>
           </div>
           <p class="mensaje" data-msg="${esc(nota.id)}" aria-live="polite"></p>
-        </article>`).join("");
+        </details>`;
+    }
+
+    function pintarListaNotas(notas, cont) {
+      if (!notas.length) {
+        cont.innerHTML = '<p class="vacio">No hay notas aqu\u00ed.</p>';
+        return;
+      }
+      cont.innerHTML = notas.map(tarjetaNotaHTML).join("");
       cont.querySelectorAll("[data-guardar]").forEach((boton) => {
         boton.addEventListener("click", async () => {
           const id = boton.dataset.guardar;
-          const input = cont.querySelector(`[data-puntos="${id}"]`);
+          const tarjeta = boton.closest("details");
+          const input = tarjeta.querySelector(`[data-puntos="${id}"]`);
           const valor = Number(input.value);
-          const msg = cont.querySelector(`[data-msg="${id}"]`);
+          const msg = tarjeta.querySelector(`[data-msg="${id}"]`);
           if (!Number.isFinite(valor) || valor < 0 || !Number.isInteger(valor)) {
-            msg.textContent = "Pon un número entero de puntos (0 o más).";
+            msg.textContent = "Pon un n\u00famero entero de puntos (0 o m\u00e1s).";
             msg.classList.add("error");
             return;
           }
@@ -191,7 +219,8 @@
         boton.addEventListener("click", async () => {
           const id = boton.dataset.revisado;
           const actual = boton.dataset.actual === "1";
-          const msg = cont.querySelector(`[data-msg="${id}"]`);
+          const tarjeta = boton.closest("details");
+          const msg = tarjeta.querySelector(`[data-msg="${id}"]`);
           boton.disabled = true;
           const { error } = await cliente().from("notas_m5").update({ revisado: !actual }).eq("id", id);
           boton.disabled = false;
@@ -206,6 +235,15 @@
           cargarTodo();
         });
       });
+    }
+
+    function pintarNotas(notas) {
+      // La consulta ya viene ordenada por created_at desc, asi que al
+      // partirla cada seccion queda con la mas reciente primero.
+      const pendientes = notas.filter((nota) => !nota.revisado);
+      const revisadas = notas.filter((nota) => nota.revisado);
+      pintarListaNotas(pendientes, document.querySelector("#notas-pendientes"));
+      pintarListaNotas(revisadas, document.querySelector("#notas-revisadas"));
     }
 
     function combinarTabla(puntajes, notas) {
