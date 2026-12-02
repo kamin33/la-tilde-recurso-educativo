@@ -576,6 +576,12 @@
     if (!room) { renderHome(); return; }
     var rival = rivalFromPresence();
     var rivalName = rival ? rival.name : null;
+    /* Nombres del lobby: el anfitrion es quien creo la sala (yo si soy
+       anfitrion, el otro jugador si soy invitado); el rival es el otro
+       jugador. Antes, el invitado veia su propio nombre (o nada) como
+       anfitrion y el nombre del anfitrion como rival. */
+    var nombreAnfitrion = room.isHost ? room.hostName : (rivalName || 'Esperando…');
+    var nombreRival = room.isHost ? rivalName : playerName();
     show(
       '<div class="arena-card">' +
       headerRow('Sala versus', room.isHost ? 'Comparte el código con tu rival' : 'Te uniste a la sala') +
@@ -583,10 +589,10 @@
       '<div class="arena-code">' + esc(room.code) + '</div>' +
       '<p class="arena-sub">Código de sala · compártelo en voz alta o muéstralo en pantalla</p>' +
       '<div class="arena-players">' +
-      '<div class="arena-player"><span class="arena-player-tag">Anfitrión</span><strong>' + esc(room.hostName) + '</strong></div>' +
+      '<div class="arena-player"><span class="arena-player-tag">Anfitrión</span><strong>' + esc(nombreAnfitrion) + '</strong></div>' +
       '<div class="arena-vs-mid">VS</div>' +
-      '<div class="arena-player">' + (rivalName
-        ? '<span class="arena-player-tag">Rival</span><strong>' + esc(rivalName) + '</strong>'
+      '<div class="arena-player">' + (nombreRival
+        ? '<span class="arena-player-tag">Rival</span><strong>' + esc(nombreRival) + '</strong>'
         : '<span class="arena-player-tag">Rival</span><strong class="arena-wait">Esperando rival…</strong>') + '</div>' +
       '</div>' +
       '<p class="arena-error" id="arena-error" hidden></p>' +
