@@ -1351,6 +1351,8 @@ function instalarAjustesEscritorio() {
         border-radius: 999px !important;
       }
       .welcome-card .welcome-form .button[type="submit"] {
+        width: fit-content !important;
+        justify-self: center !important;
         border-radius: 999px !important;
       }
       .mission-end:not([data-screen="report"]) {
@@ -1403,6 +1405,8 @@ function instalarAjustesEscritorio() {
         font-size: clamp(1.8rem, 3.5vw, 2.6rem) !important;
       }
       .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+        width: fit-content !important;
+        justify-self: center !important;
         min-height: 3.5rem !important;
         margin-top: .2rem !important;
         font-size: 1.1rem !important;
@@ -6329,7 +6333,7 @@ function renderizarPortada() {
           <button class="button button-primary button-wide" type="submit">Comenzar <span aria-hidden="true">→</span></button>
           </form>
           <figure class="cover-art">
-            <img src="./ilustracion-redaccion.jpg" alt="Una editora o un editor en la redacción, leyendo el periódico recién impreso" loading="lazy">
+            <img src="./ilustracion-redaccion.jpg" alt="Una editora o un editor en la redacción, leyendo el periódico recién impreso">
             <figcaption class="press-pass-preview">
               <span>Credencial de prensa</span>
               <strong>LA TILDE</strong>

@@ -1064,12 +1064,13 @@ body {
   margin: .8rem auto 1.2rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   text-align: left;
-  /* Decimoctava tanda: efecto vidrio — la tarjeta deja asomar el fondo
-     con un desenfoque suave y una sombra más amplia y blanda. */
-  background: rgba(255, 253, 247, 0.8);
-  -webkit-backdrop-filter: blur(16px) saturate(1.08);
-  backdrop-filter: blur(16px) saturate(1.08);
-  box-shadow: 0 18px 48px rgba(29, 23, 48, 0.16);
+  /* Decimonovena tanda: el vidrio no se apreciaba (0.8 era casi opaco y
+     el fondo es muy tenue), así que la tarjeta es mucho más
+     transparente, con un brillo diagonal y un desenfoque más fuerte. */
+  background: linear-gradient(135deg, rgba(255, 253, 247, 0.62), rgba(255, 253, 247, 0.38));
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow: 0 18px 48px rgba(29, 23, 48, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 .welcome-card::before { top: -4.2rem; right: -3.2rem; opacity: .8; }
 .welcome-spark { top: 1rem; right: 1.4rem; font-size: 2rem; }
