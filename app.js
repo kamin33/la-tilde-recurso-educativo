@@ -1252,18 +1252,10 @@ function instalarAjustesEscritorio() {
         grid-column: 1 / -1 !important;
         grid-row: auto !important;
       }
-      /* Catorceava tanda: al abrir la hoja, el escenario gana aire
-         inferior desplazable para que la actividad se pueda subir por
-         encima de la hoja sin que nada se mueva de sitio. */
-      /* Vigésima tanda: el scroll-padding solo no bastaba (si la
-         tarjeta cabe en la pantalla no hay recorrido para subirla y la
-         hoja tapaba la palabra en M1). El padding inferior crea ese
-         recorrido: al abrirse la hoja, abrirHoja() sube el escenario
-         lo justo para que la tarjeta quede por encima de ella. */
-      #stage:has(#feedback-sheet:not([hidden])) {
-        scroll-padding-bottom: 24rem;
-        padding-bottom: 24rem !important;
-      }
+      /* La hoja ya no reserva 24rem fijos: ese padding dejaba medio
+         metro de hueco invisible y movía la tarjeta aunque ya se viera
+         entera. Ahora abrirHoja() mide el solape real y solo sube lo
+         justo, solo cuando la hoja tapa de verdad la tarjeta. */
       #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction {
         grid-template-columns: 4rem minmax(0, 1fr) !important;
         gap: .5rem !important;
@@ -3219,10 +3211,13 @@ function cerrarHoja() {
   // la tarjeta quedara por encima de ella; al cerrarse se devuelve
   // el escenario a la posición que tenía.
   const escenario = document.querySelector("#stage");
-  if (escenario && escenario.dataset.scrollPrevio !== undefined) {
-    const previo = Number(escenario.dataset.scrollPrevio);
-    delete escenario.dataset.scrollPrevio;
-    escenario.scrollTo({ top: previo, behavior: state.reduceMotion ? "auto" : "smooth" });
+  if (escenario) {
+    escenario.style.paddingBottom = "";
+    if (escenario.dataset.scrollPrevio !== undefined) {
+      const previo = Number(escenario.dataset.scrollPrevio);
+      delete escenario.dataset.scrollPrevio;
+      escenario.scrollTo({ top: previo, behavior: state.reduceMotion ? "auto" : "smooth" });
+    }
   }
 }
 
@@ -3245,16 +3240,26 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   // display:none el pie subía y se veía "moverse" al abrir/cerrar.
   const barraAccion = document.querySelector("#action-bar");
   if (barraAccion) barraAccion.style.visibility = "hidden";
-  // Vigésima tanda: la hoja fija tapaba la parte baja de la tarjeta
-  // (en M1 ocultaba la palabra). Se guarda la posición y se sube el
-  // escenario lo justo para que la tarjeta quede por encima de la
-  // hoja; el scroll-padding-bottom (24rem) ya reserva ese hueco, así
-  // que el desplazamiento solo ocurre si hace falta.
+  // La hoja es fija solo en PC (>=1100px); en móvil va en flujo y no tapa
+  // nada. Se mide si la hoja tapa de verdad la tarjeta y solo entonces se
+  // sube el escenario lo justo (el solape real + un poco de aire). Sin
+  // solape no se mueve nada: antes scrollIntoView(block:"end") subía la
+  // tarjeta aunque ya se viera entera, y el padding de 24rem dejaba un
+  // hueco invisible enorme.
   const escenario = document.querySelector("#stage");
   const contenidoEscenario = document.querySelector("#stage-content");
-  if (escenario && contenidoEscenario && contenidoEscenario.lastElementChild) {
-    escenario.dataset.scrollPrevio = String(escenario.scrollTop);
-    contenidoEscenario.lastElementChild.scrollIntoView({ behavior: state.reduceMotion ? "auto" : "smooth", block: "end" });
+  const tarjeta = contenidoEscenario && contenidoEscenario.lastElementChild;
+  if (escenario && tarjeta && getComputedStyle(sheet).position === "fixed") {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const arribaHoja = window.innerHeight - (1.5 * rem) - sheet.offsetHeight;
+    const solapa = tarjeta.getBoundingClientRect().bottom - arribaHoja;
+    if (solapa > 0) {
+      escenario.dataset.scrollPrevio = String(escenario.scrollTop);
+      const aire = Math.ceil(solapa) + 16;
+      const padActual = parseFloat(getComputedStyle(escenario).paddingBottom) || 0;
+      escenario.style.paddingBottom = (padActual + aire) + "px";
+      escenario.scrollBy({ top: aire, behavior: state.reduceMotion ? "auto" : "smooth" });
+    }
   }
   if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", siguiente);
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
