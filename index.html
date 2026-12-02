@@ -63,10 +63,14 @@
           <span>Reducir animaciones</span>
           <input id="reduce-motion-toggle" type="checkbox">
         </label>
-        <label id="demo-menu-item" class="menu-item demo-menu-item" for="demo-mission" hidden>
+        <div id="demo-menu-item" class="menu-item demo-menu-item" hidden>
           <span>Modo demo · Saltar a</span>
-          <select id="demo-mission" aria-label="Saltar a una misión"></select>
-        </label>
+          <span class="demo-nav">
+            <button id="demo-prev" class="demo-arrow" type="button" aria-label="Pantalla anterior">←</button>
+            <select id="demo-mission" aria-label="Saltar a una misión"></select>
+            <button id="demo-next" class="demo-arrow" type="button" aria-label="Pantalla siguiente">→</button>
+          </span>
+        </div>
         <button id="demo-reset" class="menu-item" type="button" hidden>Reiniciar todo</button>
       </nav>
     </header>

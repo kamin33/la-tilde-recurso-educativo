@@ -43,25 +43,25 @@ window.PARES_MINIMOS = [
     correcta: "terminó"
   },
   {
-    id: "medico-profesion",
-    frase: "El ______ del barrio visitó el colegio.",
-    pistaSentido: "Se habla de la persona que atiende la salud.",
-    formas: ["médico", "medico", "medicó"],
-    correcta: "médico"
+    id: "limite-sustantivo",
+    frase: "Respeta el ______ de velocidad en la calle.",
+    pistaSentido: "Se nombra el máximo permitido.",
+    formas: ["límite", "limito", "limitó"],
+    correcta: "límite"
   },
   {
-    id: "medico-primera-persona",
-    frase: "Yo ______ a mis pacientes en el centro de salud.",
-    pistaSentido: "La persona que habla dice qué hace en su trabajo.",
-    formas: ["médico", "medico", "medicó"],
-    correcta: "medico"
+    id: "limite-primera-persona",
+    frase: "Yo ______ el uso del celular en clase.",
+    pistaSentido: "La persona que habla cuenta lo que hace ahora.",
+    formas: ["límite", "limito", "limitó"],
+    correcta: "limito"
   },
   {
-    id: "medico-pasado",
-    frase: "Ayer, el doctor ______ al paciente según la receta.",
-    pistaSentido: "El doctor ya realizó la acción.",
-    formas: ["médico", "medico", "medicó"],
-    correcta: "medicó"
+    id: "limite-pasado",
+    frase: "Ayer, la profesora ______ el tiempo del examen.",
+    pistaSentido: "La profesora ya fijó el tiempo.",
+    formas: ["límite", "limito", "limitó"],
+    correcta: "limitó"
   },
   {
     id: "practica-actividad",
@@ -72,7 +72,7 @@ window.PARES_MINIMOS = [
   },
   {
     id: "practica-presente",
-    frase: "Ella ______ vóley durante el recreo.",
+    frase: "Ella ______ vóley todos los días durante el recreo.",
     pistaSentido: "Se cuenta lo que ella hace habitualmente.",
     formas: ["práctica", "practica", "practicó"],
     correcta: "practica"
@@ -94,9 +94,9 @@ window.PARES_MINIMOS = [
     "término": { silabas: ["tér", "mi", "no"], tonica: 0, clase: "esdrújula", lleva_tilde: true },
     "termino": { silabas: ["ter", "mi", "no"], tonica: 1, clase: "grave", lleva_tilde: false },
     "terminó": { silabas: ["ter", "mi", "nó"], tonica: 2, clase: "aguda", lleva_tilde: true },
-    "médico": { silabas: ["mé", "di", "co"], tonica: 0, clase: "esdrújula", lleva_tilde: true },
-    "medico": { silabas: ["me", "di", "co"], tonica: 1, clase: "grave", lleva_tilde: false },
-    "medicó": { silabas: ["me", "di", "có"], tonica: 2, clase: "aguda", lleva_tilde: true },
+    "límite": { silabas: ["lí", "mi", "te"], tonica: 0, clase: "esdrújula", lleva_tilde: true },
+    "limito": { silabas: ["li", "mi", "to"], tonica: 1, clase: "grave", lleva_tilde: false },
+    "limitó": { silabas: ["li", "mi", "tó"], tonica: 2, clase: "aguda", lleva_tilde: true },
     "práctica": { silabas: ["prác", "ti", "ca"], tonica: 0, clase: "esdrújula", lleva_tilde: true },
     "practica": { silabas: ["prac", "ti", "ca"], tonica: 1, clase: "grave", lleva_tilde: false },
     "practicó": { silabas: ["prac", "ti", "có"], tonica: 2, clase: "aguda", lleva_tilde: true }
