@@ -631,13 +631,17 @@ function instalarAjustesEscritorio() {
       .m5-recipient-custom { width: 100%; margin-top: .4rem; }
       .m5-recipient-custom[hidden] { display: none; }
       .m5-layout > div.m5-fields > .m5-wildcards { grid-column: 1 / -1; }
-      .m5-wildcards h2 { margin-bottom: .35rem; }
-      .m5-wildcard-list { display: grid; gap: .45rem; margin-top: .45rem; }
-      .m5-wildcard { display: flex; align-items: center; gap: .5rem; padding: .5rem .6rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--paper); }
-      .m5-wildcard[data-clase="aguda"] { box-shadow: inset .35rem 0 0 var(--yellow); }
-      .m5-wildcard[data-clase="grave"] { box-shadow: inset .35rem 0 0 var(--turquoise); }
-      .m5-wildcard[data-clase="esdrújula"] { box-shadow: inset .35rem 0 0 var(--violet); }
-      .m5-wildcard-name { flex: 1 1 auto; font-weight: 900; }
+      .m5-wildcards { padding: .7rem; }
+      .m5-wildcards h2 { margin-bottom: .1rem; font-size: 1.05rem; }
+      .m5-wildcards .helper-note { margin: .1rem 0 .5rem; font-size: .9rem; }
+      .m5-wildcard-list { display: grid; gap: .45rem; }
+      .m5-wildcard { display: flex; align-items: center; gap: .55rem; padding: .45rem .6rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--paper); box-shadow: var(--shadow-sm); }
+      .m5-wildcard[data-clase="aguda"] { border-left: .45rem solid var(--yellow); }
+      .m5-wildcard[data-clase="grave"] { border-left: .45rem solid var(--turquoise); }
+      .m5-wildcard[data-clase="esdrújula"] { border-left: .45rem solid var(--violet); }
+      .m5-wildcard-name { flex: 1 1 auto; font-weight: 900; font-size: 1.05rem; }
+      .m5-wildcard-count { flex: none; font-weight: 900; font-size: 1rem; padding: .15rem .55rem; border-radius: 999px; background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); }
+      .m5-wildcard-count.is-met { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-wildcard-buy { flex: none; min-height: 2.75rem; padding: .35rem .8rem; font-size: .95rem; }
       .m5-wildcard-buy.is-bought { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
@@ -780,24 +784,13 @@ function instalarAjustesEscritorio() {
         background: var(--bad-soft);
         border-color: var(--bad);
       }
-      .mission-end[data-screen="report"] .m5-practice {
-        display: flex;
-        flex-direction: column;
-      }
-      .mission-end[data-screen="report"] .m5-practice-body {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: .55rem;
-      }
-      .mission-end[data-screen="report"] .m5-practice-foot {
-        flex: none;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        gap: .5rem;
-        min-height: 8rem;
+      /* La tarjeta es columna flex estirada a la columna (1500px) y el
+         contenido va centrado. Antes de responder, el feedback y el boton
+         no ocupan espacio (display:none) para que la pregunta quede
+         centrada de verdad; en pantallas angostas reservan su sitio
+         (visibility:hidden) para que la tarjeta no crezca al responder. */
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-hidden {
+        visibility: hidden;
       }
       .mission-end[data-screen="report"] .m5-practice .m5-step-feedback {
         min-height: 4rem;
@@ -2255,6 +2248,11 @@ function instalarAjustesEscritorio() {
       .mission-end[data-screen="report"] .report-bar-row strong {
         grid-column: 2 !important;
         grid-row: 1 !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice {
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-hidden {
+        display: none !important;
+        visibility: visible !important;
       }
       .mission-end[data-screen="report"] .m5-practice {
         /* Decimoctava tanda: la mini práctica crece para llenar su columna
@@ -5509,17 +5507,19 @@ function markupComodinesM5() {
     ["grave", "Grave"],
     ["esdrújula", "Esdrújula"]
   ];
+  const conteos = contarRequisitosNotaM5();
   return `<section class="m5-panel m5-wildcards" id="m5-wildcards">
-    <h2>Palabras con tilde · 2 de cada tipo</h2>
-    <div id="m5-counters"></div>
-    <p class="helper-note">¿Te falta una? El comodín vale 15 puntos y cuenta como una palabra de ese tipo. Solo puedes comprar uno de cada tipo.</p>
+    <h2>Comodines · 2 de cada tipo</h2>
+    <p class="helper-note">15 ★ cada uno · cuenta como una palabra · solo 1 por tipo</p>
     <div class="m5-wildcard-list">
       ${clases.map(([clase, nombre]) => {
         const comprado = Boolean(state.m5Comodines?.[clase]);
         const falta = 15 - state.puntaje;
         const etiqueta = comprado ? "✓ Comprado" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
+        const n = conteos[clase];
         return `<div class="m5-wildcard" data-clase="${clase}">
           <span class="m5-wildcard-name">${nombre}</span>
+          <span class="m5-wildcard-count${n >= 2 ? " is-met" : ""}" data-m5-count="${clase}">${n}/2${n >= 2 ? " ✓" : ""}</span>
           <button class="button button-primary m5-wildcard-buy${comprado ? " is-bought" : ""}" type="button" data-m5-comodin="${clase}" ${comprado || falta > 0 ? "disabled" : ""}>${etiqueta}</button>
         </div>`;
       }).join("")}
@@ -5643,6 +5643,11 @@ function actualizarContadoresM5() {
     const textoBase = faltantesBase.length
       ? `Completa ${faltantesBase.length > 1 ? `${faltantesBase.slice(0, -1).join(", ")} y ${faltantesBase[faltantesBase.length - 1]}` : faltantesBase[0]}`
       : (cantidad >= 25 ? "Lista para revisar" : "Completa las 25 palabras");
+    stage.querySelectorAll("[data-m5-count]").forEach((el) => {
+      const n = conteos[el.dataset.m5Count];
+      el.textContent = `${n}/2${n >= 2 ? " ✓" : ""}`;
+      el.classList.toggle("is-met", n >= 2);
+    });
     contadorPalabras.textContent = `${cantidad} / 25 palabras${cantidad >= 25 ? " ✓ mínimo cumplido" : ` · te faltan ${25 - cantidad}`} · ${textoBase}${avisoClases}`;
   }
 }
@@ -6280,18 +6285,14 @@ function markupMiniPracticaInforme() {
     </section>`;
   }
   return `<section class="m5-practice">
-    <div class="m5-practice-body">
-      <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
-      <h3>¿Dónde cae la fuerza?</h3>
-      <p class="m5-practice-word">${escaparHTML(sinTildes(palabra.palabra))}</p>
-      <div class="m5-step-options">
-        ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
-      </div>
+    <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
+    <h3>¿Dónde cae la fuerza?</h3>
+    <p class="m5-practice-word">${escaparHTML(sinTildes(palabra.palabra))}</p>
+    <div class="m5-step-options">
+      ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
     </div>
-    <div class="m5-practice-foot">
-      <p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}"${state.m5PracticaFeedback ? "" : ' style="visibility:hidden" aria-hidden="true"'}>${state.m5PracticaFeedback ? escaparHTML(state.m5PracticaFeedback) : ""}</p>
-      <button id="report-practice-next" class="button button-yellow button-wide" type="button"${state.m5PracticaResuelta ? "" : ' disabled style="visibility:hidden" aria-hidden="true"'}>Siguiente palabra →</button>
-    </div>
+    <p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}${state.m5PracticaFeedback ? "" : " m5-practice-hidden"}"${state.m5PracticaFeedback ? "" : ' aria-hidden="true"'}>${state.m5PracticaFeedback ? escaparHTML(state.m5PracticaFeedback) : ""}</p>
+    <button id="report-practice-next" class="button button-yellow button-wide${state.m5PracticaResuelta ? "" : " m5-practice-hidden"}" type="button"${state.m5PracticaResuelta ? "" : ' disabled aria-hidden="true"'}>Siguiente palabra →</button>
   </section>`;
 }
 
