@@ -3521,7 +3521,7 @@ function actualizarBarraParaMision() {
         prepararRetoProduceM4,
         "",
         null,
-        !(contieneFormaExacta(state.m4TextoProduce, "terminó") && tieneMinimoPalabrasM4(state.m4TextoProduce, 3))
+        !(contieneFormaExacta(state.m4TextoProduce, "terminó") && tieneMinimoPalabrasM4(state.m4TextoProduce, 5) && !esCopiaDelEjemploM4(state.m4TextoProduce))
       );
     } else if (state.m4Parte === "produce") {
       actualizarBarraAccion(
@@ -4862,6 +4862,16 @@ function textoProduceM4() {
   return typeof perfil?.textos?.feErratasPropia === "string" ? perfil.textos.feErratasPropia : "";
 }
 
+// 15.4: un solo ejemplo largo en M4-C. La oracion del estudiante no puede
+// ser igual al ejemplo (no vale copiarlo al 100%).
+const EJEMPLO_M4C = "Ayer, mi compañero Juan terminó la tarea de Comunicación.";
+function normalizarOracionM4(texto) {
+  return String(texto || "").toLocaleLowerCase("es-PE").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+}
+function esCopiaDelEjemploM4(texto) {
+  return normalizarOracionM4(texto) === normalizarOracionM4(EJEMPLO_M4C);
+}
+
 function tieneMinimoPalabrasM4(texto, n) {
   const palabras = String(texto || "").trim().split(/\s+/).filter(Boolean);
   return palabras.length >= n;
@@ -4908,7 +4918,7 @@ function renderizarProduceM4() {
           <p class="m4-intro">Escribe una oración sobre otra persona (él, ella, un compañero…) usando la palabra «terminó».</p>
           <label class="m3-step" for="m4-own-sentence">Tu oración</label>
           <textarea id="m4-own-sentence" class="m4-produced" maxlength="300" aria-describedby="m4-produce-note">${escaparHTML(state.m4TextoProduce)}</textarea>
-          <p id="m4-produce-note" class="m4-progress">Ejemplos válidos: «Ayer, mi compañero terminó la tarea.» · «El lunes, ella terminó el libro.» La única regla: tu oración debe tener la palabra «terminó» y al menos 3 palabras.</p>
+          <p id="m4-produce-note" class="m4-progress">Ejemplo: «Ayer, mi compañero Juan terminó la tarea de Comunicación.» La única regla: tu oración debe tener la palabra «terminó» y al menos 5 palabras, y no puede ser igual al ejemplo.</p>
         </section>
         <aside class="m4-panel">
           <h2>Al publicar, se crea un reto</h2>
@@ -4938,7 +4948,8 @@ function renderizarProduceM4() {
 // marcador de pasado, otra forma también podría encajar al vaciarla.
 function prepararRetoProduceM4() {
   if (!contieneFormaExacta(state.m4TextoProduce, "terminó")) return;
-  if (!tieneMinimoPalabrasM4(state.m4TextoProduce, 3)) return;
+  if (!tieneMinimoPalabrasM4(state.m4TextoProduce, 5)) return;
+  if (esCopiaDelEjemploM4(state.m4TextoProduce)) return;
   state.m4ProducePaso = "reto";
   state.m4Seleccion = "";
   guardarProgreso();
