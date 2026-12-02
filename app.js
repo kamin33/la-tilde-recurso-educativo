@@ -644,7 +644,7 @@ function instalarAjustesEscritorio() {
       .m5-wildcard-count.is-met { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-wildcard-word { flex: none; font-weight: 900; font-size: 1.15rem; padding: .15rem .6rem; border-radius: .5rem; background: var(--answer-soft); border: 2px solid var(--ink); }
       .m5-wildcard-buy { flex: none; align-self: stretch; margin-top: auto; min-height: 2.75rem; padding: .35rem .5rem; font-size: .95rem; }
-      .m5-wildcard-buy.is-bought { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+      .m5-wildcard-buy.is-bought { align-self: center; min-height: 0; padding: .2rem .7rem; font-size: 1rem; background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       @media (max-width: 700px) {
         .m5-wildcard-list { grid-template-columns: minmax(0, 1fr); }
       }
