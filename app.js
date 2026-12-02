@@ -644,7 +644,7 @@ function instalarAjustesEscritorio() {
       .m5-wildcard-count.is-met { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-wildcard-word { flex: none; font-weight: 900; font-size: 1.15rem; padding: .15rem .6rem; border-radius: .5rem; background: var(--answer-soft); border: 2px solid var(--ink); }
       .m5-wildcard-buy { flex: none; align-self: stretch; margin-top: auto; min-height: 2.75rem; padding: .35rem .5rem; font-size: .95rem; }
-      .m5-wildcard-buy.is-bought { align-self: center; min-height: 0; padding: .2rem .7rem; font-size: 1rem; background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+      .m5-wildcard-bought { flex: none; align-self: center; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; padding: .15rem .55rem; border-radius: 999px; background: var(--ok-soft); color: #0a5c36; border: 2px solid var(--ok); font-weight: 900; font-size: 1rem; line-height: 1; }
       @media (max-width: 700px) {
         .m5-wildcard-list { grid-template-columns: minmax(0, 1fr); }
       }
@@ -5548,13 +5548,13 @@ function markupComodinesM5() {
         const comprado = Boolean(state.m5Comodines?.[clase]);
         const palabra = typeof state.m5Comodines?.[clase] === "string" ? state.m5Comodines[clase] : "";
         const falta = 15 - state.puntaje;
-        const etiqueta = comprado ? "✓" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
+        const etiqueta = falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★";
         const n = conteos[clase];
         return `<div class="m5-wildcard" data-clase="${clase}">
           <span class="m5-wildcard-name">${nombre}</span>
           <span class="m5-wildcard-count${n >= 2 ? " is-met" : ""}" data-m5-count="${clase}">${n}/2${n >= 2 ? " ✓" : ""}</span>
           ${comprado && palabra ? `<span class="m5-wildcard-word">«${escaparHTML(palabra)}»</span>` : ""}
-          <button class="button button-primary m5-wildcard-buy${comprado ? " is-bought" : ""}" type="button" data-m5-comodin="${clase}" ${comprado || falta > 0 ? "disabled" : ""}>${etiqueta}</button>
+          ${comprado ? `<span class="m5-wildcard-bought" aria-label="Comprado">✓</span>` : `<button class="button button-primary m5-wildcard-buy" type="button" data-m5-comodin="${clase}" ${falta > 0 ? "disabled" : ""}>${etiqueta}</button>`}
         </div>`;
       }).join("")}
     </div>
