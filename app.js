@@ -2249,7 +2249,6 @@ function instalarAjustesEscritorio() {
         grid-column: 2 !important;
         grid-row: 1 !important;
       }
-      .mission-end[data-screen="report"] .m5-practice {
       .mission-end[data-screen="report"] .m5-practice .m5-practice-hidden {
         display: none !important;
         visibility: visible !important;
