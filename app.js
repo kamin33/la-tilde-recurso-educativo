@@ -3179,10 +3179,10 @@ function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accion
   const secondary = document.querySelector("#secondary-action");
   primary.textContent = primario;
   primary.disabled = primarioDesactivado;
-  primary.onclick = accionPrimaria;
+  primary.onclick = () => accionPrimaria();
   secondary.hidden = !secundario;
   secondary.textContent = secundario;
-  secondary.onclick = accionSecundaria;
+  secondary.onclick = () => accionSecundaria();
   secondary.disabled = Boolean(secundarioDesactivado);
   // Novena tanda: el color del secundario sigue su papel (sistema de
   // colores): violeta para las pistas, verde para publicar, neutro
@@ -3261,7 +3261,7 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
       escenario.scrollBy({ top: aire, behavior: state.reduceMotion ? "auto" : "smooth" });
     }
   }
-  if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", siguiente);
+  if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", () => siguiente());
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
 }
 
@@ -4348,7 +4348,7 @@ function renderizarPruebaM3() {
     <div class="m3-test-layout">
       <p class="m3-step">Aplica los pasos que explicaste. Tu texto sigue visible para consultarlo.</p>
       <aside class="m3-method-panel"><strong>Tu método</strong><p>${escaparHTML(texto)}</p></aside>
-      <div class="m3-word"><small>PALABRA NUEVA, SIN TILDE</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
+      <div class="m3-word"><small>PALABRA NUEVA</small><strong>${escaparHTML(sinTildes(palabra.palabra))}</strong></div>
       <fieldset class="choice-group">
         <legend><span class="step-badge">1</span>Clasifica la palabra</legend>
         <div class="m3-class-grid">${clases}</div>
@@ -4947,6 +4947,7 @@ function pistaActualM4() {
 }
 
 function abrirPistaM4(explicacion = "", tono = "hint") {
+  if (typeof explicacion !== "string") explicacion = "";
   // La reacción no nombra la tilde cuando la forma correcta no la
   // lleva ("publico", "termino"): "Esa tilde se escapó" era falsa ahí.
   const llevaTildeM4 = state.m4Parte === "texto"
@@ -4961,6 +4962,7 @@ function abrirPistaM4(explicacion = "", tono = "hint") {
 }
 
 function avanzarPistaM4(explicacion = "", tono = "hint") {
+  if (typeof explicacion !== "string") explicacion = "";
   if (state.m4Pista >= 3 || state.m4Resuelta || state.m4Respuesta) return;
   state.m4Pista += 1;
   // P5: el conteo de .m4-progress se actualiza ya aquí, no solo al
@@ -4970,6 +4972,8 @@ function avanzarPistaM4(explicacion = "", tono = "hint") {
 }
 
 function revelarRespuestaM4(contarError = true, explicacion = "") {
+  if (typeof contarError !== "boolean") contarError = true;
+  if (typeof explicacion !== "string") explicacion = "";
   if (state.m4Resuelta || state.m4Respuesta) return;
   if (contarError && !state.m4ErrorContado) {
     if (state.m4Parte === "pares") {
