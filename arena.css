@@ -258,6 +258,11 @@
 #arena-open:hover { transform: translateY(-1px); }
 @media (max-width: 700px) {
   #arena-open { min-height: 3rem; font-size: 1.05rem; padding: 0.5rem 1.25rem; }
+  /* En móvil el botón volver es solo la flecha: "Volver" tapaba el título. */
+  .arena-back span { display: none; }
+  /* El campo del código ocupa todo el ancho: "CÓDIGO DE SALA" no cabía en 11rem. */
+  .arena-join { flex-direction: column; align-items: stretch; }
+  .arena-join input { width: 100%; }
   .arena-options { grid-template-columns: 1fr; }
   .arena-versus-bar, .arena-players { grid-template-columns: 1fr; }
   .arena-vs-mid { text-align: center; }

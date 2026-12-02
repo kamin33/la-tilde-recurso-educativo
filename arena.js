@@ -227,7 +227,7 @@
   }
   function headerRow(titulo, subtitulo) {
     return '<div class="arena-top">' +
-      '<button type="button" class="arena-back" data-arena="volver" aria-label="Volver">← Volver</button>' +
+      '<button type="button" class="arena-back" data-arena="volver" aria-label="Volver">← <span>Volver</span></button>' +
       '<div class="arena-kicker">La Tilde · Arena</div>' +
       '<h2 class="arena-title">' + esc(titulo) + '</h2>' +
       (subtitulo ? '<p class="arena-sub">' + esc(subtitulo) + '</p>' : '') +
