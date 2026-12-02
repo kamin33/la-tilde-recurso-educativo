@@ -1294,6 +1294,10 @@ function instalarAjustesEscritorio() {
         padding: .45rem .8rem !important;
         font-size: 1rem !important;
       }
+      /* La barra fija cubría el contador y la última fila de comodines
+         en M5: la tarjeta necesita aire abajo para que su contenido
+         suba por encima de la barra al bajar. */
+      .m5-card { padding-bottom: 6rem !important; }
       /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
          Antes era un elemento en flujo bajo la tarjeta: al abrirse
          empujaba la barra y el pie hacia abajo y al cerrarse todo
