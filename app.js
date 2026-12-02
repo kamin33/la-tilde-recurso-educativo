@@ -642,6 +642,7 @@ function instalarAjustesEscritorio() {
       .m5-wildcard-name { flex: 1 1 auto; font-weight: 900; font-size: 1.05rem; }
       .m5-wildcard-count { flex: none; font-weight: 900; font-size: 1rem; padding: .15rem .55rem; border-radius: 999px; background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); }
       .m5-wildcard-count.is-met { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+      .m5-wildcard-word { flex: none; font-weight: 900; font-size: 1.15rem; padding: .15rem .6rem; border-radius: .5rem; background: var(--answer-soft); border: 2px solid var(--ink); }
       .m5-wildcard-buy { flex: none; min-height: 2.75rem; padding: .35rem .8rem; font-size: .95rem; }
       .m5-wildcard-buy.is-bought { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
       .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
@@ -820,7 +821,10 @@ function instalarAjustesEscritorio() {
         .m5-card.m5-review-card { padding-bottom: 5rem; }
         .m5-card > .m4-intro { display: none; }
         .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: stretch; gap: .6rem; }
-        .m5-layout > div.m5-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .4rem; }
+        .m5-layout > div.m5-fields { display: flex; flex-direction: column; gap: .4rem; }
+        .m5-layout > div.m5-fields > .m5-wildcards { flex: 1 1 auto; display: flex; flex-direction: column; }
+        .m5-layout > div.m5-fields > .m5-wildcards .m5-wildcard-list { flex: 1 1 auto; display: flex; flex-direction: column; }
+        .m5-layout > div.m5-fields > .m5-wildcards .m5-wildcard { flex: 1 1 auto; }
         .m5-layout > section.m5-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .35rem .5rem; }
         .m5-layout > section.m5-panel > h2,
         .m5-layout > section.m5-panel > div:nth-of-type(3),
@@ -2761,9 +2765,9 @@ function cargarPerfil(id) {
     proposito: Boolean(borradorM5?.checks?.proposito)
   };
   state.m5Comodines = {
-    aguda: Boolean(borradorM5?.comodines?.aguda),
-    grave: Boolean(borradorM5?.comodines?.grave),
-    esdrújula: Boolean(borradorM5?.comodines?.esdrújula)
+    aguda: valorComodinM5(borradorM5?.comodines?.aguda, "aguda"),
+    grave: valorComodinM5(borradorM5?.comodines?.grave, "grave"),
+    esdrújula: valorComodinM5(borradorM5?.comodines?.esdrújula, "esdrújula")
   };
   resetearRevisionM5();
   state.misionesCompletadas = Array.isArray(progreso.misionesCompletadas)
@@ -5484,8 +5488,7 @@ function puedePublicarM5() {
     && hallazgosResueltosM5()
     && state.m5Checks.destinatario
     && state.m5Checks.proposito
-    && notaBaseLista()
-    && requisitosNotaListos();
+    && notaBaseLista();
 }
 
 function markupRequisitosNotaM5() {
@@ -5514,12 +5517,14 @@ function markupComodinesM5() {
     <div class="m5-wildcard-list">
       ${clases.map(([clase, nombre]) => {
         const comprado = Boolean(state.m5Comodines?.[clase]);
+        const palabra = typeof state.m5Comodines?.[clase] === "string" ? state.m5Comodines[clase] : "";
         const falta = 15 - state.puntaje;
         const etiqueta = comprado ? "✓ Comprado" : (falta > 0 ? `Faltan ${falta} ★` : "Comprar · 15 ★");
         const n = conteos[clase];
         return `<div class="m5-wildcard" data-clase="${clase}">
           <span class="m5-wildcard-name">${nombre}</span>
           <span class="m5-wildcard-count${n >= 2 ? " is-met" : ""}" data-m5-count="${clase}">${n}/2${n >= 2 ? " ✓" : ""}</span>
+          ${comprado && palabra ? `<span class="m5-wildcard-word">«${escaparHTML(palabra)}»</span>` : ""}
           <button class="button button-primary m5-wildcard-buy${comprado ? " is-bought" : ""}" type="button" data-m5-comodin="${clase}" ${comprado || falta > 0 ? "disabled" : ""}>${etiqueta}</button>
         </div>`;
       }).join("")}
@@ -5533,13 +5538,30 @@ function enlazarComodinesM5() {
   });
 }
 
+// El comodín entrega una palabra del banco de esa clase y la muestra en
+// la fila, bloqueando la compra. Se evita repetir una palabra que ya está
+// en la nota para que de verdad sume.
+function palabraComodinM5(clase) {
+  const enNota = new Set(palabrasNotaM5().map((t) => t.texto.toLocaleLowerCase("es-PE")));
+  const candidatas = (window.LISTA_VIGILADA || [])
+    .filter((item) => item.clase === clase && item.lleva_tilde && !enNota.has(item.palabra.toLocaleLowerCase("es-PE")));
+  const banco = candidatas.length ? candidatas : (window.LISTA_VIGILADA || []).filter((item) => item.clase === clase && item.lleva_tilde);
+  if (!banco.length) return "";
+  return banco[Math.floor(Math.random() * banco.length)].palabra;
+}
+function valorComodinM5(valor, clase) {
+  if (typeof valor === "string" && valor) return valor;
+  if (valor === true) return palabraComodinM5(clase);
+  return false;
+}
+
 function comprarComodinM5(clase) {
   if (!["aguda", "grave", "esdrújula"].includes(clase)) return;
   if (state.m5Comodines?.[clase]) return;
   if (state.puntaje < 15) return;
   const anterior = state.puntaje;
   state.puntaje -= 15;
-  state.m5Comodines[clase] = true;
+  state.m5Comodines[clase] = palabraComodinM5(clase);
   guardarBorradorM5();
   guardarProgreso();
   actualizarPuntaje(anterior);
@@ -5563,7 +5585,7 @@ function markupChecklistM5() {
       <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
-    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo, 2 agudas, 2 graves y 2 esdrújulas con tilde, y estas dos marcas.</p>
+    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo y estas dos marcas. Procura tener 2 agudas, 2 graves y 2 esdrújulas con tilde.</p>
   </fieldset>`;
 }
 
@@ -5627,14 +5649,6 @@ function actualizarContadoresM5() {
     // Qué clase falta para poder publicar (2 de cada tipo). Se actualiza
     // en vivo mientras se escribe.
     const conteos = contarRequisitosNotaM5();
-    const nombresClase = { aguda: ["aguda", "agudas"], grave: ["grave", "graves"], esdrújula: ["esdrújula", "esdrújulas"] };
-    const faltantes = ["aguda", "grave", "esdrújula"].map((clase) => {
-      const falta = 2 - conteos[clase];
-      return falta > 0 ? `${falta} ${nombresClase[clase][falta === 1 ? 0 : 1]}` : "";
-    }).filter(Boolean);
-    const avisoClases = faltantes.length
-      ? ` · Te falta: ${faltantes.join(", ")}`
-      : " · Clases listas: aguda, grave y esdrújula";
     // Catorceava tanda: el aviso nombra solo los campos que faltan
     // (antes decía los tres aunque solo faltara el título).
     const faltantesBase = [
@@ -5648,7 +5662,7 @@ function actualizarContadoresM5() {
       el.textContent = `${n}/2${n >= 2 ? " ✓" : ""}`;
       el.classList.toggle("is-met", n >= 2);
     });
-    contadorPalabras.textContent = `${cantidad} / 25 palabras${cantidad >= 25 ? " ✓ mínimo cumplido" : ` · te faltan ${25 - cantidad}`} · ${textoBase}${avisoClases}`;
+    contadorPalabras.textContent = `${cantidad} / 25 palabras${cantidad >= 25 ? " ✓ mínimo cumplido" : ` · te faltan ${25 - cantidad}`} · ${textoBase}`;
   }
 }
 
@@ -6046,11 +6060,6 @@ function renderizarRevisionM5() {
   // se puede llegar aquí sin la base completa.
   const faltantesM5 = [];
   if (!state.m5Titulo.trim()) faltantesM5.push("el título");
-  const conteosM5 = contarRequisitosNotaM5();
-  for (const [clase, nombre] of [["aguda", "aguda"], ["grave", "grave"], ["esdrújula", "esdrújula"]]) {
-    const falta = 2 - conteosM5[clase];
-    if (falta > 0) faltantesM5.push(`${falta} ${nombre}${falta > 1 ? "s" : ""} con tilde`);
-  }
   const avisoFaltantesM5 = faltantesM5.length
     ? ` Te falta: ${faltantesM5.join(", ")}.`
     : "";
