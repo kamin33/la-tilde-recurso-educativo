@@ -1255,8 +1255,14 @@ function instalarAjustesEscritorio() {
       /* Catorceava tanda: al abrir la hoja, el escenario gana aire
          inferior desplazable para que la actividad se pueda subir por
          encima de la hoja sin que nada se mueva de sitio. */
+      /* Vigésima tanda: el scroll-padding solo no bastaba (si la
+         tarjeta cabe en la pantalla no hay recorrido para subirla y la
+         hoja tapaba la palabra en M1). El padding inferior crea ese
+         recorrido: al abrirse la hoja, abrirHoja() sube el escenario
+         lo justo para que la tarjeta quede por encima de ella. */
       #stage:has(#feedback-sheet:not([hidden])) {
         scroll-padding-bottom: 24rem;
+        padding-bottom: 24rem !important;
       }
       #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction {
         grid-template-columns: 4rem minmax(0, 1fr) !important;
@@ -3209,6 +3215,15 @@ function cerrarHoja() {
   // El medidor de pistas siempre refleja el estado actual al cerrar
   // la hoja, para que el conteo nunca parezca volver a cero.
   actualizarMedidorPistas();
+  // Vigésima tanda: al abrirse, la hoja subió el escenario para que
+  // la tarjeta quedara por encima de ella; al cerrarse se devuelve
+  // el escenario a la posición que tenía.
+  const escenario = document.querySelector("#stage");
+  if (escenario && escenario.dataset.scrollPrevio !== undefined) {
+    const previo = Number(escenario.dataset.scrollPrevio);
+    delete escenario.dataset.scrollPrevio;
+    escenario.scrollTo({ top: previo, behavior: state.reduceMotion ? "auto" : "smooth" });
+  }
 }
 
 function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "hint") {
@@ -3230,6 +3245,17 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   // display:none el pie subía y se veía "moverse" al abrir/cerrar.
   const barraAccion = document.querySelector("#action-bar");
   if (barraAccion) barraAccion.style.visibility = "hidden";
+  // Vigésima tanda: la hoja fija tapaba la parte baja de la tarjeta
+  // (en M1 ocultaba la palabra). Se guarda la posición y se sube el
+  // escenario lo justo para que la tarjeta quede por encima de la
+  // hoja; el scroll-padding-bottom (24rem) ya reserva ese hueco, así
+  // que el desplazamiento solo ocurre si hace falta.
+  const escenario = document.querySelector("#stage");
+  const contenidoEscenario = document.querySelector("#stage-content");
+  if (escenario && contenidoEscenario && contenidoEscenario.lastElementChild) {
+    escenario.dataset.scrollPrevio = String(escenario.scrollTop);
+    contenidoEscenario.lastElementChild.scrollIntoView({ behavior: state.reduceMotion ? "auto" : "smooth", block: "end" });
+  }
   if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", siguiente);
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
 }
