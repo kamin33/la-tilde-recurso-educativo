@@ -768,6 +768,7 @@ function instalarAjustesEscritorio() {
         border-color: var(--bad);
       }
       .mission-end[data-screen="report"] .m5-practice .m5-step-feedback {
+        min-height: 4rem;
         padding: .45rem .6rem;
         border: 2px solid var(--ink);
         border-radius: .6rem;
@@ -3342,7 +3343,14 @@ function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "
   // "Volver a la actividad". Decision del usuario 2026-12-02.
   if (siguiente) sheet.querySelector("#sheet-next").addEventListener("click", () => siguiente());
   else sheet.querySelector("#sheet-close").addEventListener("click", cerrarHoja);
-  sheet.querySelector("#sheet-x").addEventListener("click", cerrarHoja);
+  // La X hace lo mismo que el boton principal de la hoja: si hay un
+  // "Siguiente" (avanzar de ejercicio), avanza; si no, cierra. Si solo
+  // cerrara, en M1/M2 el usuario quedaba atascado porque la barra de
+  // accion esta oculta y el unico avance era el boton de la hoja.
+  sheet.querySelector("#sheet-x").addEventListener("click", () => {
+    const principal = sheet.querySelector("#sheet-next") || sheet.querySelector("#sheet-close");
+    if (principal) principal.click();
+  });
 }
 
 function actualizarBarraParaMision() {
@@ -6173,8 +6181,8 @@ function markupMiniPracticaInforme() {
     <div class="m5-step-options">
       ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
     </div>
-    ${state.m5PracticaFeedback ? `<p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}">${escaparHTML(state.m5PracticaFeedback)}</p>` : ""}
-    ${state.m5PracticaResuelta ? '<button id="report-practice-next" class="button button-yellow button-wide" type="button">Siguiente palabra →</button>' : ""}
+    <p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}"${state.m5PracticaFeedback ? "" : ' style="visibility:hidden" aria-hidden="true"'}>${state.m5PracticaFeedback ? escaparHTML(state.m5PracticaFeedback) : ""}</p>
+    <button id="report-practice-next" class="button button-yellow button-wide" type="button"${state.m5PracticaResuelta ? "" : ' disabled style="visibility:hidden" aria-hidden="true"'}>Siguiente palabra →</button>
   </section>`;
 }
 
@@ -6750,6 +6758,27 @@ document.querySelector("#menu-toggle").addEventListener("click", (evento) => {
   document.querySelector("#mission-menu").hidden = abierto;
   if (abierto) actualizarBarraParaMision();
   else document.querySelector("#action-bar").hidden = true;
+});
+
+// Cerrar el menú al hacer clic fuera de él: abierto, el propio menú
+// tapa el botón ☰ (en el informe la barra compacta está oculta y el
+// único ☰ es el del informe), así que sin esto no había forma de
+// quitarlo. Los clics dentro del menú y en los botones ☰ no cierran.
+document.addEventListener("click", (evento) => {
+  const menu = document.querySelector("#mission-menu");
+  if (!menu || menu.hidden) return;
+  const objetivo = evento.target;
+  if (menu.contains(objetivo)) return;
+  if (objetivo.closest && objetivo.closest("#menu-toggle, #report-menu-toggle")) return;
+  document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
+  document.querySelector("#menu-toggle").setAttribute("aria-label", "Abrir menú");
+  const botonInforme = document.querySelector("#report-menu-toggle");
+  if (botonInforme) {
+    botonInforme.setAttribute("aria-expanded", "false");
+    botonInforme.setAttribute("aria-label", "Abrir menú");
+  }
+  menu.hidden = true;
+  actualizarBarraParaMision();
 });
 
 document.querySelector("#change-editor").addEventListener("click", volverAPortada);
