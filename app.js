@@ -3213,7 +3213,6 @@ const DESTINOS_DEMO = [
   { grupo: "Misión 4 · Fe de erratas", valor: "mision4:produce", etiqueta: "C) Produce" },
   { grupo: "Misión 4 · Fe de erratas", valor: "mision4:fin", etiqueta: "Cierre" },
   { grupo: "Misión 5 · Tu nota", valor: "mision5", etiqueta: "Escribir la nota" },
-  { grupo: "Misión 5 · Tu nota", valor: "mision5:review", etiqueta: "Revisión guiada" },
   { grupo: "Misión 5 · Tu nota", valor: "mision5:published", etiqueta: "Nota publicada" },
   { grupo: "Misión 5 · Tu nota", valor: "mision5:report", etiqueta: "Informe del editor/a" }
 ];
@@ -3366,6 +3365,9 @@ function actualizarBarraAccion(primario, accionPrimaria, secundario = "", accion
   // colores): violeta para las pistas, verde para publicar, neutro
   // para el resto (p. ej. "Vaciar casillas").
   secondary.className = `button ${secundario === "Dame una pista" || secundario === "Mostrar respuesta" ? "button-hint" : secundario === "Publicar nota" ? "button-publish" : ""}`;
+  // 15.2: el primario tambien se viste de publicar cuando es "Publicar nota"
+  // (M5 ahora publica directo desde el borrador).
+  primary.className = `button${primario === "Publicar nota" ? " button-publish" : ""}`;
   // Novena tanda: la barra nunca sale del flujo mientras hay perfil;
   // con la hoja abierta solo se vuelve invisible, para que nada se
   // mueva al abrir/cerrar la hoja.
@@ -3564,25 +3566,15 @@ function actualizarBarraParaMision() {
   if (state.misionActual === "mision5") {
     if (state.m5Fase === "publicada" || state.m5Fase === "informe") {
       document.querySelector("#action-bar").hidden = true;
-    } else if (state.m5Fase === "revisar") {
+    } else {
+      // 15.2: ya no hay pagina de revision (la revision la hace una
+      // docente en el panel). Se publica directo desde el borrador.
       actualizarBarraAccion(
-        "Volver al borrador",
-        () => { state.m5Fase = "redactar"; renderizarBorradorM5(); },
         "Publicar nota",
         publicarNotaM5,
-        false,
-        !puedePublicarM5()
-      );
-    } else {
-      // Décima tanda: "Revisar texto" ya no se bloquea cuando falta la
-      // base (título, palabras o clases); la revisión le dice al
-      // estudiante qué le falta. Solo se bloquea mientras ya revisa.
-      actualizarBarraAccion(
-        state.m5Revisando ? "Revisando…" : "Revisar texto",
-        revisarNotaM5,
         "",
         null,
-        state.m5Revisando
+        !puedePublicarM5()
       );
     }
     return;
@@ -5384,17 +5376,10 @@ function notaBaseLista() {
   return Boolean(state.m5Titulo.trim() && cantidad >= 25 && cantidad <= 50);
 }
 
-function hallazgosResueltosM5() {
-  return state.m5Hallazgos.every((hallazgo) => hallazgo.estado !== "pendiente");
-}
-
 function puedePublicarM5() {
-  return state.m5Fase === "revisar"
-    && firmaNotaM5() === state.m5TextoRevisado
-    && hallazgosResueltosM5()
-    && state.m5Checks.destinatario
-    && state.m5Checks.proposito
-    && notaBaseLista();
+  // 15.2: ya no hay pagina de revision ni casillas; publicar solo exige
+  // titulo y entre 25 y 50 palabras. La revision la hace una docente.
+  return notaBaseLista();
 }
 
 function markupRequisitosNotaM5() {
@@ -5481,17 +5466,12 @@ function comprarComodinM5(clase) {
 }
 
 function markupChecklistM5() {
-  const items = [
-    ["destinatario", "¿Mi texto se entiende para mi destinatario?", false],
-    ["proposito", "¿Cumple mi propósito?", false]
-  ];
+  // 15.2: ya no hay casillas (la revision la hace una docente). Solo queda
+  // el requisito y la aclaracion de que la nota se envia a revision.
   return `<fieldset class="m5-panel">
-    <legend class="m5-field-label">Lista de revisión</legend>
-    <ul class="m5-checklist">${items.map(([id, texto]) => `<li>
-      <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
-      <span>${escaparHTML(texto)}</span></label>
-    </li>`).join("")}</ul>
-    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo y estas dos casillas marcadas. Procura tener 2 agudas con tilde, 2 graves con tilde y 2 esdrújulas.</p>
+    <legend class="m5-field-label">Para publicar</legend>
+    <p class="m5-line-count">Necesitas: 25 a 50 palabras. Al publicar, tu nota se envía para que una docente la revise y le ponga puntos.</p>
+    <p class="m5-line-count">Procura tener 2 agudas con tilde, 2 graves con tilde y 2 esdrújulas.</p>
   </fieldset>`;
 }
 
@@ -5524,17 +5504,6 @@ function enlazarCamposNotaM5() {
     if (proposito) state.m5Proposito = proposito.value;
     state.m5Titulo = titulo.value;
     state.m5Cuerpo = cuerpo.value;
-    if (state.m5Fase === "revisar" || state.m5TextoRevisado) {
-      state.m5Fase = "redactar";
-      state.m5TextoRevisado = "";
-      const actual = stage.querySelector("#m5-current-finding");
-      if (actual) actual.hidden = true;
-      const aviso = stage.querySelector("#m5-review-stale");
-      if (aviso) {
-        aviso.hidden = false;
-        aviso.textContent = "Editaste tu nota. Los hallazgos anteriores ya no corresponden; vuelve a pulsar «Revisar texto».";
-      }
-    }
     guardarBorradorM5();
     actualizarContadoresM5();
     actualizarBarraParaMision();
@@ -5595,14 +5564,13 @@ function markupFormularioM5() {
       <textarea id="m5-body" spellcheck="false" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
       <p id="m5-line-count" class="m5-line-count"></p>
     </div>
-    <p id="m5-review-launch-status" class="m5-review-status" role="status" aria-live="polite" ${state.m5Revisando ? "" : "hidden"}>${state.m5Revisando ? "Revisando tu borrador…" : ""}</p>
   </section>`;
 }
 
 function renderizarBorradorM5() {
   stage.innerHTML = `<section class="mission-card sticker m5-card">
-    ${m5CabeceraMarkup("Escribe, revisa y publica una nota propia.")}
-    <p class="m4-intro">Elige a quién le escribes y qué quieres lograr. La revisión te hace preguntas; tú decides y editas.</p>
+    ${m5CabeceraMarkup("Escribe y publica una nota propia.")}
+    <p class="m4-intro">Elige a quién le escribes y qué quieres lograr. Cuando publiques, una docente revisará tu nota y le pondrá puntos.</p>
     <div class="m5-layout">
       ${markupFormularioM5()}
       <div class="m5-fields">
@@ -5630,6 +5598,9 @@ function m5CabeceraMarkup(etiqueta) {
 }
 
 async function revisarNotaM5() {
+  // 15.2: SIN USO. La pagina de revision se quito (la revision la hace una
+  // docente en el panel). Se publica directo desde el borrador. Se deja la
+  // funcion para no romper referencias; nada la llama ya.
   // Décima tanda: se puede revisar sin la base completa; la pantalla de
   // revisión lista lo que falta. Publicar sigue exigiendo todo.
   if (state.m5Revisando) return;
@@ -6619,17 +6590,6 @@ function seleccionarMisionDemo(idMision) {
     if (submision === "fin") state.misionesCompletadas.push("mision4");
   }
   if (misionId === "mision5") {
-    if (submision === "review") {
-      prepararNotaDemoM5();
-      state.m5Fase = "redactar";
-      document.querySelector("#mission-menu").hidden = true;
-      document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
-      document.querySelector("#menu-toggle").setAttribute("aria-label", "Abrir menú");
-      guardarProgreso();
-      cerrarHoja();
-      revisarNotaM5();
-      return;
-    }
     if (submision === "published" || submision === "report") asegurarNotaPublicadaDemoM5();
   }
   document.querySelector("#mission-menu").hidden = true;
