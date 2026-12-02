@@ -37,7 +37,7 @@
   <main class="wrap">
     <p class="kicker">La Tilde · Redacción escolar</p>
     <h1>Tabla de puntos · Misiones</h1>
-    <p>Los puntos de las 5 misiones (M1–M5) más los puntos de la nota, una vez que las docentes la revisan. Esta tabla es solo de misiones: Arena tiene su propio ranking dentro del juego.</p>
+    <p>Los puntos de las 5 misiones (M1–M5) más los puntos de los textos, una vez que las docentes los revisan (método M3-D, oración M4-C y nota M5). Esta tabla es solo de misiones: Arena tiene su propio ranking dentro del juego.</p>
     <button id="recargar" type="button">Recargar tabla</button>
     <p id="estado" class="mensaje" aria-live="polite"></p>
     <div id="tabla"></div>
@@ -67,22 +67,30 @@
       const c = cliente();
       if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión."); return; }
       decir("Cargando…");
-      const [resPuntajes, resNotas] = await Promise.all([
+      const [resPuntajes, resNotas, resM3d, resM4c] = await Promise.all([
         c.from("puntajes_misiones").select("player_name, puntos"),
-        c.from("notas_m5").select("player_name, puntos, revisado")
+        c.from("notas_m5").select("player_name, puntos, revisado"),
+        c.from("textos_m3d").select("player_name, puntos, revisado"),
+        c.from("oraciones_m4c").select("player_name, puntos, revisado")
       ]);
       if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message); return; }
       if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message); return; }
+      // Las tablas nuevas aún pueden no existir: en ese caso valen 0.
       const mapa = new Map();
       for (const fila of (resPuntajes.data || [])) {
         mapa.set(fila.player_name, { nombre: fila.player_name, misiones: Number(fila.puntos) || 0, nota: 0 });
       }
-      for (const nota of (resNotas.data || [])) {
-        if (!nota.revisado) continue;
-        const actual = mapa.get(nota.player_name) || { nombre: nota.player_name, misiones: 0, nota: 0 };
-        actual.nota += Number(nota.puntos) || 0;
-        mapa.set(nota.player_name, actual);
+      function sumar(filas) {
+        for (const fila of (filas || [])) {
+          if (!fila.revisado) continue;
+          const actual = mapa.get(fila.player_name) || { nombre: fila.player_name, misiones: 0, nota: 0 };
+          actual.nota += Number(fila.puntos) || 0;
+          mapa.set(fila.player_name, actual);
+        }
       }
+      sumar(resNotas.data);
+      sumar(resM3d.error ? [] : resM3d.data);
+      sumar(resM4c.error ? [] : resM4c.data);
       const filas = [...mapa.values()]
         .map((fila) => ({ ...fila, total: fila.misiones + fila.nota }))
         .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es-PE"));

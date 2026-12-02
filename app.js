@@ -52,6 +52,11 @@ const MOTION_KEY = "latilde:reduce-motion";
 const SHORT_MODE_KEY = "latilde:short-mode";
 const DEMO_PROFILE_ID = "editor/a demo";
 const MIN_PALABRAS_MANUAL_M3 = 30;
+const MAX_PALABRAS_MANUAL_M3 = 60;
+// 15.5: la unica validacion del texto M3-D es el largo (30 a 60 palabras).
+function textoManualValidoM3(cantidad) {
+  return cantidad >= MIN_PALABRAS_MANUAL_M3 && cantidad <= MAX_PALABRAS_MANUAL_M3;
+}
 const CLASES = ["aguda", "grave", "esdrújula", "sobreesdrújula"];
 const MISIONES_INICIALES = MISIONES.map((mision) => mision.id);
 const DEMO = new URLSearchParams(window.location.search).get("demo") === "1";
@@ -4372,7 +4377,7 @@ function avanzarAlTextoM3() {
   state.m3Fase = "texto";
   state.m3Indice = 0;
   const texto = textoManualM3();
-  state.m3TextoValido = evaluarTextoManualM3(texto).cantidad >= MIN_PALABRAS_MANUAL_M3;
+  state.m3TextoValido = textoManualValidoM3(evaluarTextoManualM3(texto).cantidad);
   renderizarMision3();
 }
 
@@ -4382,41 +4387,34 @@ function textoManualM3() {
 }
 
 function evaluarTextoManualM3(texto) {
-  const normalizado = texto.toLocaleLowerCase("es-PE").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // 15.5: solo cuenta palabras. Los 4 items ya no se validan: son solo
+  // recomendaciones y nada se pone en verde al mencionarse en el texto.
   const palabras = texto.trim() ? texto.trim().split(/\s+/).filter(Boolean).length : 0;
-  return {
-    cantidad: palabras,
-    conectores: ["primero", "luego", "despues", "finalmente"].every((conector) =>
-      new RegExp(`\\b${conector}\\b`).test(normalizado)
-    ),
-    tonica: /\bsilaba\s+tonica\b/.test(normalizado),
-    clases: ["aguda", "grave", "esdrujula", "sobreesdrujula"].every((clase) => new RegExp(`\\b${clase}s?\\b`).test(normalizado)),
-    terminacion: /\b(termina|terminan|terminacion|terminaciones|vocal|consonante|final)\b/.test(normalizado)
-  };
+  return { cantidad: palabras };
 }
 
 function renderizarTextoM3() {
   const texto = textoManualM3();
   const revision = evaluarTextoManualM3(texto);
-  const checklist = [
-    ["conectores", "Usa conectores de secuencia (primero, luego, después, finalmente)."],
-    ["tonica", "Menciona la sílaba tónica."],
-    ["clases", "Menciona las cuatro clases de palabras."],
-    ["terminacion", "Menciona la terminación de la palabra."]
-  ].map(([clave, etiqueta]) => `<li data-manual-check="${clave}" aria-checked="${revision[clave]}">${revision[clave] ? "✓" : "○"} ${etiqueta}</li>`).join("");
+  // 15.5: las 4 cosas son solo recomendaciones (sin validación ni verde).
+  const recomendaciones = [
+    "Usa conectores de secuencia (primero, luego, después, finalmente).",
+    "Menciona la sílaba tónica.",
+    "Menciona las cuatro clases de palabras.",
+    "Menciona la terminación de la palabra."
+  ].map((etiqueta) => `<li>${etiqueta}</li>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-writing-card">
     ${m3CabeceraMarkup("D · Tu texto", 0, 1)}
     <div class="m3-writing-layout">
       <div class="m3-writing-editor">
         <label class="m3-step" for="m3-manual-text">Explícale a un compañero de aula cómo saber si una palabra lleva tilde.</label>
-        <p class="helper-note">Puedes escribirlo como una receta: indica qué haces primero, cómo encuentras la sílaba tónica, cómo nombras la clase y qué revisas al final de la palabra.</p>
-        <textarea id="m3-manual-text" class="m3-textarea" maxlength="4000" aria-describedby="m3-word-count m3-check-note m3-writing-guide">${escaparHTML(texto)}</textarea>
-        <p id="m3-word-count" class="attempt-note">${revision.cantidad} palabras · Mínimo: ${MIN_PALABRAS_MANUAL_M3}</p>
+        <textarea id="m3-manual-text" class="m3-textarea" maxlength="4000" placeholder="Escribe con tus propias palabras…" aria-describedby="m3-word-count">${escaparHTML(texto)}</textarea>
+        <p id="m3-word-count" class="attempt-note">${revision.cantidad} palabras · Entre ${MIN_PALABRAS_MANUAL_M3} y ${MAX_PALABRAS_MANUAL_M3}</p>
       </div>
-      <aside class="m3-writing-support" aria-label="Guía para revisar tu explicación">
-        <p id="m3-writing-guide" class="helper-note">Guía: usa «primero», «luego», «después» y «finalmente»; explica agudas, graves, esdrújulas y sobreesdrújulas, y menciona vocal, n o s.</p>
-        <p id="m3-check-note" class="helper-note">La lista se marca sola y no tiene nota. Puedes reescribir cuantas veces quieras.</p>
-        <ul class="m3-checklist" aria-label="Lista de verificación">${checklist}</ul>
+      <aside class="m3-writing-support" aria-label="Recomendaciones">
+        <h2>Recomendaciones</h2>
+        <ul class="m3-checklist" aria-label="Recomendaciones">${recomendaciones}</ul>
+        <p class="helper-note">Son solo recomendaciones: no se validan ni dan puntos. Lo único que se revisa es que tu texto tenga entre ${MIN_PALABRAS_MANUAL_M3} y ${MAX_PALABRAS_MANUAL_M3} palabras.</p>
       </aside>
     </div>
   </section>`;
@@ -4429,23 +4427,38 @@ function renderizarTextoM3() {
     perfil.ultimaVez = new Date().toISOString();
     guardarStore();
     const datos = evaluarTextoManualM3(area.value);
-    state.m3TextoValido = datos.cantidad >= MIN_PALABRAS_MANUAL_M3;
-    stage.querySelector("#m3-word-count").textContent = `${datos.cantidad} palabras · Mínimo: ${MIN_PALABRAS_MANUAL_M3}`;
-    stage.querySelectorAll("[data-manual-check]").forEach((item) => {
-      const cumple = Boolean(datos[item.dataset.manualCheck]);
-      item.setAttribute("aria-checked", String(cumple));
-      item.textContent = `${cumple ? "✓" : "○"} ${item.textContent.replace(/^[✓○]\s*/, "")}`;
-    });
+    state.m3TextoValido = textoManualValidoM3(datos.cantidad);
+    stage.querySelector("#m3-word-count").textContent = `${datos.cantidad} palabras · Entre ${MIN_PALABRAS_MANUAL_M3} y ${MAX_PALABRAS_MANUAL_M3}`;
     actualizarBarraParaMision();
   });
   actualizarCabecera();
-  state.m3TextoValido = revision.cantidad >= MIN_PALABRAS_MANUAL_M3;
+  state.m3TextoValido = textoManualValidoM3(revision.cantidad);
   actualizarBarraParaMision();
   terminarRender("mision3:texto");
 }
 
+// 15.5: el texto M3-D se envia al panel docente (tabla textos_m3d, una
+// fila por estudiante: si reescribe y vuelve a avanzar, se actualiza la
+// misma fila sin borrar los puntos que ya le puso la docente).
+async function enviarTextoM3DASupabase(texto) {
+  const cliente = obtenerClienteSupabaseM5();
+  if (!cliente) return;
+  try {
+    const { error } = await cliente.from("textos_m3d").upsert({
+      player_id: state.perfilId || "",
+      player_name: (state.nombre || "").trim() || "Editor/a",
+      texto: texto,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "player_name" });
+    if (error) throw error;
+  } catch (error) {
+    // No bloquea: el texto queda guardado en local.
+  }
+}
+
 function iniciarPruebaM3() {
   if (!state.m3TextoValido) return;
+  enviarTextoM3DASupabase(textoManualM3());
   state.m3Fase = "prueba";
   state.m3Indice = 0;
   state.m3Clase = "";
@@ -4914,7 +4927,7 @@ function renderizarProduceM4() {
       ${m4CabeceraMarkup("C) Produce · escribe una oración propia.", 0, 1)}
       <div class="m4-layout">
         <section class="m4-panel">
-          <h2>Usa exactamente «terminó»</h2>
+          <h2>usa exactamente la palabra TERMINÓ</h2>
           <p class="m4-intro">Escribe una oración sobre otra persona (él, ella, un compañero…) usando la palabra «terminó».</p>
           <label class="m3-step" for="m4-own-sentence">Tu oración</label>
           <textarea id="m4-own-sentence" class="m4-produced" maxlength="300" aria-describedby="m4-produce-note">${escaparHTML(state.m4TextoProduce)}</textarea>
@@ -4944,12 +4957,31 @@ function renderizarProduceM4() {
   terminarRender(`mision4:produce:${state.m4ProducePaso}`);
 }
 
+// 15.5: la oración M4-C también se envía al panel docente (tabla
+// oraciones_m4c, una fila por estudiante) para que la califique la docente.
+async function enviarOracionM4CASupabase(oracion) {
+  const cliente = obtenerClienteSupabaseM5();
+  if (!cliente) return;
+  try {
+    const { error } = await cliente.from("oraciones_m4c").upsert({
+      player_id: state.perfilId || "",
+      player_name: (state.nombre || "").trim() || "Editor/a",
+      oracion: oracion,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "player_name" });
+    if (error) throw error;
+  } catch (error) {
+    // No bloquea: la oración queda guardada en local.
+  }
+}
+
 // El reto solo es inequívoco si la oración dice cuándo pasó: sin
 // marcador de pasado, otra forma también podría encajar al vaciarla.
 function prepararRetoProduceM4() {
   if (!contieneFormaExacta(state.m4TextoProduce, "terminó")) return;
   if (!tieneMinimoPalabrasM4(state.m4TextoProduce, 5)) return;
   if (esCopiaDelEjemploM4(state.m4TextoProduce)) return;
+  enviarOracionM4CASupabase(state.m4TextoProduce.trim());
   state.m4ProducePaso = "reto";
   state.m4Seleccion = "";
   guardarProgreso();
@@ -6501,7 +6533,7 @@ function seleccionarMisionDemo(idMision) {
     state.m3Fase = submision;
     if (submision === "fin") state.misionesCompletadas.push("mision3");
     if (submision === "texto") {
-      state.m3TextoValido = evaluarTextoManualM3(textoManualM3()).cantidad >= MIN_PALABRAS_MANUAL_M3;
+      state.m3TextoValido = textoManualValidoM3(evaluarTextoManualM3(textoManualM3()).cantidad);
     }
   }
   reiniciarEstadoMision4();

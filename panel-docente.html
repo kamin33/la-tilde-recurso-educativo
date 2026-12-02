@@ -61,13 +61,22 @@
     .nota-resumen-texto { flex: 1 1 auto; min-width: 0; }
     .top-link { display: inline-block; margin-top: 1rem; font-weight: 900; color: var(--ink); }
     .vacio { color: var(--muted); font-weight: 700; }
+    /* 15.5: dentro de la tarjeta de un estudiante, cada texto tiene su
+       propio bloque con su color y sus controles de calificación. */
+    .texto-bloque { border: 2px solid var(--ink); border-radius: .7rem; padding: .7rem .8rem; margin-top: .7rem; }
+    .bloque-m3d { border-color: var(--violet); background: #f3efff; }
+    .bloque-m4c { border-color: var(--turquoise); background: #e9fbf8; }
+    .bloque-m5 { background: var(--white); }
+    .texto-titulo { font-weight: 900; font-size: 1.05rem; margin: 0 0 .3rem; }
+    .texto-falta { color: var(--muted); font-weight: 700; margin: .5rem 0 0; }
+    .estudiante-resumen { color: var(--muted); font-size: .9rem; margin: .25rem 0 0; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <p class="kicker">La Tilde · Solo docentes</p>
     <h1>Panel docente</h1>
-    <p>Acá se revisan las notas que envían los estudiantes al publicar en Misión 5. Ponle puntos a cada nota y márcala como revisada; esos puntos se suman en la tabla de misiones.</p>
+    <p>Acá se revisan los textos que envían los estudiantes: el método de Misión 3, la oración de Misión 4 y la nota de Misión 5. Cada estudiante tiene una tarjeta con sus textos; ponle puntos a cada uno y márcalo como revisado. Esos puntos se suman en la tabla de misiones.</p>
 
     <section id="login" class="card">
       <h2 style="margin-top:0">Clave del panel</h2>
@@ -81,11 +90,12 @@
 
     <div id="contenido" hidden>
       <div class="acciones">
-        <button id="recargar" type="button" class="secundario">Recargar notas</button>
+        <button id="recargar" type="button" class="secundario">Recargar textos</button>
         <span id="estado" class="mensaje" aria-live="polite"></span>
       </div>
+      <p id="aviso-tablas" class="mensaje error" hidden></p>
 
-      <h2>Notas enviadas</h2>
+      <h2>Textos para revisar</h2>
       <div class="notas-dos-columnas">
         <section aria-label="Pendientes">
           <h3>Pendientes</h3>
@@ -98,7 +108,7 @@
       </div>
 
       <h2>Tabla de misiones</h2>
-      <p>Solo misiones (M1–M5) + puntos de nota revisada. Arena va aparte, con su propio ranking.</p>
+      <p>Solo misiones (M1–M5) + puntos de textos revisados (método M3-D, oración M4-C y nota M5). Arena va aparte, con su propio ranking.</p>
       <div id="tabla"></div>
 
       <a class="top-link" href="tabla-misiones.html">Ver la tabla pública de misiones →</a><br>
@@ -141,75 +151,170 @@
       el.textContent = mensaje;
       el.classList.toggle("error", !!esError);
     }
+    function contarPalabras(texto) {
+      return String(texto || "").trim() ? String(texto || "").trim().split(/\s+/).filter(Boolean).length : 0;
+    }
 
     async function cargarTodo() {
       const c = cliente();
       if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión.", true); return; }
       decir("Cargando…");
-      const [resNotas, resPuntajes] = await Promise.all([
+      const [resNotas, resPuntajes, resM3d, resM4c] = await Promise.all([
         c.from("notas_m5").select("id, player_name, titulo, cuerpo, destinatario, proposito, puntos, revisado, created_at").order("created_at", { ascending: false }).limit(200),
-        c.from("puntajes_misiones").select("player_name, puntos")
+        c.from("puntajes_misiones").select("player_name, puntos"),
+        c.from("textos_m3d").select("player_name, texto, puntos, revisado, created_at, updated_at").order("updated_at", { ascending: false }).limit(200),
+        c.from("oraciones_m4c").select("player_name, oracion, puntos, revisado, created_at, updated_at").order("updated_at", { ascending: false }).limit(200)
       ]);
       if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message, true); return; }
       if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message, true); return; }
-      pintarNotas(resNotas.data || []);
-      pintarTabla(resPuntajes.data || [], resNotas.data || []);
+      // Si las tablas nuevas aún no existen (falta ejecutar el SQL), el
+      // panel sigue mostrando las notas M5 y avisa que falta crearlas.
+      const aviso = document.querySelector("#aviso-tablas");
+      const faltan = [];
+      if (resM3d.error) faltan.push("textos_m3d (método M3-D)");
+      if (resM4c.error) faltan.push("oraciones_m4c (oración M4-C)");
+      if (faltan.length) {
+        aviso.textContent = "Faltan las tablas " + faltan.join(" y ") + ": ejecuta el SQL nuevo de panel-sql.sql en Supabase para ver esos textos.";
+        aviso.hidden = false;
+      } else {
+        aviso.hidden = true;
+      }
+      const notas = resNotas.data || [];
+      const textosM3d = resM3d.error ? [] : (resM3d.data || []);
+      const oracionesM4c = resM4c.error ? [] : (resM4c.data || []);
+      pintarEstudiantes(notas, textosM3d, oracionesM4c);
+      pintarTabla(resPuntajes.data || [], notas, textosM3d, oracionesM4c);
       decir("");
     }
 
-    function tarjetaNotaHTML(nota) {
+    // 15.5: una tarjeta por estudiante con sus tres textos (método M3-D,
+    // oración M4-C y notas M5). Cada texto se califica por separado.
+    function agruparPorEstudiante(notas, textosM3d, oracionesM4c) {
+      const mapa = new Map();
+      function grupo(nombre) {
+        if (!mapa.has(nombre)) mapa.set(nombre, { nombre, m3d: null, m4c: null, notas: [], ultima: "" });
+        return mapa.get(nombre);
+      }
+      for (const fila of textosM3d) {
+        const g = grupo(fila.player_name);
+        g.m3d = fila;
+        g.ultima = [g.ultima, fila.updated_at || fila.created_at].filter(Boolean).sort().pop() || g.ultima;
+      }
+      for (const fila of oracionesM4c) {
+        const g = grupo(fila.player_name);
+        g.m4c = fila;
+        g.ultima = [g.ultima, fila.updated_at || fila.created_at].filter(Boolean).sort().pop() || g.ultima;
+      }
+      for (const nota of notas) {
+        const g = grupo(nota.player_name);
+        g.notas.push(nota);
+        g.ultima = [g.ultima, nota.created_at].filter(Boolean).sort().pop() || g.ultima;
+      }
+      return [...mapa.values()].sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)));
+    }
+
+    function controlesCalificacionHTML(tabla, clave, puntos, revisado, etiqueta) {
+      return `
+        <div class="acciones">
+          <label>Puntos <input type="number" min="0" step="1" value="${puntos == null ? "" : esc(puntos)}" data-puntos aria-label="Puntos para ${esc(etiqueta)}"></label>
+          <button type="button" data-guardar data-tabla="${esc(tabla)}" data-clave="${esc(clave)}">Guardar puntos</button>
+          <button type="button" class="secundario" data-revisado data-tabla="${esc(tabla)}" data-clave="${esc(clave)}" data-actual="${revisado ? "1" : "0"}">${revisado ? "Quitar revisada" : "Marcar revisada"}</button>
+        </div>
+        <p class="mensaje" aria-live="polite"></p>`;
+    }
+
+    function tarjetaEstudianteHTML(g) {
+      const textos = [];
+      if (g.m3d) textos.push(g.m3d);
+      if (g.m4c) textos.push(g.m4c);
+      textos.push(...g.notas);
+      const pendientes = textos.filter((t) => !t.revisado).length;
+      const puntos = textos.filter((t) => t.revisado).reduce((acc, t) => acc + (Number(t.puntos) || 0), 0);
+      const tieneAlguno = textos.length > 0;
+      const revisada = tieneAlguno && pendientes === 0;
+      const resumen = [
+        g.m3d ? "Método \u2713" : "Método \u2014",
+        g.m4c ? "Oración \u2713" : "Oración \u2014",
+        g.notas.length ? `Nota${g.notas.length > 1 ? "s" : ""} \u2713${g.notas.length > 1 ? " (" + g.notas.length + ")" : ""}` : "Nota \u2014",
+        pendientes ? `falta calificar ${pendientes}` : "todo calificado"
+      ].join(" \u00b7 ");
+
+      let cuerpo = "";
+      if (g.m3d) {
+        cuerpo += `
+          <div class="texto-bloque bloque-m3d">
+            <p class="texto-titulo">Método M3-D \u00b7 ${contarPalabras(g.m3d.texto)} palabras</p>
+            <p class="nota-cuerpo">${esc(g.m3d.texto)}</p>
+            ${controlesCalificacionHTML("textos_m3d", g.nombre, g.m3d.puntos, g.m3d.revisado, "el método M3-D de " + g.nombre)}
+          </div>`;
+      } else {
+        cuerpo += `<p class="texto-falta">Aún no envió su método (M3-D).</p>`;
+      }
+      if (g.m4c) {
+        cuerpo += `
+          <div class="texto-bloque bloque-m4c">
+            <p class="texto-titulo">Oración M4-C</p>
+            <p class="nota-cuerpo">${esc(g.m4c.oracion)}</p>
+            ${controlesCalificacionHTML("oraciones_m4c", g.nombre, g.m4c.puntos, g.m4c.revisado, "la oración M4-C de " + g.nombre)}
+          </div>`;
+      } else {
+        cuerpo += `<p class="texto-falta">Aún no envió su oración (M4-C).</p>`;
+      }
+      for (const nota of g.notas) {
+        cuerpo += `
+          <div class="texto-bloque bloque-m5">
+            <p class="texto-titulo">Nota M5 \u00b7 ${esc(nota.titulo)}</p>
+            <p class="nota-cuerpo">${esc(nota.cuerpo)}</p>
+            <p class="nota-meta">Para: ${esc(nota.destinatario)} \u00b7 Propósito: ${esc(nota.proposito)}</p>
+            ${controlesCalificacionHTML("notas_m5", nota.id, nota.puntos, nota.revisado, "la nota M5 de " + g.nombre)}
+          </div>`;
+      }
+      if (!g.notas.length) {
+        cuerpo += `<p class="texto-falta">Aún no envió su nota (M5).</p>`;
+      }
+
       return `
         <details class="card nota-detalle">
           <summary class="nota-resumen">
             <span class="nota-toggle" aria-hidden="true">\u25b8</span>
             <div class="nota-resumen-texto">
               <div class="nota-head">
-                <strong>${esc(nota.player_name)}</strong>
-                <span class="nota-fecha">${esc(fechaVisible(nota.created_at))}</span>
-                <span class="pill ${nota.revisado ? "pill-revisada" : "pill-pendiente"}">${nota.revisado ? "Revisada" : "Pendiente"}</span>
-                <span class="pill pill-puntos">\u2605 ${nota.puntos == null ? "sin puntos" : esc(nota.puntos) + " pts"}</span>
+                <strong>${esc(g.nombre)}</strong>
+                <span class="nota-fecha">${esc(fechaVisible(g.ultima))}</span>
+                <span class="pill ${revisada ? "pill-revisada" : "pill-pendiente"}">${revisada ? "Revisada" : "Pendiente"}</span>
+                <span class="pill pill-puntos">\u2605 ${puntos === 0 && !textos.some((t) => t.revisado) ? "sin puntos" : esc(puntos) + " pts"}</span>
               </div>
-              <p class="nota-titulo">${esc(nota.titulo)}</p>
+              <p class="estudiante-resumen">${esc(resumen)}</p>
             </div>
           </summary>
-          <p class="nota-cuerpo">${esc(nota.cuerpo)}</p>
-          <p class="nota-meta">Para: ${esc(nota.destinatario)} \u00b7 Prop\u00f3sito: ${esc(nota.proposito)}</p>
-          <div class="acciones">
-            <label>Puntos <input type="number" min="0" step="1" value="${nota.puntos == null ? "" : esc(nota.puntos)}" data-puntos="${esc(nota.id)}" aria-label="Puntos para la nota de ${esc(nota.player_name)}"></label>
-            <button type="button" data-guardar="${esc(nota.id)}">Guardar puntos</button>
-            <button type="button" class="secundario" data-revisado="${esc(nota.id)}" data-actual="${nota.revisado ? "1" : "0"}">${nota.revisado ? "Quitar revisada" : "Marcar revisada"}</button>
-          </div>
-          <p class="mensaje" data-msg="${esc(nota.id)}" aria-live="polite"></p>
+          ${cuerpo}
         </details>`;
     }
 
-    function pintarListaNotas(notas, cont) {
-      if (!notas.length) {
-        cont.innerHTML = '<p class="vacio">No hay notas aqu\u00ed.</p>';
-        return;
-      }
-      cont.innerHTML = notas.map(tarjetaNotaHTML).join("");
+    function conectarCalificacion(cont) {
       cont.querySelectorAll("[data-guardar]").forEach((boton) => {
         boton.addEventListener("click", async () => {
-          const id = boton.dataset.guardar;
-          const tarjeta = boton.closest("details");
-          const input = tarjeta.querySelector(`[data-puntos="${id}"]`);
+          const tabla = boton.dataset.tabla;
+          const clave = boton.dataset.clave;
+          const bloque = boton.closest(".texto-bloque");
+          const input = bloque.querySelector("[data-puntos]");
           const valor = Number(input.value);
-          const msg = tarjeta.querySelector(`[data-msg="${id}"]`);
+          const msg = bloque.querySelector(".mensaje");
           if (!Number.isFinite(valor) || valor < 0 || !Number.isInteger(valor)) {
-            msg.textContent = "Pon un n\u00famero entero de puntos (0 o m\u00e1s).";
+            msg.textContent = "Pon un número entero de puntos (0 o más).";
             msg.classList.add("error");
             return;
           }
           boton.disabled = true;
-          const { error } = await cliente().from("notas_m5").update({ puntos: valor, revisado: true }).eq("id", id);
+          const columna = tabla === "notas_m5" ? "id" : "player_name";
+          const { error } = await cliente().from(tabla).update({ puntos: valor, revisado: true }).eq(columna, clave);
           boton.disabled = false;
           if (error) {
             msg.textContent = "No se pudo guardar: " + error.message;
             msg.classList.add("error");
             return;
           }
-          msg.textContent = "Puntos guardados y nota marcada como revisada.";
+          msg.textContent = "Puntos guardados y texto marcado como revisado.";
           msg.classList.remove("error");
           msg.classList.add("ok");
           cargarTodo();
@@ -217,19 +322,21 @@
       });
       cont.querySelectorAll("[data-revisado]").forEach((boton) => {
         boton.addEventListener("click", async () => {
-          const id = boton.dataset.revisado;
+          const tabla = boton.dataset.tabla;
+          const clave = boton.dataset.clave;
           const actual = boton.dataset.actual === "1";
-          const tarjeta = boton.closest("details");
-          const msg = tarjeta.querySelector(`[data-msg="${id}"]`);
+          const bloque = boton.closest(".texto-bloque");
+          const msg = bloque.querySelector(".mensaje");
           boton.disabled = true;
-          const { error } = await cliente().from("notas_m5").update({ revisado: !actual }).eq("id", id);
+          const columna = tabla === "notas_m5" ? "id" : "player_name";
+          const { error } = await cliente().from(tabla).update({ revisado: !actual }).eq(columna, clave);
           boton.disabled = false;
           if (error) {
             msg.textContent = "No se pudo cambiar: " + error.message;
             msg.classList.add("error");
             return;
           }
-          msg.textContent = !actual ? "Nota marcada como revisada." : "Nota marcada como pendiente.";
+          msg.textContent = !actual ? "Texto marcado como revisado." : "Texto marcado como pendiente.";
           msg.classList.remove("error");
           msg.classList.add("ok");
           cargarTodo();
@@ -237,33 +344,49 @@
       });
     }
 
-    function pintarNotas(notas) {
-      // La consulta ya viene ordenada por created_at desc, asi que al
-      // partirla cada seccion queda con la mas reciente primero.
-      const pendientes = notas.filter((nota) => !nota.revisado);
-      const revisadas = notas.filter((nota) => nota.revisado);
-      pintarListaNotas(pendientes, document.querySelector("#notas-pendientes"));
-      pintarListaNotas(revisadas, document.querySelector("#notas-revisadas"));
+    function pintarEstudiantes(notas, textosM3d, oracionesM4c) {
+      const grupos = agruparPorEstudiante(notas, textosM3d, oracionesM4c);
+      const pendientes = [];
+      const revisadas = [];
+      for (const g of grupos) {
+        const textos = [];
+        if (g.m3d) textos.push(g.m3d);
+        if (g.m4c) textos.push(g.m4c);
+        textos.push(...g.notas);
+        const todoRevisado = textos.length > 0 && textos.every((t) => t.revisado);
+        (todoRevisado ? revisadas : pendientes).push(g);
+      }
+      const contPend = document.querySelector("#notas-pendientes");
+      const contRev = document.querySelector("#notas-revisadas");
+      contPend.innerHTML = pendientes.length ? pendientes.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">No hay estudiantes aquí.</p>';
+      contRev.innerHTML = revisadas.length ? revisadas.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">No hay estudiantes aquí.</p>';
+      conectarCalificacion(contPend);
+      conectarCalificacion(contRev);
     }
 
-    function combinarTabla(puntajes, notas) {
+    function combinarTabla(puntajes, notas, textosM3d, oracionesM4c) {
       const mapa = new Map();
       for (const fila of puntajes) {
         mapa.set(fila.player_name, { nombre: fila.player_name, misiones: Number(fila.puntos) || 0, nota: 0 });
       }
-      for (const nota of notas) {
-        if (!nota.revisado) continue;
-        const actual = mapa.get(nota.player_name) || { nombre: nota.player_name, misiones: 0, nota: 0 };
-        actual.nota += Number(nota.puntos) || 0;
-        mapa.set(nota.player_name, actual);
+      function sumar(filas) {
+        for (const fila of filas) {
+          if (!fila.revisado) continue;
+          const actual = mapa.get(fila.player_name) || { nombre: fila.player_name, misiones: 0, nota: 0 };
+          actual.nota += Number(fila.puntos) || 0;
+          mapa.set(fila.player_name, actual);
+        }
       }
+      sumar(notas);
+      sumar(textosM3d);
+      sumar(oracionesM4c);
       return [...mapa.values()]
         .map((fila) => ({ ...fila, total: fila.misiones + fila.nota }))
         .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es-PE"));
     }
 
-    function pintarTabla(puntajes, notas) {
-      const filas = combinarTabla(puntajes, notas);
+    function pintarTabla(puntajes, notas, textosM3d, oracionesM4c) {
+      const filas = combinarTabla(puntajes, notas, textosM3d, oracionesM4c);
       const cont = document.querySelector("#tabla");
       if (!filas.length) {
         cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
