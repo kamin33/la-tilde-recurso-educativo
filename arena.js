@@ -190,6 +190,7 @@
   var game = null; /* partida en curso */
   var room = null; /* sala versus en curso */
   var rivalFinishTimer = null;
+  var editandoNombre = false; /* true: el inicio muestra el campo de nombre en línea */
 
   function resetGame() {
     if (game && game.timerId) clearInterval(game.timerId);
@@ -247,7 +248,11 @@
       '<div class="arena-card">' +
       headerRow('Arena', 'Identifica la clase de cada palabra. Rápido y sin fallar: así se gana.') +
       '<div class="arena-body">' +
-      (n ? '<p class="arena-hola">Juegas como <strong>' + esc(n) + '</strong> · <button type="button" class="arena-link" data-arena="cambiar-nombre">cambiar nombre</button></p>' : nombreForm()) +
+      (editandoNombre
+        ? '<div class="arena-join">' + nombreForm() +
+          '<button type="button" class="arena-btn arena-btn-primary" data-arena="guardar-nombre">Guardar</button>' +
+          '<button type="button" class="arena-btn" data-arena="cancelar-nombre">Cancelar</button></div>'
+        : (n ? '<p class="arena-hola">Juegas como <strong>' + esc(n) + '</strong> · <button type="button" class="arena-link" data-arena="cambiar-nombre">cambiar nombre</button></p>' : nombreForm())) +
       '<div id="arena-nombre-zona">' + (n ? '' : '') + '</div>' +
       '<div class="arena-actions">' +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar solo</button>' +
@@ -614,7 +619,7 @@
       '<div class="arena-body">' + body +
       '<div class="arena-actions"><button type="button" class="arena-btn" data-arena="leaderboard">Actualizar</button>' +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar</button>' +
-      '<button type="button" class="arena-btn" data-arena="volver">Volver</button></div>' +
+      '<button type="button" class="arena-btn" data-arena="menu">Volver al menú</button></div>' +
       '</div></div>'
     );
   }
@@ -910,9 +915,23 @@
     var acc = t.getAttribute('data-arena');
     if (acc === 'volver') { closeArena(); }
     else if (acc === 'cambiar-nombre') {
-      var n = playerName();
-      var nuevo = window.prompt('Tu nombre de editor/a:', n || '');
-      if (nuevo != null && nuevo.trim()) { setPlayerName(nuevo.trim()); renderHome(); }
+      editandoNombre = true;
+      renderHome();
+      var inp = $('#arena-nombre', root);
+      if (inp) { inp.focus(); inp.select(); }
+    }
+    else if (acc === 'guardar-nombre') {
+      var inp2 = $('#arena-nombre', root);
+      var nuevo = inp2 ? inp2.value.trim() : '';
+      if (nuevo) { setPlayerName(nuevo); editandoNombre = false; renderHome(); }
+      else if (inp2) { inp2.focus(); }
+    }
+    else if (acc === 'cancelar-nombre') {
+      editandoNombre = false;
+      renderHome();
+    }
+    else if (acc === 'menu') {
+      leaveRoom(); resetGame(); clearRivalTimer(); editandoNombre = false; renderHome();
     }
     else if (acc === 'solo') {
       var n = ensureName();
