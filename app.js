@@ -4957,6 +4957,7 @@ function parM4Produccion() {
 
 function pasarAProduceM4() {
   if (erroresPendientesTextoM4().length) return;
+  cerrarHoja();
   state.m4Parte = "produce";
   state.m4ProducePaso = "redactar";
   state.m4TextoProduce = textoProduceM4();
