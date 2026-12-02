@@ -767,6 +767,25 @@ function instalarAjustesEscritorio() {
         background: var(--bad-soft);
         border-color: var(--bad);
       }
+      .mission-end[data-screen="report"] .m5-practice {
+        display: flex;
+        flex-direction: column;
+      }
+      .mission-end[data-screen="report"] .m5-practice-body {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: .55rem;
+      }
+      .mission-end[data-screen="report"] .m5-practice-foot {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: .5rem;
+        min-height: 8rem;
+      }
       .mission-end[data-screen="report"] .m5-practice .m5-step-feedback {
         min-height: 4rem;
         padding: .45rem .6rem;
@@ -5428,7 +5447,9 @@ function requisitosNotaListos() {
 }
 
 function notaBaseLista() {
-  return Boolean(state.m5Destinatario && state.m5Proposito && state.m5Titulo.trim() && contarPalabrasCuerpoM5() >= 25);
+  // El destinatario y el propósito son solo una guía (el usuario elige
+  // si quiere); publicar solo exige título y 25 palabras.
+  return Boolean(state.m5Titulo.trim() && contarPalabrasCuerpoM5() >= 25);
 }
 
 function hallazgosResueltosM5() {
@@ -5535,9 +5556,7 @@ function actualizarContadoresM5() {
     // Catorceava tanda: el aviso nombra solo los campos que faltan
     // (antes decía los tres aunque solo faltara el título).
     const faltantesBase = [
-      state.m5Titulo.trim() ? "" : "el título",
-      state.m5Destinatario ? "" : "el destinatario",
-      state.m5Proposito ? "" : "el propósito"
+      state.m5Titulo.trim() ? "" : "el título"
     ].filter(Boolean);
     const textoBase = faltantesBase.length
       ? `Completa ${faltantesBase.length > 1 ? `${faltantesBase.slice(0, -1).join(", ")} y ${faltantesBase[faltantesBase.length - 1]}` : faltantesBase[0]}`
@@ -5553,12 +5572,13 @@ function markupFormularioM5() {
     <h2>Redacta tu nota</h2>
     <div class="m5-recipient-purpose">
       <div><label for="m5-recipient">¿A quién escribes?</label>
-        <select id="m5-recipient"><option value="">Elige destinatario</option>${destinatarios.map((opcion) => `<option ${state.m5Destinatario === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
+        <select id="m5-recipient"><option value="">Elige destinatario (opcional)</option>${destinatarios.map((opcion) => `<option ${state.m5Destinatario === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
       </div>
       <div><label for="m5-purpose">¿Para qué escribes?</label>
-        <select id="m5-purpose"><option value="">Elige propósito</option>${propositos.map((opcion) => `<option ${state.m5Proposito === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
+        <select id="m5-purpose"><option value="">Elige propósito (opcional)</option>${propositos.map((opcion) => `<option ${state.m5Proposito === opcion ? "selected" : ""}>${opcion}</option>`).join("")}</select>
       </div>
     </div>
+    <p class="helper-note">Solo una guía: elige si quieres, o déjalo así y escribe tu nota.</p>
     <div><label for="m5-title">Título de la nota</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}" placeholder="Escribe un titular claro"></div>
     <div><label for="m5-body">Nota o crónica breve · mínimo 25 palabras</label>
       <textarea id="m5-body" spellcheck="false" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
@@ -5935,14 +5955,12 @@ function renderizarRevisionM5() {
   // se puede llegar aquí sin la base completa.
   const faltantesM5 = [];
   if (!state.m5Titulo.trim()) faltantesM5.push("el título");
-  if (!state.m5Destinatario) faltantesM5.push("el destinatario");
-  if (!state.m5Proposito) faltantesM5.push("el propósito");
   const conteosM5 = contarRequisitosNotaM5();
   if (!conteosM5.aguda) faltantesM5.push("una aguda con tilde");
   if (!conteosM5.grave) faltantesM5.push("una grave con tilde");
   if (!conteosM5.esdrújula) faltantesM5.push("una esdrújula con tilde");
   const avisoFaltantesM5 = faltantesM5.length
-    ? ` Te falta: ${faltantesM5.join(", ")}.${(!state.m5Destinatario || !state.m5Proposito) ? " El destinatario y el propósito se completan en el borrador." : ""}`
+    ? ` Te falta: ${faltantesM5.join(", ")}.`
     : "";
   const mensajeRevisionM5 = state.m5Fase === "revisar"
     ? `<p class="m5-review-status">${pendientesM5
@@ -6011,8 +6029,8 @@ function publicarNotaM5() {
   if (!perfil) return;
   perfil.textos = perfil.textos && typeof perfil.textos === "object" ? perfil.textos : {};
   perfil.textos.notaPublicada = {
-    destinatario: state.m5Destinatario,
-    proposito: state.m5Proposito,
+    destinatario: state.m5Destinatario || "tu comunidad",
+    proposito: state.m5Proposito || "Tema libre",
     titulo: state.m5Titulo.trim(),
     cuerpo: state.m5Cuerpo.trim(),
     fecha: new Date().toISOString()
@@ -6175,14 +6193,18 @@ function markupMiniPracticaInforme() {
     </section>`;
   }
   return `<section class="m5-practice">
-    <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
-    <h3>¿Dónde cae la fuerza?</h3>
-    <p class="m5-practice-word">${escaparHTML(sinTildes(palabra.palabra))}</p>
-    <div class="m5-step-options">
-      ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
+    <div class="m5-practice-body">
+      <p class="kicker">Mini práctica · toque ${state.m5PracticaIndice + 1} de 3</p>
+      <h3>¿Dónde cae la fuerza?</h3>
+      <p class="m5-practice-word">${escaparHTML(sinTildes(palabra.palabra))}</p>
+      <div class="m5-step-options">
+        ${palabra.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-report-tonic="${indice}" ${state.m5PracticaResuelta ? "disabled" : ""}>${escaparHTML(sinTildes(silaba))}</button>`).join("")}
+      </div>
     </div>
-    <p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}"${state.m5PracticaFeedback ? "" : ' style="visibility:hidden" aria-hidden="true"'}>${state.m5PracticaFeedback ? escaparHTML(state.m5PracticaFeedback) : ""}</p>
-    <button id="report-practice-next" class="button button-yellow button-wide" type="button"${state.m5PracticaResuelta ? "" : ' disabled style="visibility:hidden" aria-hidden="true"'}>Siguiente palabra →</button>
+    <div class="m5-practice-foot">
+      <p class="m5-step-feedback${state.m5PracticaResuelta ? " is-good" : " is-try"}"${state.m5PracticaFeedback ? "" : ' style="visibility:hidden" aria-hidden="true"'}>${state.m5PracticaFeedback ? escaparHTML(state.m5PracticaFeedback) : ""}</p>
+      <button id="report-practice-next" class="button button-yellow button-wide" type="button"${state.m5PracticaResuelta ? "" : ' disabled style="visibility:hidden" aria-hidden="true"'}>Siguiente palabra →</button>
+    </div>
   </section>`;
 }
 
