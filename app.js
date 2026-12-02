@@ -835,6 +835,10 @@ function instalarAjustesEscritorio() {
         .m5-layout > div.m5-fields > .m5-panel,
         .m5-layout > div.m5-fields > fieldset { margin: 0; }
         .m5-layout > div.m5-fields > .m5-panel > p:first-of-type { display: none; }
+        /* La nota de la lista y la ayuda de los comodines sí se ven: son
+           la guía del estudiante, no texto sobrante. */
+        .m5-layout > div.m5-fields > fieldset.m5-panel > p.m5-line-count { display: block; }
+        .m5-layout > div.m5-fields > section.m5-wildcards > p.helper-note { display: block; }
         .m5-layout .m5-panel { padding: .55rem; }
         .m5-layout .m5-panel h2 { margin-bottom: .3rem; font-size: .95rem; }
         .m5-layout .m5-counter-grid { grid-template-columns: 1fr; gap: .2rem; margin: .25rem 0 0; }
