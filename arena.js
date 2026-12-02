@@ -809,12 +809,17 @@
       if (game && game.mode === 'versus' && !game.finished && !rival) {
         finishGame();
       }
-      /* En grupal, quien se va deja de contar para el resultado. */
+      /* En grupal, quien se va sin terminar deja de contar para el resultado.
+         Quien ya terminó se queda en el ranking aunque su presencia parpadee. */
       if (game && game.mode === 'grupal') {
         var presentes = presenceList().map(function (pl) { return pl.playerId; });
-        game.expected = game.expected.filter(function (pid) { return presentes.indexOf(pid) !== -1; });
+        game.expected = game.expected.filter(function (pid) {
+          var rv = game.rivals[pid];
+          return presentes.indexOf(pid) !== -1 || (rv && rv.finished);
+        });
         Object.keys(game.rivals).forEach(function (pid) {
-          if (presentes.indexOf(pid) === -1) delete game.rivals[pid];
+          var rv2 = game.rivals[pid];
+          if (presentes.indexOf(pid) === -1 && !rv2.finished) delete game.rivals[pid];
         });
         if (game.finished && todosTerminaronGrupal()) renderResult();
       }
