@@ -716,6 +716,14 @@ function instalarAjustesEscritorio() {
         align-content: center;
         padding: 0;
       }
+      .mission-end[data-screen="report"] .report-top-actions .report-pills {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: .45rem;
+        padding-bottom: .35rem;
+      }
       .mission-end[data-screen="report"] .report-top-actions .report-credits {
         grid-column: 1 / -1;
         margin: 0;
@@ -4586,11 +4594,11 @@ function explicarErrorDecisionM4(par, formaElegida) {
   // Solo se nombra la forma que eligió el estudiante. No se dice su
   // clase, ni dónde cae su fuerza, ni el sentido que necesita la frase,
   // ni cuál es la forma correcta: eso lo decide él releyendo el contexto.
-  return `Probaste con «${formaElegida}». Relee la frase completa: ¿quién hace la acción y cuándo ocurre? ¿esa forma encaja con ese momento o necesitas otra?`;
+  return `Probaste con «${formaElegida}». Relee la frase completa: ¿quién hace la acción y cuándo ocurre? ¿esa palabra encaja con ese momento o necesitas otra?`;
 }
 
 function m4MapaFormasMarkup(par) {
-  return `<div class="m4-form-analysis" aria-label="Sílabas tónicas y clases de las formas">
+  return `<div class="m4-form-analysis" aria-label="Sílabas tónicas y clases de las palabras">
     ${par.formas.map((forma) => {
     const palabra = formaM4(par, forma);
     return `<article>
@@ -4620,7 +4628,7 @@ function renderizarParesM4() {
     ${m4CabeceraMarkup("A) Pares mínimos", state.m4Indice, pares.length)}
     <div class="m4-layout">
       <section class="m4-panel">
-        <h2>¿Qué forma completa el titular?</h2>
+        <h2>¿Qué palabra completa el titular?</h2>
         <p class="m4-prompt">${hueco}</p>
         <div class="m4-options" role="group" aria-label="Formas para completar la frase">${opciones}</div>
         ${state.m4Resuelta || state.m4Respuesta ? m4MapaFormasMarkup(par) : ""}
@@ -4661,7 +4669,7 @@ function comprobarParMinimoM4() {
     celebrar(true, state.puntaje - puntosAnteriores, stage.querySelector(`[data-m4-pair="${CSS.escape(state.m4Seleccion)}"]`));
     actualizarPuntaje(puntosAnteriores);
     renderizarParesM4();
-    abrirHoja(`${retroalimentacion(tipoSegunTilde(tipoAcierto(), correcta.lleva_tilde), `¡Encaja con el sentido! «${par.correcta}» completa la frase. Mira cómo cambia la fuerza de voz en las tres formas.`)}${mapaSilabico({ palabra: correcta.forma, silabas: correcta.silabas, tonica: correcta.tonica }, true)}`,
+    abrirHoja(`${retroalimentacion(tipoSegunTilde(tipoAcierto(), correcta.lleva_tilde), `¡Encaja con el sentido! «${par.correcta}» completa la frase. Mira cómo cambia la fuerza de voz en las tres palabras.`)}${mapaSilabico({ palabra: correcta.forma, silabas: correcta.silabas, tonica: correcta.tonica }, true)}`,
       avanzarParMinimoM4, "Siguiente frase →", "ok");
     return;
   }
@@ -4857,12 +4865,12 @@ function renderizarProduceM4() {
     );
     stage.innerHTML = `<section class="mission-card sticker m4-card">
       ${m4CabeceraMarkup("C) Produce", 0, 1)}
-      <p class="m4-intro">Ahora otra persona lee tu oración y elige qué forma completa el espacio.</p>
+      <p class="m4-intro">Ahora otra persona lee tu oración y elige qué palabra completa el espacio.</p>
       <div class="m4-layout">
         <section class="m4-panel">
           <h2>Tu oración convertida en reto</h2>
           <p class="m4-own-sentence">${frase}</p>
-          <p class="m4-hint-note">¿Qué forma escribiste exactamente en tu oración?</p>
+          <p class="m4-hint-note">¿Qué palabra escribiste exactamente en tu oración?</p>
           <div class="m4-options" role="group" aria-label="Opciones para completar tu oración">
             ${par.formas.map((forma) => `<button class="button button-primary" type="button" data-m4-pair="${escaparHTML(forma)}" aria-pressed="${state.m4Seleccion === forma}">${escaparHTML(forma)}</button>`).join("")}
           </div>
@@ -4885,7 +4893,7 @@ function renderizarProduceM4() {
           <p class="m4-intro">Escribe una oración sobre otra persona (él, ella, un compañero…) y di cuándo pasó (ayer, anoche, el lunes…).</p>
           <label class="m3-step" for="m4-own-sentence">Tu oración</label>
           <textarea id="m4-own-sentence" class="m4-produced" maxlength="300" aria-describedby="m4-produce-note">${escaparHTML(state.m4TextoProduce)}</textarea>
-          <p id="m4-produce-note" class="m4-progress">La forma «terminó» debe aparecer completa, con tilde y como palabra independiente, y la oración debe decir cuándo pasó (ayer, anoche, el lunes…): sin ese dato, «termino» también podría encajar.</p>
+          <p id="m4-produce-note" class="m4-progress">La palabra «terminó» debe aparecer completa, con tilde y como palabra independiente, y la oración debe decir cuándo pasó (ayer, anoche, el lunes…): sin ese dato, «termino» también podría encajar.</p>
         </section>
         <aside class="m4-panel">
           <h2>Al publicar, se crea un reto</h2>
@@ -4938,7 +4946,7 @@ function comprobarRetoProduceM4() {
     guardarProgreso();
     actualizarPuntaje(anterior);
     renderizarProduceM4();
-    abrirHoja(`${retroalimentacion(tipoSegunTilde(tipoAcierto(), true), "¡El hueco conserva la forma exacta que escribiste! La tilde ayuda a distinguirla de término y termino.")}${m4MapaFormasMarkup(parM4Produccion())}`,
+    abrirHoja(`${retroalimentacion(tipoSegunTilde(tipoAcierto(), true), "¡El hueco conserva la palabra exacta que escribiste! La tilde ayuda a distinguirla de término y termino.")}${m4MapaFormasMarkup(parM4Produccion())}`,
       terminarMision4, "Cerrar misión →", "ok");
     return;
   }
@@ -6301,10 +6309,18 @@ function renderizarInforme() {
 
       <div class="button-row profile-actions report-top-actions">
         <p class="report-credits">Creado por Valeria Rodriguez y Diana Flores</p>
+        <div class="report-pills" aria-label="Puntaje, racha y menú">
+          <span class="compact-score">★ <strong>${state.puntaje}</strong></span>
+          <span class="compact-streak">🔥 <strong>${state.mejorRacha}</strong></span>
+          <button id="report-menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
+        </div>
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
         <button id="report-cover" class="button button-primary" type="button">Portada</button>
       </div>
     </section>`;
+  stage.querySelector("#report-menu-toggle").addEventListener("click", () => {
+    document.querySelector("#menu-toggle").click();
+  });
   stage.querySelector("#restart-profile").addEventListener("click", () => {
     if (window.confirm("¿Empezar de nuevo? Se reiniciará el progreso, pero las ediciones anteriores se conservarán.")) {
       reiniciarProgresoPerfil();
