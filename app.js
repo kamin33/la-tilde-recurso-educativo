@@ -5501,8 +5501,9 @@ function requisitosNotaListos() {
 
 function notaBaseLista() {
   // El destinatario y el propósito son solo una guía (el usuario elige
-  // si quiere); publicar solo exige título y 25 palabras.
-  return Boolean(state.m5Titulo.trim() && contarPalabrasCuerpoM5() >= 25);
+  // si quiere); publicar solo exige título y entre 25 y 50 palabras.
+  const cantidad = contarPalabrasCuerpoM5();
+  return Boolean(state.m5Titulo.trim() && cantidad >= 25 && cantidad <= 50);
 }
 
 function hallazgosResueltosM5() {
@@ -5539,7 +5540,7 @@ function markupComodinesM5() {
   ];
   const conteos = contarRequisitosNotaM5();
   return `<section class="m5-panel m5-wildcards" id="m5-wildcards">
-    <h2>Comodines · 2 de cada tipo</h2>
+    <h2>Comodines</h2>
     <p class="helper-note">15 ★ cada uno · cuenta como una palabra · solo 1 por tipo</p>
     <div class="m5-wildcard-list">
       ${clases.map(([clase, nombre]) => {
@@ -5683,13 +5684,15 @@ function actualizarContadoresM5() {
     ].filter(Boolean);
     const textoBase = faltantesBase.length
       ? `Completa ${faltantesBase.length > 1 ? `${faltantesBase.slice(0, -1).join(", ")} y ${faltantesBase[faltantesBase.length - 1]}` : faltantesBase[0]}`
-      : (cantidad >= 25 ? "Lista para revisar" : "Completa las 25 palabras");
+      : (cantidad > 50 ? `Te pasaste por ${cantidad - 50} ${cantidad - 50 === 1 ? "palabra" : "palabras"}`
+        : cantidad >= 25 ? "Lista para revisar"
+        : `Te faltan ${25 - cantidad} ${25 - cantidad === 1 ? "palabra" : "palabras"}`);
     stage.querySelectorAll("[data-m5-count]").forEach((el) => {
       const n = conteos[el.dataset.m5Count];
       el.textContent = `${n}/2${n >= 2 ? " ✓" : ""}`;
       el.classList.toggle("is-met", n >= 2);
     });
-    contadorPalabras.textContent = `${cantidad} / 25 palabras${cantidad >= 25 ? " ✓ mínimo cumplido" : ` · te faltan ${25 - cantidad}`} · ${textoBase}`;
+    contadorPalabras.textContent = `${cantidad} / 50 palabras${cantidad >= 25 && cantidad <= 50 ? " ✓" : ""} · ${textoBase}`;
   }
 }
 
@@ -5710,7 +5713,7 @@ function markupFormularioM5() {
     </div>
     <p class="helper-note">Solo una guía: elige si quieres, o déjalo así y escribe tu nota.</p>
     <div><label for="m5-title">Título de la nota</label><input id="m5-title" maxlength="100" value="${escaparHTML(state.m5Titulo)}" placeholder="Escribe un titular claro"></div>
-    <div><label for="m5-body">Nota o crónica breve · mínimo 25 palabras</label>
+    <div><label for="m5-body">Nota o crónica breve · 25 a 50 palabras</label>
       <textarea id="m5-body" spellcheck="false" maxlength="1600" aria-describedby="m5-line-count m5-privacy">${escaparHTML(state.m5Cuerpo)}</textarea>
       <p id="m5-line-count" class="m5-line-count"></p>
     </div>
@@ -5957,7 +5960,9 @@ function renderizarRevisionM5() {
   const pendientesM5 = state.m5Hallazgos.filter((item) => item.estado === "pendiente").length;
   const palabrasM5 = contarPalabrasCuerpoM5();
   const avisoPalabrasM5 = palabrasM5 < 25
-    ? ` Te faltan ${25 - palabrasM5} ${25 - palabrasM5 === 1 ? "palabra" : "palabras"} para llegar a las 25 mínimas.`
+    ? ` Te faltan ${25 - palabrasM5} ${25 - palabrasM5 === 1 ? "palabra" : "palabras"} para el mínimo.`
+    : palabrasM5 > 50
+    ? ` Te pasaste por ${palabrasM5 - 50} ${palabrasM5 - 50 === 1 ? "palabra" : "palabras"} del máximo.`
     : "";
   // Décima tanda: la revisión también nombra lo que falta de la base
   // (título, destinatario, propósito y clases con tilde), porque ahora
