@@ -125,8 +125,10 @@ const state = {
   m5Tilde: null,
   m5TextoRevisado: "",
   m5Revisando: false,
-  m5RevisionMotor: "local",
+  m5RevisionMotor: "banco local",
   m5RevisionAviso: "",
+  m5NotaEnviadaFirma: "",
+  m5NotaEnviandoFirma: "",
   m5PracticaIndice: 0,
   m5PracticaResuelta: false,
   m5PracticaFeedback: "",
@@ -2797,6 +2799,10 @@ function cargarPerfil(id) {
     grave: valorComodinM5(borradorM5?.comodines?.grave, "grave"),
     esdrújula: valorComodinM5(borradorM5?.comodines?.esdrújula, "esdrújula")
   };
+  // Panel docente (2026-12-02): si esta versión de la nota ya se envió a
+  // Supabase, no volver a insertarla al republicarla sin cambios.
+  state.m5NotaEnviadaFirma = typeof perfil.textos?.notaPublicada?.enviadaFirma === "string" ? perfil.textos.notaPublicada.enviadaFirma : "";
+  state.m5NotaEnviandoFirma = "";
   resetearRevisionM5();
   state.misionesCompletadas = Array.isArray(progreso.misionesCompletadas)
     ? progreso.misionesCompletadas.filter((idMision) => MISIONES_INICIALES.includes(idMision))
@@ -5262,140 +5268,11 @@ function detectarHallazgosM5() {
   });
 }
 
-function validarHallazgosIA_M5(respuesta) {
-  if (!respuesta || !Array.isArray(respuesta.findings)) {
-    throw new Error("La revisión en línea devolvió un formato no válido.");
-  }
-  const tokens = palabrasNotaM5();
-  const hallazgos = respuesta.findings.map((item) => {
-    if (!item || !["titulo", "cuerpo"].includes(item.field)
-      || typeof item.word !== "string" || !item.word
-      || !Number.isInteger(item.occurrence) || item.occurrence < 0
-      || !["tilde-faltante", "tilde-de-mas", "ambiguo"].includes(item.issue)
-      || !Array.isArray(item.candidates) || !item.candidates.length) {
-      throw new Error("La revisión en línea devolvió un hallazgo incompleto.");
-    }
-    const ocurrencias = tokens.filter((token) => token.campo === item.field
-      && sinTildes(token.texto).toLocaleLowerCase("es-PE") === sinTildes(item.word).toLocaleLowerCase("es-PE"));
-    const token = ocurrencias[item.occurrence];
-    if (!token || token.texto.toLocaleLowerCase("es-PE") !== item.word.toLocaleLowerCase("es-PE")) {
-      throw new Error("La revisión en línea señaló una palabra que no coincide con el borrador.");
-    }
-    const candidatos = item.candidates.map((candidato) => {
-      if (!candidato || typeof candidato.word !== "string"
-        || sinTildes(candidato.word).toLocaleLowerCase("es-PE") !== sinTildes(token.texto).toLocaleLowerCase("es-PE")
-        || !Array.isArray(candidato.syllables) || !candidato.syllables.length
-        || !Number.isInteger(candidato.tonicIndex) || candidato.tonicIndex < 0
-        || candidato.tonicIndex >= candidato.syllables.length
-        || !CLASES.includes(candidato.wordClass)
-        || typeof candidato.requiresAccent !== "boolean") {
-        throw new Error("La revisión en línea devolvió una palabra candidata no válida.");
-      }
-      return {
-        palabra: candidato.word,
-        silabas: candidato.syllables,
-        tonica: candidato.tonicIndex,
-        clase: candidato.wordClass,
-        lleva_tilde: candidato.requiresAccent,
-        sentido: typeof candidato.meaning === "string" ? candidato.meaning : ""
-      };
-    });
-    if ((item.issue === "ambiguo" && candidatos.length < 2)
-      || (item.issue !== "ambiguo" && candidatos.length !== 1)) {
-      throw new Error("La revisión en línea devolvió opciones ambiguas o incompletas.");
-    }
-    if (candidatos.some((candidata) =>
-      token.texto.toLocaleLowerCase("es-PE") === candidata.palabra.toLocaleLowerCase("es-PE")
-    )) return null;
-    return {
-      ...token,
-      tipo: item.issue,
-      candidatos,
-      estado: "pendiente",
-      fuente: "ia"
-    };
-  });
-  return hallazgos.filter(Boolean);
-}
-
-async function solicitarRevisionIA_M5() {
-  const configuracion = window.LATILDE_SUPABASE;
-  if (!configuracion?.url || !configuracion?.anonKey) return null;
-  if (window.location.protocol === "file:") {
-    throw new Error("La página se abrió como archivo local (file://), un origen que Supabase no permite por CORS.");
-  }
-  const url = configuracion.url.replace(/\/+$/, "");
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) {
-    throw new Error("La URL de Supabase no tiene un formato HTTPS válido.");
-  }
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 65000);
-  try {
-    const respuesta = await fetch(`${url}/functions/v1/revisar-nota`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: configuracion.anonKey
-      },
-      body: JSON.stringify({
-        title: state.m5Titulo.trim(),
-        body: state.m5Cuerpo.trim(),
-        recipient: state.m5Destinatario,
-        purpose: state.m5Proposito
-      }),
-      signal: controller.signal
-    });
-    const datos = await respuesta.json().catch(() => null);
-    if (!respuesta.ok) {
-      const mensaje = typeof datos?.error === "string" ? datos.error : `Error HTTP ${respuesta.status}.`;
-      const fallosProveedor = Array.isArray(datos?.providerErrors)
-        ? datos.providerErrors.filter((fallo) => typeof fallo === "string").join("; ")
-        : "";
-      throw new Error(fallosProveedor ? `${mensaje} ${fallosProveedor}.` : mensaje);
-    }
-    if (typeof datos?.provider !== "string") {
-      throw new Error("La revisión en línea no indicó qué motor respondió.");
-    }
-    return {
-      provider: datos.provider,
-      findings: validarHallazgosIA_M5(datos)
-    };
-  } finally {
-    window.clearTimeout(timeout);
-  }
-}
-
-function explicarFalloRevisionIA_M5(error) {
-  if (window.location.protocol === "file:") {
-    return "La página se abrió como archivo local (file://). CORS bloquea la revisión en línea; abre la web desde GitHub Pages por HTTPS.";
-  }
-  const mensaje = error instanceof Error ? error.message : "";
-  if (/HTTP (401|403)\b/.test(mensaje)) {
-    return "Supabase respondió, pero una clave de Gemini o Groq no fue aceptada. Revisa que los secretos estén copiados correctamente y sin espacios extra.";
-  }
-  if (/HTTP 404\b/.test(mensaje)) {
-    return "Uno de los modelos configurados no está disponible para su proveedor. Revisa el identificador de modelo de esa IA.";
-  }
-  if (/HTTP 429\b/.test(mensaje)) {
-    return "Uno de los proveedores alcanzó su cuota o límite temporal. Espera un momento o revisa el plan de la API.";
-  }
-  if (mensaje.includes("no completó una respuesta válida")) {
-    return "Los proveedores recibieron la solicitud, pero no devolvieron una respuesta que el corrector pudiera validar.";
-  }
-  if (/Groq (?:no indicó|devolvió|propuso)/i.test(mensaje)) {
-    return "Groq respondió, pero su sugerencia no pasó la validación del corrector. Se usó el banco local para evitar mostrar una respuesta dudosa.";
-  }
-  if (mensaje.includes("HTTP 502")) {
-    return "Supabase respondió, pero Gemini/Groq no pudo completar la revisión. Verifica sus claves, modelos y cuotas.";
-  }
-  if (mensaje.includes("HTTP 503")) {
-    return "Supabase no pudo completar la revisión. Revisa la configuración del servicio y del límite de uso.";
-  }
-  if (error instanceof DOMException && error.name === "AbortError") {
-    return "La revisión en línea tardó demasiado y se canceló. Intenta nuevamente; se usó el banco local.";
-  }
-  return "No se pudo conectar con la revisión en línea. Revisa la conexión y que el origen del sitio esté permitido en Supabase.";
-}
+/* 2026-12-02: la revisión con IA se quitó por decisión del usuario.
+   Antes, la revisión llamaba a la Edge Function revisar-nota (Gemini y
+   luego Groq) y validaba sus hallazgos con validarHallazgosIA_M5. Ahora
+   la revisión usa SOLO el banco local (detectarHallazgosM5) y la
+   calificación de la nota la hacen las docentes en el panel docente. */
 
 function claveHallazgoM5(hallazgo) {
   return `${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`;
@@ -5766,23 +5643,12 @@ async function revisarNotaM5() {
     estado.textContent = "Revisando tu borrador…";
   }
   actualizarBarraParaMision();
-  let hallazgosIA = [];
-  try {
-    const respuestaIA = await solicitarRevisionIA_M5();
-    if (respuestaIA) {
-      hallazgosIA = respuestaIA.findings;
-      state.m5RevisionMotor = respuestaIA.provider;
-    } else {
-      state.m5RevisionMotor = "banco local";
-      state.m5RevisionAviso = "La revisión en línea no está configurada; se usó el banco local.";
-    }
-  } catch (error) {
-    state.m5RevisionMotor = "banco local";
-    state.m5RevisionAviso = `${explicarFalloRevisionIA_M5(error)} Se usó el banco local.`;
-    console.warn("No se pudo completar la revisión en línea de La Tilde:", error);
-  } finally {
-    state.m5Revisando = false;
-  }
+  /* 2026-12-02: la IA se quitó por decisión del usuario. La revisión
+     usa SOLO el banco local de palabras vigiladas (detectarHallazgosM5);
+     la calificación de la nota la hacen las docentes en el panel docente. */
+  state.m5RevisionMotor = "banco local";
+  state.m5RevisionAviso = "";
+  state.m5Revisando = false;
   if (state.misionActual !== "mision5" || state.m5Fase !== "redactar" || firmaNotaM5() !== firmaAlIniciar) {
     const estadoActual = state.misionActual === "mision5" ? stage.querySelector("#m5-review-launch-status") : null;
     if (estadoActual) {
@@ -5794,7 +5660,7 @@ async function revisarNotaM5() {
   }
   state.m5Fase = "revisar";
   resetearRevisionM5();
-  state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), hallazgosIA, hallazgosAnteriores);
+  state.m5Hallazgos = combinarHallazgosM5(detectarHallazgosM5(), [], hallazgosAnteriores);
   if (state.m5Hallazgos.every((hallazgo) => hallazgo.estado !== "pendiente")) {
     state.m5TextoRevisado = firmaNotaM5();
   }
@@ -5938,7 +5804,7 @@ function markupEvidenciaM5() {
       <summary aria-label="Información del motor de revisión" title="Información del motor de revisión">?</summary>
       <div class="m5-engine-message">
         <strong>Motor usado: ${escaparHTML(state.m5RevisionMotor)}.</strong>
-        <p>${escaparHTML(state.m5RevisionAviso || "La revisión en línea está disponible. Las sugerencias automáticas deben comprobarse.")}</p>
+        <p>${escaparHTML(state.m5RevisionAviso || "La revisión usa solo el banco local de palabras vigiladas. Las sugerencias deben comprobarse.")}</p>
       </div>
     </details>
     <h3>Palabras detectadas</h3>
@@ -6031,6 +5897,83 @@ function renderizarRevisionM5() {
   terminarRender(`mision5:review:${state.m5HallazgoIndex}:${state.m5Paso}`);
 }
 
+/* --- Notas a Supabase + panel docente + tabla de misiones (2026-12-02) ---
+   Al publicar, la nota y el puntaje total de misiones se envían a Supabase
+   para que las docentes los revisen y califiquen en el panel docente
+   (panel-docente.html) y se vean en la tabla de misiones
+   (tabla-misiones.html). Es INDEPENDIENTE de Arena: su tabla arena_scores
+   y sus puntos no se tocan. Nada de esto bloquea la publicación: la nota
+   local ya quedó guardada antes de enviar, y cualquier fallo de red solo
+   se registra en consola. */
+let clienteSupabaseM5 = null;
+function obtenerClienteSupabaseM5() {
+  if (clienteSupabaseM5) return clienteSupabaseM5;
+  try {
+    if (!window.supabase || !window.supabase.createClient) return null;
+    const configuracion = window.LATILDE_SUPABASE;
+    if (!configuracion?.url || !configuracion?.anonKey) return null;
+    clienteSupabaseM5 = window.supabase.createClient(configuracion.url, configuracion.anonKey);
+    return clienteSupabaseM5;
+  } catch (error) {
+    return null;
+  }
+}
+function firmaNotaEnviadaM5(nota) {
+  const texto = [nota.titulo || "", nota.cuerpo || "", nota.destinatario || "", nota.proposito || ""].join("\n");
+  let hash = 5381;
+  for (let i = 0; i < texto.length; i += 1) hash = ((hash << 5) + hash + texto.charCodeAt(i)) >>> 0;
+  return hash.toString(16);
+}
+async function enviarNotaM5ASupabase(nota, firma) {
+  const cliente = obtenerClienteSupabaseM5();
+  if (!cliente) { state.m5NotaEnviandoFirma = ""; return; }
+  try {
+    const { data, error } = await cliente.from("notas_m5").insert({
+      player_id: state.perfilId || "",
+      player_name: (state.nombre || "").trim() || "Editor/a",
+      titulo: nota.titulo,
+      cuerpo: nota.cuerpo,
+      destinatario: nota.destinatario,
+      proposito: nota.proposito,
+      puntos: null,
+      revisado: false
+    }).select("id").single();
+    if (error) throw error;
+    state.m5NotaEnviadaFirma = firma;
+    state.m5NotaEnviandoFirma = "";
+    const perfil = perfilActual();
+    if (perfil?.textos?.notaPublicada) {
+      perfil.textos.notaPublicada.enviadaFirma = firma;
+      if (data?.id) perfil.textos.notaPublicada.supabaseId = data.id;
+      guardarProgreso();
+    }
+  } catch (error) {
+    state.m5NotaEnviandoFirma = "";
+    console.warn("No se pudo enviar la nota a Supabase (la nota local quedó guardada):", error);
+  }
+}
+async function enviarPuntajeMisionesASupabase() {
+  const cliente = obtenerClienteSupabaseM5();
+  if (!cliente) return;
+  const nombre = (state.nombre || "").trim();
+  if (!nombre) return;
+  const puntos = Number(state.puntaje) || 0;
+  try {
+    const { data: existente, error: errorLectura } = await cliente.from("puntajes_misiones")
+      .select("puntos").eq("player_name", nombre).maybeSingle();
+    if (errorLectura) throw errorLectura;
+    if (existente && Number(existente.puntos) >= puntos) return; // nunca bajar el puntaje
+    const { error } = await cliente.from("puntajes_misiones").upsert({
+      player_name: nombre,
+      puntos,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "player_name" });
+    if (error) throw error;
+  } catch (error) {
+    console.warn("No se pudo enviar el puntaje de misiones a Supabase:", error);
+  }
+}
+
 function publicarNotaM5() {
   if (!puedePublicarM5()) return;
   const perfil = perfilActual();
@@ -6048,6 +5991,15 @@ function publicarNotaM5() {
   state.misionesCompletadas = [...new Set([...state.misionesCompletadas, "mision5"])];
   registrarCierreSiCompleto();
   guardarProgreso();
+  // Enviar a Supabase (no bloquea; la nota local ya quedó guardada). Si
+  // esta misma versión ya se envió, no se duplica; si se editó, es una
+  // versión nueva y se envía como otra fila.
+  const firmaNota = firmaNotaEnviadaM5(perfil.textos.notaPublicada);
+  if (state.m5NotaEnviadaFirma !== firmaNota && state.m5NotaEnviandoFirma !== firmaNota) {
+    state.m5NotaEnviandoFirma = firmaNota;
+    enviarNotaM5ASupabase(perfil.textos.notaPublicada, firmaNota);
+  }
+  enviarPuntajeMisionesASupabase();
   renderizarPublicacionM5();
 }
 

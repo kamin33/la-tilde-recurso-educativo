@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e9">
+  <title>La Tilde — Panel docente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="supabase-config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <style>
+    :root {
+      --paper: #fff9e9; --paper-deep: #f6e7c3; --white: #fffdf7; --ink: #1d1730;
+      --muted: #5a5470; --yellow: #ffd60a; --coral: #ff5d5d; --turquoise: #00b3a6;
+      --violet: #6a4dff; --ok: #007a52; --ok-soft: #d2f5e3; --bad: #d92d2d;
+      --bad-soft: #ffe0de;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 17px; line-height: 1.5; }
+    .wrap { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 2rem; margin: .2rem 0; letter-spacing: .02em; }
+    h2 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 1.3rem; margin: 2rem 0 .6rem; }
+    .kicker { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+    .card { background: var(--white); border: 2px solid var(--ink); border-radius: 1rem; padding: 1rem 1.2rem; box-shadow: 0 4px 0 rgba(29,23,48,.12); margin-bottom: 1rem; }
+    .nota-head { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: baseline; }
+    .nota-head strong { font-size: 1.15rem; }
+    .nota-fecha { color: var(--muted); font-size: .95rem; }
+    .nota-titulo { font-size: 1.25rem; font-weight: 900; margin: .4rem 0; }
+    .nota-cuerpo { white-space: pre-wrap; margin: .4rem 0; }
+    .nota-meta { color: var(--muted); margin: .2rem 0; }
+    .pill { display: inline-block; font-weight: 900; font-size: .95rem; padding: .15rem .6rem; border-radius: 999px; border: 2px solid var(--ink); }
+    .pill-revisada { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+    .pill-pendiente { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+    .pill-puntos { background: var(--yellow); }
+    .acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; }
+    input[type="number"], input[type="password"] { font: inherit; font-weight: 800; padding: .5rem .7rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--white); color: var(--ink); }
+    input[type="number"] { width: 6.5rem; }
+    input[type="password"] { width: min(100%, 18rem); }
+    button { font: inherit; font-weight: 900; padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: var(--ink); cursor: pointer; min-height: 3rem; }
+    button.secundario { background: var(--white); }
+    button:disabled { opacity: .55; cursor: default; }
+    .mensaje { font-weight: 800; margin: .5rem 0; }
+    .mensaje.error { color: var(--bad); }
+    .mensaje.ok { color: #0a5c36; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border: 2px solid var(--ink); border-radius: .8rem; overflow: hidden; }
+    th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--paper-deep); text-align: left; }
+    th { background: var(--paper-deep); font-weight: 900; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .top-link { display: inline-block; margin-top: 1rem; font-weight: 900; color: var(--ink); }
+    .vacio { color: var(--muted); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="kicker">La Tilde · Solo docentes</p>
+    <h1>Panel docente</h1>
+    <p>Acá se revisan las notas que envían los estudiantes al publicar en Misión 5. Ponle puntos a cada nota y márcala como revisada; esos puntos se suman en la tabla de misiones.</p>
+
+    <section id="login" class="card">
+      <h2 style="margin-top:0">Clave del panel</h2>
+      <p>Escribe la clave para entrar. Solo la conocen Valeria y Diana.</p>
+      <div class="acciones">
+        <input id="clave" type="password" placeholder="Clave" autocomplete="off">
+        <button id="entrar" type="button">Entrar</button>
+      </div>
+      <p id="login-error" class="mensaje error" hidden>Clave incorrecta, intenta de nuevo.</p>
+    </section>
+
+    <div id="contenido" hidden>
+      <div class="acciones">
+        <button id="recargar" type="button" class="secundario">Recargar notas</button>
+        <span id="estado" class="mensaje" aria-live="polite"></span>
+      </div>
+
+      <h2>Notas enviadas</h2>
+      <div id="notas"></div>
+
+      <h2>Tabla de misiones</h2>
+      <p>Solo misiones (M1–M5) + puntos de nota revisada. Arena va aparte, con su propio ranking.</p>
+      <div id="tabla"></div>
+
+      <a class="top-link" href="tabla-misiones.html">Ver la tabla pública de misiones →</a><br>
+      <a class="top-link" href="index.html">← Volver a La Tilde</a>
+    </div>
+  </main>
+
+  <script>
+    // =====================================================================
+    // CLAVE DEL PANEL DOCENTE — CÁMBIALA AQUÍ.
+    // Esta clave es solo una puerta simple en la página: cualquiera que
+    // lea el código de esta página puede verla, así que NO es seguridad
+    // de verdad. Para este proyecto escolar alcanza: la idea es que solo
+    // Valeria y Diana entren a calificar, y que los estudiantes no lleguen
+    // por accidente. No compartas esta página con los estudiantes.
+    // =====================================================================
+    const CLAVE_DOCENTE = "latilde2026";
+
+    let sb = null;
+    function cliente() {
+      if (sb) return sb;
+      if (!window.supabase || !window.supabase.createClient) return null;
+      const cfg = window.LATILDE_SUPABASE;
+      if (!cfg || !cfg.url || !cfg.anonKey) return null;
+      sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+      return sb;
+    }
+    function esc(texto) {
+      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function fechaVisible(iso) {
+      try {
+        return new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      } catch (e) { return String(iso || ""); }
+    }
+    function decir(mensaje, esError) {
+      const el = document.querySelector("#estado");
+      el.textContent = mensaje;
+      el.classList.toggle("error", !!esError);
+    }
+
+    async function cargarTodo() {
+      const c = cliente();
+      if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión.", true); return; }
+      decir("Cargando…");
+      const [resNotas, resPuntajes] = await Promise.all([
+        c.from("notas_m5").select("id, player_name, titulo, cuerpo, destinatario, proposito, puntos, revisado, created_at").order("created_at", { ascending: false }).limit(200),
+        c.from("puntajes_misiones").select("player_name, puntos")
+      ]);
+      if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message, true); return; }
+      if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message, true); return; }
+      pintarNotas(resNotas.data || []);
+      pintarTabla(resPuntajes.data || [], resNotas.data || []);
+      decir("");
+    }
+
+    function pintarNotas(notas) {
+      const cont = document.querySelector("#notas");
+      if (!notas.length) {
+        cont.innerHTML = '<p class="vacio">Aún no hay notas enviadas.</p>';
+        return;
+      }
+      cont.innerHTML = notas.map((nota) => `
+        <article class="card" data-nota="${esc(nota.id)}">
+          <div class="nota-head">
+            <strong>${esc(nota.player_name)}</strong>
+            <span class="nota-fecha">${esc(fechaVisible(nota.created_at))}</span>
+            <span class="pill ${nota.revisado ? "pill-revisada" : "pill-pendiente"}">${nota.revisado ? "Revisada" : "Pendiente"}</span>
+            <span class="pill pill-puntos">★ ${nota.puntos == null ? "sin puntos" : esc(nota.puntos) + " pts"}</span>
+          </div>
+          <p class="nota-titulo">${esc(nota.titulo)}</p>
+          <p class="nota-cuerpo">${esc(nota.cuerpo)}</p>
+          <p class="nota-meta">Para: ${esc(nota.destinatario)} · Propósito: ${esc(nota.proposito)}</p>
+          <div class="acciones">
+            <label>Puntos <input type="number" min="0" step="1" value="${nota.puntos == null ? "" : esc(nota.puntos)}" data-puntos="${esc(nota.id)}" aria-label="Puntos para la nota de ${esc(nota.player_name)}"></label>
+            <button type="button" data-guardar="${esc(nota.id)}">Guardar puntos</button>
+            <button type="button" class="secundario" data-revisado="${esc(nota.id)}" data-actual="${nota.revisado ? "1" : "0"}">${nota.revisado ? "Quitar revisada" : "Marcar revisada"}</button>
+          </div>
+          <p class="mensaje" data-msg="${esc(nota.id)}" aria-live="polite"></p>
+        </article>`).join("");
+      cont.querySelectorAll("[data-guardar]").forEach((boton) => {
+        boton.addEventListener("click", async () => {
+          const id = boton.dataset.guardar;
+          const input = cont.querySelector(`[data-puntos="${id}"]`);
+          const valor = Number(input.value);
+          const msg = cont.querySelector(`[data-msg="${id}"]`);
+          if (!Number.isFinite(valor) || valor < 0 || !Number.isInteger(valor)) {
+            msg.textContent = "Pon un número entero de puntos (0 o más).";
+            msg.classList.add("error");
+            return;
+          }
+          boton.disabled = true;
+          const { error } = await cliente().from("notas_m5").update({ puntos: valor, revisado: true }).eq("id", id);
+          boton.disabled = false;
+          if (error) {
+            msg.textContent = "No se pudo guardar: " + error.message;
+            msg.classList.add("error");
+            return;
+          }
+          msg.textContent = "Puntos guardados y nota marcada como revisada.";
+          msg.classList.remove("error");
+          msg.classList.add("ok");
+          cargarTodo();
+        });
+      });
+      cont.querySelectorAll("[data-revisado]").forEach((boton) => {
+        boton.addEventListener("click", async () => {
+          const id = boton.dataset.revisado;
+          const actual = boton.dataset.actual === "1";
+          const msg = cont.querySelector(`[data-msg="${id}"]`);
+          boton.disabled = true;
+          const { error } = await cliente().from("notas_m5").update({ revisado: !actual }).eq("id", id);
+          boton.disabled = false;
+          if (error) {
+            msg.textContent = "No se pudo cambiar: " + error.message;
+            msg.classList.add("error");
+            return;
+          }
+          msg.textContent = !actual ? "Nota marcada como revisada." : "Nota marcada como pendiente.";
+          msg.classList.remove("error");
+          msg.classList.add("ok");
+          cargarTodo();
+        });
+      });
+    }
+
+    function combinarTabla(puntajes, notas) {
+      const mapa = new Map();
+      for (const fila of puntajes) {
+        mapa.set(fila.player_name, { nombre: fila.player_name, misiones: Number(fila.puntos) || 0, nota: 0 });
+      }
+      for (const nota of notas) {
+        if (!nota.revisado) continue;
+        const actual = mapa.get(nota.player_name) || { nombre: nota.player_name, misiones: 0, nota: 0 };
+        actual.nota += Number(nota.puntos) || 0;
+        mapa.set(nota.player_name, actual);
+      }
+      return [...mapa.values()]
+        .map((fila) => ({ ...fila, total: fila.misiones + fila.nota }))
+        .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es-PE"));
+    }
+
+    function pintarTabla(puntajes, notas) {
+      const filas = combinarTabla(puntajes, notas);
+      const cont = document.querySelector("#tabla");
+      if (!filas.length) {
+        cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
+        return;
+      }
+      cont.innerHTML = `<table>
+        <thead><tr><th>#</th><th>Nombre</th><th class="num">Misiones</th><th class="num">Nota</th><th class="num">Total</th></tr></thead>
+        <tbody>${filas.map((fila, i) => `<tr>
+          <td>${i + 1}.º</td><td>${esc(fila.nombre)}</td>
+          <td class="num">${fila.misiones}</td><td class="num">${fila.nota}</td>
+          <td class="num"><strong>${fila.total}</strong></td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+    }
+
+    document.querySelector("#entrar").addEventListener("click", entrar);
+    document.querySelector("#clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+    function entrar() {
+      const valor = document.querySelector("#clave").value;
+      if (valor === CLAVE_DOCENTE) {
+        document.querySelector("#login").hidden = true;
+        document.querySelector("#contenido").hidden = false;
+        cargarTodo();
+      } else {
+        document.querySelector("#login-error").hidden = false;
+      }
+    }
+    document.querySelector("#recargar").addEventListener("click", cargarTodo);
+  </script>
+</body>
+</html>

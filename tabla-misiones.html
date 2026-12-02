@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e9">
+  <title>La Tilde — Tabla de puntos de misiones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="supabase-config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <style>
+    :root {
+      --paper: #fff9e9; --paper-deep: #f6e7c3; --white: #fffdf7; --ink: #1d1730;
+      --muted: #5a5470; --yellow: #ffd60a; --ok: #007a52; --ok-soft: #d2f5e3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 17px; line-height: 1.5; }
+    .wrap { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 2rem; margin: .2rem 0; letter-spacing: .02em; }
+    .kicker { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+    .card { background: var(--white); border: 2px solid var(--ink); border-radius: 1rem; padding: 1rem 1.2rem; box-shadow: 0 4px 0 rgba(29,23,48,.12); }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border: 2px solid var(--ink); border-radius: .8rem; overflow: hidden; }
+    th, td { padding: .6rem .8rem; border-bottom: 1px solid var(--paper-deep); text-align: left; }
+    th { background: var(--paper-deep); font-weight: 900; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    tr.primero td { background: var(--ok-soft); }
+    .mensaje { font-weight: 800; margin: .5rem 0; }
+    .vacio { color: var(--muted); font-weight: 700; }
+    .top-link { display: inline-block; margin-top: 1.2rem; font-weight: 900; color: var(--ink); }
+    button { font: inherit; font-weight: 900; padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: var(--ink); cursor: pointer; min-height: 3rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="kicker">La Tilde · Redacción escolar</p>
+    <h1>Tabla de puntos · Misiones</h1>
+    <p>Los puntos de las 5 misiones (M1–M5) más los puntos de la nota, una vez que las docentes la revisan. Esta tabla es solo de misiones: Arena tiene su propio ranking dentro del juego.</p>
+    <button id="recargar" type="button">Recargar tabla</button>
+    <p id="estado" class="mensaje" aria-live="polite"></p>
+    <div id="tabla"></div>
+    <a class="top-link" href="index.html">← Volver a La Tilde</a>
+  </main>
+
+  <script>
+    let sb = null;
+    function cliente() {
+      if (sb) return sb;
+      if (!window.supabase || !window.supabase.createClient) return null;
+      const cfg = window.LATILDE_SUPABASE;
+      if (!cfg || !cfg.url || !cfg.anonKey) return null;
+      sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+      return sb;
+    }
+    function esc(texto) {
+      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function decir(mensaje) {
+      document.querySelector("#estado").textContent = mensaje;
+    }
+
+    async function cargarTabla() {
+      const c = cliente();
+      if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión."); return; }
+      decir("Cargando…");
+      const [resPuntajes, resNotas] = await Promise.all([
+        c.from("puntajes_misiones").select("player_name, puntos"),
+        c.from("notas_m5").select("player_name, puntos, revisado")
+      ]);
+      if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message); return; }
+      if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message); return; }
+      const mapa = new Map();
+      for (const fila of (resPuntajes.data || [])) {
+        mapa.set(fila.player_name, { nombre: fila.player_name, misiones: Number(fila.puntos) || 0, nota: 0 });
+      }
+      for (const nota of (resNotas.data || [])) {
+        if (!nota.revisado) continue;
+        const actual = mapa.get(nota.player_name) || { nombre: nota.player_name, misiones: 0, nota: 0 };
+        actual.nota += Number(nota.puntos) || 0;
+        mapa.set(nota.player_name, actual);
+      }
+      const filas = [...mapa.values()]
+        .map((fila) => ({ ...fila, total: fila.misiones + fila.nota }))
+        .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es-PE"));
+      const cont = document.querySelector("#tabla");
+      if (!filas.length) {
+        cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
+        decir("");
+        return;
+      }
+      cont.innerHTML = `<table>
+        <thead><tr><th>#</th><th>Nombre</th><th class="num">Misiones</th><th class="num">Nota</th><th class="num">Total</th></tr></thead>
+        <tbody>${filas.map((fila, i) => `<tr class="${i === 0 ? "primero" : ""}">
+          <td>${i + 1}.º</td><td>${esc(fila.nombre)}</td>
+          <td class="num">${fila.misiones}</td><td class="num">${fila.nota}</td>
+          <td class="num"><strong>${fila.total}</strong></td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+      decir("");
+    }
+
+    document.querySelector("#recargar").addEventListener("click", cargarTabla);
+    cargarTabla();
+  </script>
+</body>
+</html>
