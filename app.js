@@ -1952,6 +1952,12 @@ function instalarAjustesEscritorio() {
         display: flex !important;
         flex-direction: column !important;
       }
+      .m5-card .m5-review-layout #m5-current-finding .m5-step-card {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
       .m5-card .m5-review-layout #m5-evidence-area {
         grid-area: evidence !important;
         display: flex !important;
@@ -2437,6 +2443,12 @@ function instalarAjustesEscritorio() {
       .m5-card .m5-review-layout #m5-current-finding:not([hidden]) {
         display: flex !important;
         flex-direction: column !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding .m5-step-card {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
       }
       .m5-card .m5-review-layout #m5-evidence-area {
         grid-area: evidence !important;
@@ -5600,7 +5612,7 @@ function markupChecklistM5() {
       <label><input type="checkbox" data-m5-check="${id}" ${state.m5Checks[id] ? "checked" : ""}>
       <span>${escaparHTML(texto)}</span></label>
     </li>`).join("")}</ul>
-    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo y estas dos marcas. Procura tener 2 agudas, 2 graves y 2 esdrújulas con tilde.</p>
+    <p class="m5-line-count">Para publicar necesitas: 25 palabras como mínimo y estas dos casillas marcadas. Procura tener 2 agudas con tilde, 2 graves con tilde y 2 esdrújulas.</p>
   </fieldset>`;
 }
 
@@ -5783,7 +5795,6 @@ async function revisarNotaM5() {
     state.m5TextoRevisado = firmaNotaM5();
   }
   state.m5HallazgoIndex = buscarHallazgoPendienteM5(0);
-  state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
   guardarBorradorM5();
   renderizarRevisionM5();
 }
@@ -5805,47 +5816,9 @@ function candidatoM5Actual(hallazgo = hallazgoM5Actual()) {
   return hallazgo?.candidatos[state.m5CandidatoIndex] || hallazgo?.candidatos[0] || null;
 }
 
-function aplicarCorreccionHallazgoM5(hallazgo, candidata) {
-  const claveCampo = hallazgo.campo === "titulo" ? "m5Titulo" : "m5Cuerpo";
-  const original = state[claveCampo];
-  const baseHallazgo = sinTildes(hallazgo.texto).toLocaleLowerCase("es-PE");
-  let ocurrencia = 0;
-  let reemplazado = false;
-  const texto = original.replace(/\p{L}+/gu, (palabra) => {
-    const coincide = sinTildes(palabra).toLocaleLowerCase("es-PE") === baseHallazgo;
-    if (!coincide) return palabra;
-    const coincideHallazgo = ocurrencia === hallazgo.ocurrencia;
-    ocurrencia += 1;
-    if (!coincideHallazgo) return palabra;
-    const inicial = [...palabra][0];
-    const forma = [...candidata.palabra];
-    if (inicial === inicial.toLocaleUpperCase("es-PE")) {
-      forma[0] = forma[0].toLocaleUpperCase("es-PE");
-    }
-    reemplazado = true;
-    return forma.join("");
-  });
-  if (!reemplazado) {
-    throw new Error(`No se encontró la aparición ${hallazgo.ocurrencia + 1} de «${hallazgo.texto}» en el borrador.`);
-  }
-  state[claveCampo] = texto;
-  state.m5TextoRevisado = firmaNotaM5();
-  guardarBorradorM5();
-  return texto;
-}
-
-function terminoPalabraM5(palabra) {
-  const letra = sinTildes(palabra.palabra.slice(-1)).toLocaleLowerCase("es-PE");
-  if ("aeiou".includes(letra)) return "vocal";
-  if (letra === "n") return "n";
-  if (letra === "s") return "s";
-  return "otra consonante";
-}
-
 function avanzarHallazgoM5() {
   const siguiente = buscarHallazgoPendienteM5(state.m5HallazgoIndex + 1);
   state.m5HallazgoIndex = siguiente;
-  state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
   state.m5CandidatoIndex = 0;
   state.m5Tonica = null;
   state.m5Terminacion = "";
@@ -5856,65 +5829,12 @@ function avanzarHallazgoM5() {
   renderizarRevisionM5();
 }
 
-function seleccionarSignificadoM5(indice) {
-  state.m5CandidatoIndex = indice;
-  state.m5Paso = "tonica";
-  state.m5Tonica = null;
-  renderizarRevisionM5();
-}
-
-function responderTonicaM5(indice) {
-  const candidata = candidatoM5Actual();
-  if (indice === candidata.tonica) {
-    state.m5Tonica = indice;
-    state.m5Paso = "terminacion";
-    // Antes aquí se nombraba la clase, y eso adelantaba la decisión
-    // de tilde (p. ej., esdrújula = siempre lleva tilde). Ahora solo
-    // se confirma la sílaba que ya acertó.
-    // Sin tilde: con tilde le adelantaba al estudiante que la palabra
-    // lleva tilde, que es la decisión del paso 3, no la de este paso.
-    state.m5Feedback = `¡Eso es! La fuerza cae en «${sinTildes(candidata.silabas[indice])}». Ahora mira su última letra.`;
-  } else {
-    establecerError(candidata);
-    state.m5Feedback = "Casi. Pronuncia la palabra despacio y compara qué sílaba suena con más fuerza; vuelve a intentarlo.";
-  }
-  renderizarRevisionM5();
-}
-
-function responderTerminacionM5(respuesta) {
-  const candidata = candidatoM5Actual();
-  if (respuesta === terminoPalabraM5(candidata)) {
-    state.m5Terminacion = respuesta;
-    state.m5Paso = "tilde";
-    // Antes aquí se añadía explicarReglaNotaM5(), que decía la clase y
-    // si lleva tilde, entregando el paso 3 antes de decidirlo. Ahora
-    // solo se confirma la terminación que ya acertó.
-    state.m5Feedback = `Correcto: termina en ${respuesta}. Ahora, con esa sílaba y esa terminación, ¿lleva tilde?`;
-  } else {
-    establecerError(candidata);
-    state.m5Feedback = "Mira la última letra de la palabra, no la última sílaba. Identifica si termina en vocal, n, s u otra consonante.";
-  }
-  renderizarRevisionM5();
-}
-
-function responderTildeM5(respuesta) {
-  const candidata = candidatoM5Actual();
-  if (respuesta === candidata.lleva_tilde) {
-    const hallazgo = hallazgoM5Actual();
-    aplicarCorreccionHallazgoM5(hallazgo, candidata);
-    hallazgo.estado = "resuelto";
-    state.m5Tilde = respuesta;
-    const sumoPuntos = otorgarPuntosUnaVez(
-      `m5:${hallazgo.campo}:${hallazgo.texto.toLocaleLowerCase("es-PE")}:${hallazgo.ocurrencia}`,
-      10
-    );
-    state.m5Feedback = `¡Bien revisado! «${candidata.palabra}»: ${explicarReglaNotaM5(candidata)}${sumoPuntos ? " +10 puntos." : ""}`;
-    avanzarHallazgoM5();
-  } else {
-    establecerError(candidata);
-    state.m5Feedback = "Vuelve a mirar dónde cae la fuerza y cómo termina la palabra antes de decidir.";
-    renderizarRevisionM5();
-  }
+function marcarHallazgoRevisadoM5() {
+  const hallazgo = hallazgoM5Actual();
+  if (!hallazgo) return;
+  hallazgo.estado = "resuelto";
+  state.m5Feedback = "Revisada. Si la corregiste en tu nota, el cambio ya quedó guardado.";
+  avanzarHallazgoM5();
 }
 
 function ignorarHallazgoM5() {
@@ -5926,34 +5846,19 @@ function ignorarHallazgoM5() {
   avanzarHallazgoM5();
 }
 
-function mapaPreguntaTonicaM5(candidata) {
-  return `<div class="m5-step-options" role="group" aria-label="Elige la sílaba tónica">
-    ${candidata.silabas.map((silaba, indice) => `<button class="button button-primary" type="button" data-m5-tonic="${indice}">${escaparHTML(sinTildes(silaba))}</button>`).join("")}
-  </div>`;
-}
-
+// Sin separación en sílabas: la IA partía mal las palabras (p. ej.,
+// "aleatoria" en "ri-a" en vez de "ria") y el ejercicio guiado se
+// apoyaba en esa separación. Ahora solo se pide revisar la palabra.
 function markupPasoHallazgoM5(hallazgo) {
   const candidata = candidatoM5Actual(hallazgo);
   if (!candidata) return "";
-  if (state.m5Paso === "significado" && hallazgo.tipo === "ambiguo") {
-    return `<section class="m5-step-card"><h3>¿Qué quisiste decir con «${escaparHTML(hallazgo.texto)}»?</h3>
-      <div class="m5-step-options" role="group" aria-label="Elige el sentido de la palabra">
-        ${hallazgo.candidatos.map((opcion, indice) => `<button class="button button-primary" type="button" data-m5-meaning="${indice}">
-          ${escaparHTML(opcion.palabra)}${opcion.sentido ? ` · ${escaparHTML(opcion.sentido)}` : ` · ${claseBonita(opcion.clase)}`}
-        </button>`).join("")}
-      </div></section>`;
-  }
-  if (state.m5Paso === "tonica") {
-    return `<section class="m5-step-card"><h3>1. Toca la sílaba que suena con más fuerza</h3>${mapaPreguntaTonicaM5(candidata)}</section>`;
-  }
-  if (state.m5Paso === "terminacion") {
-    return `<section class="m5-step-card"><h3>2. ¿Cómo termina «${escaparHTML(candidata.palabra)}»?</h3>
-      <div class="m5-step-options">${["vocal", "n", "s", "otra consonante"].map((opcion) => `<button class="button button-primary" type="button" data-m5-ending="${opcion}">${claseBonita(opcion)}</button>`).join("")}</div></section>`;
-  }
-  return `<section class="m5-step-card"><h3>3. Con esa sílaba y terminación, ¿lleva tilde?</h3>
+  const tipo = hallazgo.tipo === "ambiguo" ? "puede escribirse de varias formas"
+    : hallazgo.tipo === "tilde-faltante" ? "posible tilde faltante"
+    : "posible tilde de más";
+  return `<section class="m5-step-card"><h3>Revisa esta posible palabra incorrecta o mal escrita</h3>
+    <p>«${escaparHTML(hallazgo.texto)}» · ${tipo}. Léela en tu nota: si está mal escrita o le falta o le sobra una tilde, corrígela ahí mismo. Cuando esté bien, pulsa "Ya la revisé".</p>
     <div class="m5-step-options">
-      <button class="button button-primary" type="button" data-m5-tilde="true">Sí lleva tilde</button>
-      <button class="button button-primary" type="button" data-m5-tilde="false">No lleva tilde</button>
+      <button class="button button-primary" type="button" id="m5-reviewed">Ya la revisé</button>
     </div></section>`;
 }
 
@@ -5980,22 +5885,6 @@ function coincidenciasExactasNotaM5() {
     );
     return candidata ? [{ ...token, candidata }] : [];
   });
-}
-
-function explicarReglaNotaM5(candidata) {
-  if (candidata.clase === "esdrújula" || candidata.clase === "sobreesdrújula") {
-    return `Es ${candidata.clase}; siempre lleva tilde.`;
-  }
-  const termina = terminoPalabraM5(candidata);
-  const terminaEnGrupo = ["vocal", "n", "s"].includes(termina);
-  if (candidata.clase === "aguda") {
-    return terminaEnGrupo
-      ? `Es aguda y termina en ${termina}; lleva tilde.`
-      : "Es aguda y termina en otra consonante; no lleva tilde.";
-  }
-  return terminaEnGrupo
-    ? `Es grave y termina en ${termina}; no lleva tilde.`
-    : "Es grave y termina en otra consonante; lleva tilde.";
 }
 
 function markupEvidenciaM5() {
@@ -6121,19 +6010,16 @@ function renderizarRevisionM5() {
   enlazarChecklistM5();
   actualizarContadoresM5();
   stage.querySelector("#m5-ignore")?.addEventListener("click", ignorarHallazgoM5);
+  stage.querySelector("#m5-reviewed")?.addEventListener("click", marcarHallazgoRevisadoM5);
   stage.querySelectorAll("[data-m5-finding]").forEach((boton) => {
     boton.addEventListener("click", () => {
       state.m5HallazgoIndex = Number(boton.dataset.m5Finding);
-      state.m5Paso = hallazgoM5Actual()?.tipo === "ambiguo" ? "significado" : "tonica";
       state.m5CandidatoIndex = 0;
       state.m5Feedback = "";
       renderizarRevisionM5();
     });
   });
-  stage.querySelectorAll("[data-m5-meaning]").forEach((boton) => boton.addEventListener("click", () => seleccionarSignificadoM5(Number(boton.dataset.m5Meaning))));
-  stage.querySelectorAll("[data-m5-tonic]").forEach((boton) => boton.addEventListener("click", () => responderTonicaM5(Number(boton.dataset.m5Tonic))));
-  stage.querySelectorAll("[data-m5-ending]").forEach((boton) => boton.addEventListener("click", () => responderTerminacionM5(boton.dataset.m5Ending)));
-  stage.querySelectorAll("[data-m5-tilde]").forEach((boton) => boton.addEventListener("click", () => responderTildeM5(boton.dataset.m5Tilde === "true")));
+
   actualizarCabecera();
   actualizarBarraParaMision();
   terminarRender(`mision5:review:${state.m5HallazgoIndex}:${state.m5Paso}`);
