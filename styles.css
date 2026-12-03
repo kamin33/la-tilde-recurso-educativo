@@ -1506,7 +1506,11 @@ body.reduce-motion *::after {
   display: flex; gap: 0.6rem; justify-content: center;
   margin: 0.5rem 0 0.2rem; flex-wrap: wrap;
 }
-.arena-join input { width: 11rem; text-transform: uppercase; text-align: center; letter-spacing: 0.2em; }
+/* El estilo angosto/en mayúsculas es solo para el código de sala (4 letras).
+   El campo de nombre, al editarlo en línea, usa su estilo normal de ancho
+   completo para que el ejemplo "Ej.: Valeria Rodriguez" se vea entero. */
+.arena-join #arena-codigo { width: 11rem; text-transform: uppercase; text-align: center; letter-spacing: 0.2em; }
+.arena-join .arena-field { flex: 1 1 100%; }
 .arena-error {
   color: #d92d2d; font-weight: 800; text-align: center; margin: 0.6rem 0 0;
 }
