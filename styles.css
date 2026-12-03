@@ -1396,3 +1396,2747 @@ body.reduce-motion *::after {
   animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
 }
+
+
+/* ==========================================================================
+   ARENA — antes en arena.css (se cargaba despues de styles.css)
+   ========================================================================== */
+/* La Tilde · Arena multijugador — estilos del overlay.
+   Paleta de La Tilde (v3): papel #fff9e9, tinta #1d1730, amarillo #ffd60a,
+   coral #ff5d5d, turquesa #00b3a6, violeta #6a4dff, verde #007a52. */
+#arena-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 1.2rem 1rem 2rem;
+  background: rgba(29, 23, 48, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#arena-root[hidden] { display: none; }
+.arena-card {
+  width: min(100%, 46rem);
+  margin: auto 0;
+  background: var(--paper, #fff9e9);
+  color: var(--ink, #1d1730);
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 1.2rem;
+  box-shadow: 0 18px 48px rgba(29, 23, 48, 0.35);
+  padding: 1.1rem 1.3rem 1.3rem;
+  font-family: "Nunito", system-ui, sans-serif;
+}
+.arena-top { position: relative; text-align: center; }
+.arena-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink, #1d1730);
+  font: 800 1rem "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+  padding: 0.3rem 0.5rem;
+  border-radius: 999px;
+}
+.arena-back:hover { background: rgba(29, 23, 48, 0.08); }
+.arena-kicker {
+  font: 800 0.95rem "Nunito", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--violet, #6a4dff);
+}
+.arena-title {
+  font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  line-height: 1.1;
+  margin: 0.3rem 0 0.2rem;
+  color: var(--ink, #1d1730);
+}
+.arena-sub { margin: 0.2rem 0 0; font-size: 1.05rem; color: #5a5470; }
+.arena-body { margin-top: 0.9rem; }
+.arena-hola { text-align: center; font-size: 1.05rem; }
+.arena-link {
+  border: none; background: transparent; cursor: pointer;
+  color: var(--violet, #6a4dff); font: 800 1rem "Nunito", system-ui, sans-serif;
+  text-decoration: underline;
+}
+.arena-field { display: block; margin: 0.4rem 0 0.9rem; }
+.arena-field > span { display: block; font-weight: 800; margin-bottom: 0.3rem; }
+.arena-field input, .arena-join input {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 0.8rem;
+  background: #fffdf7;
+  color: var(--ink, #1d1730);
+  font: 800 1.1rem "Nunito", system-ui, sans-serif;
+  padding: 0.5rem 0.9rem;
+  box-sizing: border-box;
+}
+.arena-actions {
+  display: flex; flex-wrap: wrap; gap: 0.6rem;
+  justify-content: center; margin: 0.9rem 0 0.4rem;
+}
+.arena-btn {
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: var(--ink, #1d1730);
+  font: 800 1.05rem "Nunito", system-ui, sans-serif;
+  min-height: 3.25rem;
+  padding: 0.55rem 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(29, 23, 48, 0.12);
+}
+.arena-btn:hover { transform: translateY(-1px); }
+.arena-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.arena-btn-primary { background: var(--yellow, #ffd60a); }
+.arena-join {
+  display: flex; gap: 0.6rem; justify-content: center;
+  margin: 0.5rem 0 0.2rem; flex-wrap: wrap;
+}
+.arena-join input { width: 11rem; text-transform: uppercase; text-align: center; letter-spacing: 0.2em; }
+.arena-error {
+  color: #d92d2d; font-weight: 800; text-align: center; margin: 0.6rem 0 0;
+}
+.arena-note { text-align: center; color: #5a5470; font-size: 0.98rem; margin: 0.7rem 0 0; }
+.arena-score { text-align: center; font-size: 1.15rem; margin-bottom: 0.6rem; }
+.arena-big-score {
+  text-align: center;
+  font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  color: var(--ink, #1d1730);
+  margin: 0.4rem 0;
+}
+.arena-timer {
+  position: relative;
+  height: 1.4rem;
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fffdf7;
+  margin-bottom: 0.8rem;
+}
+.arena-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--turquoise, #00b3a6);
+  transition: width 0.1s linear;
+}
+.arena-timer span {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: 800 0.95rem "Nunito", system-ui, sans-serif;
+  color: var(--ink, #1d1730);
+}
+.arena-word {
+  text-align: center;
+  font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1.1;
+  background: var(--yellow, #ffd60a);
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 1rem;
+  padding: 0.9rem 0.6rem;
+  margin: 0.2rem 0 0.6rem;
+  overflow-wrap: break-word;
+}
+.arena-ask { text-align: center; font-weight: 800; font-size: 1.15rem; margin: 0 0 0.6rem; }
+.arena-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.arena-opt {
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 0.9rem;
+  background: var(--turquoise, #00b3a6);
+  color: var(--ink, #1d1730);
+  font: 800 1.15rem "Nunito", system-ui, sans-serif;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(29, 23, 48, 0.12);
+}
+.arena-opt:hover { transform: translateY(-1px); }
+.arena-opt:disabled { cursor: default; transform: none; }
+.arena-opt-correcta { background: var(--ok, #007a52) !important; color: #fffdf7 !important; }
+.arena-opt-error { background: var(--coral, #ff5d5d) !important; color: #fffdf7 !important; }
+.arena-feedback { min-height: 3.4rem; margin-top: 0.7rem; text-align: center; }
+.arena-fb {
+  display: inline-block;
+  font-weight: 800; font-size: 1.1rem;
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+}
+.arena-fb-ok { background: #d2f5e3; }
+.arena-fb-no { background: #ffe0de; }
+.arena-fb-word { margin-top: 0.45rem; font-size: 1.1rem; }
+.arena-sil { display: inline-block; padding: 0.1rem 0.35rem; border-radius: 0.5rem; }
+.arena-sil-tonica { background: var(--yellow, #ffd60a); border: 2px solid var(--ink, #1d1730); }
+.arena-fb-clase { font-weight: 800; color: var(--violet, #6a4dff); }
+.arena-versus-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem; align-items: stretch;
+  margin-bottom: 0.7rem;
+}
+.arena-vs-cell {
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 0.9rem;
+  background: #fffdf7;
+  padding: 0.45rem 0.7rem;
+  text-align: center;
+  display: flex; flex-direction: column; gap: 0.1rem;
+}
+.arena-vs-cell span { font-size: 0.95rem; font-weight: 800; overflow-wrap: break-word; }
+.arena-vs-cell strong { font-size: 1.5rem; line-height: 1; }
+.arena-vs-cell small { color: #5a5470; font-weight: 800; }
+.arena-vs-you { background: var(--yellow, #ffd60a); }
+.arena-vs-mid {
+  align-self: center;
+  font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif;
+  font-size: 1.2rem;
+  color: var(--violet, #6a4dff);
+}
+.arena-code {
+  text-align: center;
+  font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  letter-spacing: 0.35em;
+  background: var(--yellow, #ffd60a);
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+  margin: 0.3rem auto 0.2rem;
+  width: fit-content;
+}
+.arena-players {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem; align-items: center;
+  margin: 0.8rem 0 0.4rem;
+}
+.arena-player {
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 0.9rem;
+  background: #fffdf7;
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.arena-player-tag { font-size: 0.9rem; font-weight: 800; color: var(--violet, #6a4dff); text-transform: uppercase; letter-spacing: 0.08em; }
+.arena-player strong { font-size: 1.2rem; overflow-wrap: break-word; }
+.arena-wait { color: #5a5470; }
+.arena-board { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; max-height: 23rem; overflow-y: auto; }
+.arena-board-row {
+  display: flex; align-items: baseline; gap: 0.7rem;
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 0.8rem;
+  background: #fffdf7;
+  padding: 0.5rem 0.8rem;
+}
+.arena-board-yo { background: var(--yellow, #ffd60a); }
+.arena-board-pos { font-family: "Bowlby One SC", "Nunito", system-ui, sans-serif; font-size: 1.2rem; min-width: 1.6rem; }
+.arena-board-name { font-weight: 800; font-size: 1.1rem; flex: 1; overflow-wrap: break-word; }
+.arena-board-pts { font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
+.arena-board-sub { color: #5a5470; font-weight: 800; font-size: 0.95rem; white-space: nowrap; }
+/* Botón Arena en la cabecera de la app. */
+#arena-open {
+  border: 2px solid var(--ink, #1d1730);
+  border-radius: 999px;
+  background: var(--yellow, #ffd60a);
+  color: var(--ink, #1d1730);
+  font: 800 1rem "Nunito", system-ui, sans-serif;
+  min-height: 2.6rem;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#arena-open:hover { transform: translateY(-1px); }
+@media (max-width: 700px) {
+  #arena-open { min-height: 3rem; font-size: 1.05rem; padding: 0.5rem 1.25rem; }
+  /* En móvil el botón volver es solo la flecha: "Volver" tapaba el título. */
+  .arena-back span { display: none; }
+  /* El campo del código ocupa todo el ancho: "CÓDIGO DE SALA" no cabía en 11rem. */
+  .arena-join { flex-direction: column; align-items: stretch; }
+  .arena-join input { width: 100%; }
+  .arena-options { grid-template-columns: 1fr; }
+  .arena-versus-bar, .arena-players { grid-template-columns: 1fr; }
+  .arena-vs-mid { text-align: center; }
+  .arena-board-sub { display: none; }
+}
+/* Lista de jugadores de la sala grupal. */
+.arena-players-list { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .45rem; max-height: 16rem; overflow-y: auto; }
+.arena-players-list li { background: var(--paper, #fff9e9); border: 2px solid var(--ink, #1d1730); border-radius: .7rem; padding: .55rem .8rem; font-weight: 800; overflow-wrap: break-word; }
+
+
+/* ==========================================================================
+   ENLACE TABLA DE PUNTOS — antes en el <style> de index.html
+   ========================================================================== */
+    /* Enlace a la tabla pública de misiones (solo M1-M5; Arena va aparte). */
+    .tabla-puntos-link { display: inline-block; margin-left: .4rem; border: 2px solid var(--ink, #1d1730); border-radius: 999px; background: var(--white, #fffdf7); color: var(--ink, #1d1730); font: 800 1rem "Nunito", system-ui, sans-serif; text-decoration: none; padding: .5rem 1rem; min-height: 2.6rem; }
+    .tabla-puntos-link:hover { transform: translateY(-1px); }
+    @media (max-width: 700px) { .tabla-puntos-link { font-size: .9rem; padding: .4rem .7rem; } }
+
+
+/* ==========================================================================
+   AJUSTES DE ESCRITORIO (pantallas >= 880px) — antes inyectado por
+   instalarAjustesEscritorio() en app.js. CSS estatico, movido tal cual.
+   ========================================================================== */
+    @media (min-width: 880px) {
+      .page-shell.is-cover .page-footer { display: flex; }
+      /* La barra superior ya no se oculta en el informe: al pulsar una
+         respuesta de la mini práctica el usuario veía desaparecer la
+         barra (y con ella el menú, el puntaje y la racha). El informe
+         muestra la misma cabecera que el resto de páginas. */
+      .welcome-card[data-screen="selected-profile"] {
+        margin: 0 auto;
+        padding: .45rem .75rem;
+      }
+      .welcome-card[data-screen="selected-profile"] h1 {
+        font-size: clamp(1.45rem, 3vw, 2rem);
+      }
+      .welcome-card[data-screen="selected-profile"] .welcome-caption {
+        margin: .3rem 0;
+        font-size: .85rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .press-pass-preview {
+        min-height: 2.35rem;
+        margin: .25rem auto .05rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .3rem;
+        margin-top: .35rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button {
+        min-width: 0;
+        min-height: 2.25rem;
+        padding: .25rem .4rem;
+        font-size: .8rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+        width: min(100%, 22rem);
+        min-height: 2.75rem;
+        margin: .35rem auto 0;
+        font-size: 1rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin {
+        margin: .25rem auto 0;
+        text-align: left;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+        width: fit-content;
+        margin: 0 auto;
+        font-size: .82rem;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin .profile-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .welcome-card[data-screen="selected-profile"] .privacy-note {
+        margin-top: .2rem;
+      }
+      .page-shell.is-cover .page-footer {
+        gap: .2rem .5rem;
+        padding: .28rem .25rem;
+        font-size: .65rem;
+      }
+      .mission-end[data-screen="report"] {
+        margin: .1rem auto;
+        padding: .3rem .8rem;
+      }
+      /* Pantallas cortas en escritorio: en M3, M4 y la revisión de M5
+         el contenido ocupaba solo la mitad de la altura y quedaba una
+         gran zona vacía debajo. Más aire interno y cajas de palabra
+         más grandes, sin tocar la estructura ni el ajuste sin scroll. */
+      .mission-card {
+        padding: 1.15rem 1.35rem;
+      }
+      .m3-card, .m4-card, .m5-card {
+        gap: .8rem;
+      }
+      .m3-word strong {
+        font-size: clamp(2rem, 4.5vw, 2.9rem);
+      }
+      .m4-selected-word {
+        font-size: 1.9rem;
+      }
+      .mission-end[data-screen="report"] h1 {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        line-height: 1.05;
+      }
+      .mission-end[data-screen="report"] > p {
+        margin: .25rem 0;
+      }
+      .mission-end[data-screen="report"] .reaction {
+        grid-template-columns: 2.7rem minmax(0, 1fr);
+        gap: .4rem;
+        margin-bottom: .25rem;
+      }
+      .mission-end[data-screen="report"] .reaction-art {
+        width: 2.7rem;
+        height: 2.7rem;
+      }
+      .mission-end[data-screen="report"] .reaction-art svg {
+        width: 2.1rem;
+        height: 2.1rem;
+      }
+      .mission-end[data-screen="report"] .speech {
+        margin-bottom: .15rem;
+        padding: .3rem .5rem;
+      }
+      .mission-end[data-screen="report"] .end-score {
+        margin: .2rem 0;
+        padding: .3rem .55rem;
+      }
+      .mission-end[data-screen="report"] h2 {
+        margin: .35rem 0 .2rem;
+      }
+      .mission-end[data-screen="report"] .report-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .25rem;
+        margin: .2rem 0;
+      }
+      .mission-end[data-screen="report"] .report-list li {
+        min-width: 0;
+        padding: .2rem .4rem;
+      }
+      .mission-end[data-screen="report"] .history-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .2rem;
+        margin: .2rem 0;
+      }
+      .mission-end[data-screen="report"] .history-item {
+        padding: .3rem .4rem;
+        font-size: .75rem;
+        line-height: 1.15;
+      }
+      .mission-end[data-screen="report"] .history-item small {
+        font-size: .68rem;
+      }
+      .mission-end[data-screen="report"] .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .35rem;
+        margin: .35rem 0 0;
+      }
+      .mission-end[data-screen="report"] .profile-actions .button {
+        min-width: 0;
+        min-height: 2.4rem;
+        padding: .35rem .45rem;
+        font-size: .8rem;
+      }
+    }
+    .m3-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .55rem;
+      width: 100%;
+      max-width: 62rem;
+      margin: .15rem auto .7rem;
+      padding: .8rem;
+    }
+    .mission-heading { scroll-margin-top: 90px; }
+    .m3-card .mission-heading { margin-bottom: .1rem; }
+    .m3-word {
+      display: grid;
+      gap: .4rem;
+      justify-items: center;
+      padding: .55rem;
+      border: 2px dashed var(--ink);
+      border-radius: .9rem;
+      background: var(--yellow);
+    }
+    .m3-word strong {
+      font-size: clamp(1.7rem, 8vw, 2.5rem);
+      line-height: 1.05;
+    }
+    .m3-step {
+      margin: 0;
+      padding: .45rem .6rem;
+      border: 2px solid var(--ink);
+      border-radius: .7rem;
+      background: var(--hint-soft);
+      font-weight: 900;
+    }
+    .m3-steps-done {
+      margin: 0;
+      padding: .5rem .65rem;
+      border: 2px solid var(--ink);
+      border-radius: .7rem;
+      background: var(--white);
+      font-size: .95rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .m3-steps-done .m3-steps-done-check {
+      color: var(--ok);
+      font-size: 1.05rem;
+    }
+    .m3-choices, .m3-syllables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+      gap: .45rem;
+      /* Estilo 11 (segunda revisión): los botones quedaban pegados a la
+         derecha de su fila en vez de centrados bajo el encabezado. */
+      justify-content: center;
+    }
+    .m3-choices .button, .m3-syllables .button {
+      min-width: 0;
+      min-height: 2.8rem;
+      padding: .45rem;
+      /* Opciones = turquesa (sistema de color): el botón principal
+         oscuro es solo para navegación; sin esto las opciones de M3
+         (sílabas, terminación, clase, tilde) salían oscuras. */
+      background: var(--turquoise);
+      color: var(--ink);
+    }
+    .m3-choices .button[aria-pressed="true"], .m3-card .button[aria-pressed="true"] {
+      background: var(--yellow);
+      color: var(--ink);
+      /* El botón principal ya es amarillo: sin borde, lo pulsado no
+         se distinguía de lo no pulsado. */
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .m3-count {
+      padding: .55rem;
+      border: 2px solid var(--ink);
+      border-radius: .75rem;
+      background: var(--white);
+      font-weight: 900;
+      text-align: center;
+    }
+    .m3-result {
+      padding: .7rem;
+      border: 3px solid currentColor;
+      border-radius: .9rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .m3-result.is-yes, .m3-result.is-no { background: var(--answer-soft); color: var(--ink); }
+    /* La explicación del resultado (explicaTilde) salía como texto
+       plano fuera de todo cuadro: ahora es un cuadro "Por qué"
+       dentro de la tarjeta, con el color del resultado. */
+    .m3-result-why {
+      display: grid;
+      gap: .1rem;
+      margin-top: .5rem;
+      padding: .6rem .75rem;
+      border: 2px solid var(--ink);
+      border-left-width: .45rem;
+      border-radius: .7rem;
+      background: var(--white);
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .m3-result-why.is-yes, .m3-result-why.is-no { border-left-color: var(--yellow); }
+    .m3-result-why strong {
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .m3-result-why.is-yes strong, .m3-result-why.is-no strong { color: var(--ink); }
+    .m3-builder { display: grid; gap: .6rem; }
+    .m3-slot-group { margin: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; }
+    /* Estilo 6 (segunda revisión): la leyenda quedaba cortada por el
+       borde del grupo; el fondo blanco la deja leer entera. */
+    .m3-slot-group legend { padding: 0 .5rem; background: var(--white); font-weight: 900; }
+    .m3-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .3rem; }
+    .m3-slot {
+      /* Estilo 6: altura mínima uniforme para que las casillas del
+         diagrama no queden desiguales según el largo del texto. */
+      min-height: 4.5rem;
+      padding: .35rem;
+      border: 2px dashed var(--ink);
+      border-radius: .6rem;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      font-size: .78rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+    .m3-slot.is-filled { border-style: solid; background: var(--paper-deep); }
+    .m3-slot:focus-visible, .m3-card-token:focus-visible { outline: 3px solid #3d2b9e; outline-offset: 2px; }
+    .m3-card-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .35rem; }
+    .m3-card-token { min-height: 2.45rem; padding: .35rem; border: var(--line); border-radius: .6rem; box-shadow: var(--shadow-sm); font-size: .78rem; line-height: 1.15; background: var(--turquoise); /* Estilo 6: evita la "s" huérfana en la tarjeta de grave. */ hyphens: auto; }
+    .m3-card-token.is-placed { opacity: .48; }
+    .m3-checklist { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    .m3-checklist li { padding: .25rem .4rem; border-radius: .5rem; background: var(--paper-deep); font-weight: 800; }
+    .m3-checklist li[aria-checked="true"] { background: var(--ok-soft); color: #0a5c36; }
+    .m3-textarea { width: 100%; min-height: 9rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
+    .mission-card.m3-writing-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .45rem; margin-bottom: 0; padding: .7rem .7rem .3rem; }
+    .m3-writing-card > * { grid-column: 1 / -1; min-width: 0; }
+    .m3-writing-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; min-width: 0; }
+    .m3-writing-editor, .m3-writing-support { display: grid; align-content: start; gap: .45rem; min-width: 0; }
+    .m3-writing-support { padding: .7rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+    .m3-writing-support .helper-note { grid-column: auto; margin: 0; text-align: left; }
+    .m3-writing-support .m3-checklist { grid-column: auto; }
+    .m3-writing-editor .helper-note, .m3-writing-editor .attempt-note { grid-column: auto; margin: 0; text-align: left; }
+    .m3-writing-editor .m3-textarea { min-height: 11rem; }
+    .m3-card .mission-heading .m3-phase-label {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      overflow-wrap: normal;
+      word-break: normal;
+      text-wrap: pretty;
+    }
+    .m3-card .mission-heading .m3-phase-label::before { content: none; }
+    .m3-test-layout { display: grid; gap: .6rem; }
+    .m3-method-panel { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+    .m3-method-panel p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .m3-class-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .m3-class-grid .button { min-width: 0; padding: .4rem; font-size: .86rem; background: var(--turquoise); color: var(--ink); }
+    @media (min-width: 700px) {
+      .m3-card { padding: .85rem 1rem; }
+      .m3-builder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+      .m3-builder > .m3-step, .m3-builder > .m3-slots-area { grid-column: 1 / -1; }
+      .m3-builder > .m3-card-pool { grid-column: 1; grid-row: 3; }
+      .m3-builder > .m3-slots-area { grid-column: 2; grid-row: 3; }
+      .m3-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m3-test-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; }
+      .m3-test-layout > .m3-step { grid-column: 1 / -1; }
+      .m3-test-layout .choice-group { grid-column: auto; }
+      .m3-writing-layout { grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .85fr); align-items: stretch; gap: 1rem; }
+      .m3-writing-editor .m3-textarea { height: clamp(8.5rem, 20dvh, 12rem); min-height: 8.5rem; }
+      .m3-writing-support { gap: .35rem; padding: .55rem; }
+      .m3-writing-support .helper-note { font-size: .78rem; line-height: 1.2; }
+      .m3-writing-support .m3-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+      .m3-writing-support .m3-checklist li { padding: .25rem .35rem; font-size: .75rem; line-height: 1.15; }
+    }
+      .mission-card.m4-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .4rem; width: 100%; max-width: 70rem; margin: .1rem auto 0; padding: .5rem .7rem .2rem; }
+      .m4-card .mission-heading { gap: .4rem; }
+      .m4-card .mission-heading h1 { font-size: clamp(1.4rem, 2.8vw, 2rem); }
+      .m4-card .mission-heading h1, .m4-card .mission-heading .kicker { margin-block: .05rem; }
+      .m4-card .mission-heading .kicker { font-size: .68rem; }
+      .m4-card .mission-heading .m4-phase-label { font-size: .85rem; line-height: 1.2; white-space: normal; }
+      .m4-card > * { min-width: 0; grid-column: 1 / -1; }
+      .m4-card .mission-heading .m4-phase-label { display: block; width: fit-content; max-width: 100%; overflow-wrap: normal; word-break: normal; }
+      .m4-card .mission-heading .m4-phase-label::before { content: none; }
+      .m4-card .mission-heading .m4-phase-label { margin-top: 0; padding: .08rem .35rem; }
+      .m4-intro { margin: 0; color: var(--muted); font-weight: 800; }
+      .m4-layout { display: grid; gap: .45rem; min-width: 0; }
+      .m4-panel { min-width: 0; padding: .6rem; border: 2px solid var(--ink); border-radius: .85rem; background: var(--white); }
+      .m4-panel h2 { margin: 0 0 .4rem; font-size: 1.15rem; line-height: 1.15; }
+      .m4-prompt { margin: 0 0 .6rem; padding: .65rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--yellow); font-size: 1.15rem; font-weight: 900; line-height: 1.4; }
+      .m4-gap { display: inline-block; min-width: 4.2rem; border-bottom: 3px solid currentColor; text-align: center; }
+      .m4-options, .m4-rule-options, .m4-tilde-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+      .m4-options .button, .m4-rule-options .button, .m4-tilde-options .button { min-width: 0; min-height: 2.8rem; padding: .4rem; font-size: .92rem; overflow-wrap: anywhere; background: var(--turquoise); color: var(--ink); }
+      /* P5: la forma errónea ya probada en M4-A queda marcada en rojo
+         (como las opciones erróneas de M2), no se borra sin más. */
+      .m4-options .button[data-state="wrong"] { border-color: var(--bad); background: var(--bad-soft); color: #8f1d1d; }
+      .m4-tilde-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m4-hint-note { margin: .45rem 0 0; padding: .5rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 800; }
+      .m4-form-analysis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .65rem; }
+      .m4-form-analysis article { min-width: 0; padding: .45rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); text-align: center; }
+      .m4-form-analysis strong { display: block; font-size: 1.1rem; }
+      .m4-form-analysis small { display: block; margin-top: .25rem; color: var(--muted); font-weight: 900; }
+      .m4-form-analysis .syllable-map { justify-content: center; gap: .15rem; margin-top: .3rem; }
+      .m4-form-analysis .syllable-chip { min-width: 0; padding: .1rem .25rem; font-size: .78rem; }
+      .m4-form-analysis .syllable-chip small { display: none; }
+      .m4-news-layout { display: grid; gap: .7rem; }
+      .m4-news { display: grid; gap: .15rem; padding: .45rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--white); }
+      .m4-news h2 { margin: 0 0 .15rem; font-family: var(--display); font-size: 1.1rem; font-weight: 400; }
+      .m4-news-line { margin: 0; padding: .12rem .3rem; border-radius: .45rem; background: var(--paper); font-size: .92rem; line-height: 1.15; }
+      /* M4-B rediseñada: TODAS las palabras son enlaces neutros; nada
+         revela cuál tiene error. La corregida queda en verde, la
+         correcta ya revisada queda apagada y sin click. */
+      .m4-word-link { display: inline; padding: 0 .15rem; border: 0; border-radius: .25rem; background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-decoration: underline dotted; text-underline-offset: .22em; text-decoration-thickness: 2px; cursor: pointer; }
+      .m4-word-link:hover { background: var(--answer-soft); }
+      .m4-word-link.is-tried { color: var(--muted); text-decoration: none; cursor: default; }
+      .m4-word-fixed { font-weight: 900; color: #0a5c36; background: var(--ok-soft); padding: 0 .15rem; border-radius: .25rem; }
+      /* Lo elegido debe distinguirse: los botones principales ya son
+         amarillos, así que sin borde la opción pulsada se veía igual
+         que las demás en M4-A, M4-B y M4-C. */
+      .m4-options .button[aria-pressed="true"], .m4-tilde-options .button[aria-pressed="true"], .m4-rules .button[aria-pressed="true"] {
+        /* Sistema de colores: la selección es amarilla. */
+        background: var(--yellow);
+        color: var(--ink);
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      .m4-empty-panel { display: grid; min-height: 100%; align-content: center; padding: 1rem; border: 2px dashed var(--ink); border-radius: .8rem; background: var(--hint-soft); text-align: center; }
+      .m4-empty-panel p { margin: .25rem 0; }
+      .m4-selected-word { margin: 0; font-size: 1.6rem; font-weight: 900; text-align: center; }
+      .m4-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+      .m4-rules .button { min-height: 2.75rem; padding: .35rem; font-size: .82rem; line-height: 1.15; background: var(--turquoise); color: var(--ink); }
+      .m4-rule-group { display: grid; gap: .2rem; margin-top: .3rem; }
+      .m4-rule-group > strong { font-size: .88rem; }
+      .m4-produced { display: block; width: 100%; min-height: 7rem; margin-top: .35rem; padding: .65rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--white); font: inherit; resize: vertical; }
+      .m4-card label.m3-step { display: block; width: fit-content; max-width: 100%; margin-top: .65rem; font-size: 1.05rem; line-height: 1.2; }
+      .m4-own-sentence { margin: 0; padding: .7rem; border: 2px dashed var(--ink); border-radius: .75rem; background: var(--yellow); font-size: 1.1rem; font-weight: 900; line-height: 1.5; }
+      .m4-progress { margin: 0; color: var(--muted); font-size: .82rem; font-weight: 900; }
+      .m4-card .m4-progress { margin-top: .3rem; line-height: 1.2; }
+      @media (min-width: 760px) {
+        .mission-card.m4-card { gap: .35rem; padding: .4rem .8rem .15rem; }
+        .m4-intro { font-size: .82rem; line-height: 1; }
+        .m4-layout { grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr); align-items: stretch; gap: .8rem; }
+        .m4-panel { padding: .6rem; }
+        .m4-prompt { margin-bottom: .45rem; padding: .5rem; font-size: 1.05rem; }
+        .m4-news-layout { grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr); align-items: stretch; gap: .8rem; }
+        .m4-news { gap: .1rem; padding: .4rem; }
+        .m4-news-line { padding: .02rem .2rem; font-size: .78rem; line-height: 1.04; }
+        .m4-news h2 { font-size: 1.1rem; }
+        .m4-options .button, .m4-tilde-options .button { min-height: 2.7rem; }
+        .m4-tilde-options .button { min-height: 2.5rem; }
+        .m4-rules .button { min-height: 2.45rem; padding: .25rem; font-size: .78rem; line-height: 1.08; }
+        .m4-produced { min-height: 6rem; }
+      }
+      @media (max-width: 480px) {
+        .m4-options { grid-template-columns: 1fr; }
+        .m4-form-analysis { grid-template-columns: 1fr; }
+        .m4-news-line { font-size: .88rem; }
+        .m4-rules { grid-template-columns: 1fr; }
+      }
+      .m5-card { max-width: 72rem; }
+      .m5-card .mission-heading .m5-heading-label { font-size: .9rem; }
+      .m5-layout, .m5-review-layout { display: grid; gap: .65rem; min-width: 0; }
+      .m5-panel { min-width: 0; padding: .75rem; border: 2px solid var(--ink); border-radius: .9rem; background: var(--white); }
+      .m5-panel h2 { margin: 0 0 .45rem; font-size: 1.1rem; line-height: 1.15; }
+      .m5-panel p { margin: .35rem 0; }
+      .m5-fields { display: grid; gap: .55rem; }
+      .m5-fields label, .m5-field-label { display: block; margin-bottom: .2rem; font-weight: 900; }
+      .m5-fields select, .m5-fields input, .m5-fields textarea { width: 100%; min-width: 0; min-height: 2.8rem; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--paper); color: var(--ink); font: inherit; }
+      .m5-fields textarea { min-height: 9.5rem; resize: vertical; line-height: 1.4; }
+      .m5-recipient-purpose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .m5-counter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .55rem 0; }
+      .m5-recipient-custom { width: 100%; margin-top: .4rem; }
+      .m5-recipient-custom[hidden] { display: none; }
+      .m5-consigna { grid-column: 1 / -1; margin: .5rem 0 0; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--answer-soft); color: var(--ink); font-size: .95rem; font-weight: 900; line-height: 1.4; text-align: center; }
+      .m5-counter { padding: .4rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--bad-soft); font-size: .8rem; font-weight: 900; text-align: center; }
+      .m5-counter.is-met { background: var(--ok-soft); }
+      .m5-line-count { margin: .4rem 0 0; padding: .5rem .65rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--white); color: var(--ink); font-size: .95rem; font-weight: 900; line-height: 1.4; }
+      .m5-privacy { padding: .5rem .65rem; border-radius: .65rem; background: var(--hint-soft); font-size: .85rem; font-weight: 800; }
+      .m5-checklist { display: grid; gap: .35rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+      .m5-checklist label { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem .5rem; border: 2px solid var(--ink); border-radius: .65rem; background: var(--paper); font-weight: 800; }
+      .m5-checklist input { width: 1.2rem; height: 1.2rem; min-height: 1.2rem; flex: 0 0 auto; padding: 0; border: 0; background: transparent; accent-color: #007a52; }
+      .m5-review-status { padding: .55rem; border-radius: .65rem; background: var(--hint-soft); font-weight: 900; }
+      .m5-review-sidebar > .m5-panel { border-color: #c9b995; border-radius: .75rem; background: #fffaf0; }
+      .m5-review-sidebar > .m5-panel h2 { font-family: var(--body); font-size: .95rem; font-weight: 900; }
+      .m5-review-sidebar > fieldset.m5-panel { min-width: 0; padding-top: .35rem; }
+      .m5-review-sidebar > fieldset.m5-panel legend { padding: 0 .3rem; font-size: .95rem; font-weight: 900; }
+      .m5-review-sidebar .m5-checklist label { border-color: #e0d3b3; background: var(--white); }
+      .m5-review-sidebar .m5-line-count { color: var(--muted); line-height: 1.35; }
+      .m5-review-sidebar > .m5-panel > p:last-child { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+      .m5-finding-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; margin: .4rem 0; }
+      .m5-finding-nav .button { min-height: 2.25rem; padding: .35rem .5rem; font-size: .82rem; }
+      .m5-finding-nav .is-current { background: var(--yellow); }
+      .m5-token { display: inline-block; padding: .2rem .55rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--coral); font-size: 1.3rem; font-weight: 900; }
+      .m5-evidence { margin-top: .4rem; padding: .35rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--white); }
+      /* Catorceava tanda: la evidencia tiene su propia columna
+         (#m5-evidence-area) y crece con la de la nota; sin flex, el
+         panel blanco terminaría donde acaba su texto. */
+      .m5-review-layout #m5-current-finding:not([hidden]) { display: flex; flex-direction: column; }
+      .m5-review-layout .m5-evidence { flex: 1 1 auto; }
+      /* Estilo 2 (segunda revisión): el "?" del motor de revisión
+         flotaba suelto arriba a la derecha, lejos del panel que
+         explica. Ahora vive dentro de este panel, flotando junto a su
+         título; al abrirse, el mensaje cae como desplegable. */
+      .m5-evidence .m5-engine-info { float: right; margin: 0 0 .3rem .5rem; }
+      .m5-evidence h3 { margin: 0 0 .2rem; font-size: .9rem; }
+      .m5-evidence-legend { margin: 0 0 .25rem; color: var(--muted); font-size: .84rem; font-weight: 800; }
+      .m5-evidence > .m5-review-status { margin: .2rem 0; padding: .3rem .4rem; font-size: .85rem; line-height: 1.25; }
+      .m5-evidence-mark { padding: 0 .12em; border-radius: .2em; color: var(--ink); font-weight: 900; }
+      mark.m5-evidence-mark { background: var(--ok-soft); box-shadow: inset 0 -2px 0 #007a52; }
+      mark.m5-evidence-mark.is-pending { background: var(--bad-soft); box-shadow: inset 0 -2px 0 #8f1d1d; }
+      mark.m5-evidence-mark.is-ignored { background: var(--paper-deep); box-shadow: inset 0 -2px 0 var(--muted); }
+      .m5-evidence-list { display: flex; flex-wrap: wrap; gap: .25rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+      .m5-evidence-list li { padding: .15rem .3rem; border-radius: .45rem; background: var(--ok-soft); font-size: .84rem; line-height: 1.2; }
+      .m5-evidence-list li.is-pending { background: var(--bad-soft); }
+      .m5-evidence-list li.is-ignored { background: var(--paper-deep); }
+      .m5-evidence-list strong { margin-right: .2rem; }
+      .m5-steps { display: grid; gap: .5rem; margin-top: .65rem; }
+      .m5-step-card { padding: .4rem; border: 2px dashed var(--ink); border-radius: .7rem; background: var(--paper); }
+      .m5-step-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+      .m5-step-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+      .m5-step-options .button { min-width: 0; min-height: 2.75rem; padding: .35rem; font-size: .85rem; }
+      /* Estilo 10 (segunda revisión): los botones de la mini práctica
+         eran franjas amarillas a todo lo ancho. Ahora tienen ancho
+         máximo y quedan centrados en su celda. */
+      .m5-step-options .button { width: 100%; max-width: 20rem; margin-left: auto; margin-right: auto; background: var(--turquoise); color: var(--ink); }
+      .m5-step-feedback { margin: .35rem 0 0; font-weight: 900; }
+      .m5-step-feedback.is-good { color: #007a6e; }
+      .m5-step-feedback.is-try { color: #8f1d1d; }
+      .m5-word-actions { margin-top: .25rem; }
+      .m5-ignore-link { padding: .2rem 0; border: 0; background: transparent; color: #5a5470; font-size: .82rem; font-weight: 900; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+      .m5-ignore-link:hover { color: #1d1730; }
+      .m5-ignore-link:focus-visible { outline: 3px solid #3d2b9e; outline-offset: 2px; border-radius: .2rem; }
+      .m5-note-paper { padding: clamp(.8rem, 2vw, 1.5rem); border: 3px double var(--ink); background: var(--white); box-shadow: var(--shadow-sm); }
+      .m5-note-masthead { display: flex; justify-content: space-between; gap: .75rem; padding-bottom: .5rem; border-bottom: 3px double var(--ink); font-size: .82rem; font-weight: 900; }
+      .m5-note-paper h2 { margin: .8rem 0 .4rem; font-family: var(--display); font-size: clamp(1.35rem, 3vw, 2rem); }
+      .m5-note-body { white-space: pre-wrap; line-height: 1.55; }
+      .m5-seal-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0; }
+      .m5-seal { padding: .35rem .6rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); font-weight: 900; transform: rotate(-2deg); }
+      .report-bars { display: grid; gap: .45rem; margin: .5rem 0; }
+      .report-bar-row { display: grid; grid-template-columns: minmax(7rem, .45fr) minmax(0, 1fr) 2rem; align-items: center; gap: .5rem; font-weight: 900; }
+      .report-bar-track { height: 1.1rem; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); }
+      .report-bar-fill { height: 100%; min-width: 0; border-right: 2px solid var(--ink); background: var(--turquoise); }
+      .report-bar-row:nth-child(2) .report-bar-fill { background: var(--coral); }
+      .report-bar-row:nth-child(3) .report-bar-fill { background: var(--violet); }
+      .report-bar-row:nth-child(4) .report-bar-fill { background: var(--yellow); }
+      .m5-practice { padding: .6rem; border: 2px solid var(--ink); border-radius: .8rem; background: var(--hint-soft); }
+      .m5-practice-done { text-align: center; }
+      .m5-practice-done .m5-practice-words { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .6rem 0 .2rem; }
+      .m5-practice-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--ok-soft); color: #0a5c36; font-weight: 900; }
+      /* Décima tanda: panel de acciones del informe (botones + crédito
+         de las creadoras). La posición se fija por bloque: esquina
+         superior derecha en escritorio, tras la introducción en una
+         columna. */
+      /* Undécima tanda: el panel ya no es un cuadro con marco; solo
+         quedan los botones y el crédito, con una línea fina bajo los
+         nombres a modo de regla de diario. */
+      .mission-end[data-screen="report"] .report-top-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: .4rem;
+        align-content: center;
+        padding: 0;
+      }
+      .mission-end[data-screen="report"] .report-top-actions .report-pills {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: .45rem;
+        padding-bottom: .35rem;
+      }
+      /* Botón dorado oro brillante para ir a la tabla: se distingue del
+         amarillo plano de los demás botones. */
+      .mission-end[data-screen="report"] .report-top-actions .report-pills .report-scores-gold {
+        flex: none;
+        min-height: 2.6rem;
+        padding: .4rem .85rem;
+        font-size: .95rem;
+        background: linear-gradient(180deg, #fff6b0 0%, #ffd60a 45%, #eda900 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 var(--ink);
+      }
+      .mission-end[data-screen="report"] .report-top-actions .report-credits {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding-bottom: .35rem;
+        border-bottom: 2px solid var(--ink);
+        font-size: .9rem;
+        font-weight: 800;
+        text-align: center;
+      }
+      /* Décima tanda: la mini práctica del informe se veía con textos
+         sueltos y simples; ahora el título es una insignia, la palabra
+         va en su propia tarjeta y la retroalimentación en una tira. */
+      .mission-end[data-screen="report"] .m5-practice .kicker {
+        display: inline-block;
+        margin: 0 0 .3rem;
+        padding: .2rem .55rem;
+        border-radius: 999px;
+        background: var(--violet);
+        color: var(--white);
+        font-size: .85rem;
+      }
+      .mission-end[data-screen="report"] .m5-practice h3 {
+        margin: 0 0 .3rem;
+        font-size: 1.15rem;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-word {
+        padding: .25rem .5rem;
+        border: 2px solid var(--ink);
+        border-radius: .6rem;
+        background: var(--answer-soft);
+      }
+      /* Undécima tanda: la retroalimentación de la mini práctica va
+         teñida según el resultado (verde acierto, coral error), no en
+         una tira blanca plana. */
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback.is-good {
+        background: var(--ok-soft);
+        border-color: var(--ok);
+        color: #0a5c36;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback.is-try {
+        background: var(--bad-soft);
+        border-color: var(--bad);
+      }
+      /* La tarjeta es columna flex estirada a la columna (1500px) y el
+         contenido va centrado. Antes de responder, el feedback y el boton
+         no ocupan espacio (display:none) para que la pregunta quede
+         centrada de verdad; en pantallas angostas reservan su sitio
+         (visibility:hidden) para que la tarjeta no crezca al responder. */
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-hidden {
+        visibility: hidden;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-step-feedback {
+        min-height: 4rem;
+        padding: .45rem .6rem;
+        border: 2px solid var(--ink);
+        border-radius: .6rem;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+      .m5-practice-word { margin: .25rem 0; font-size: 1.5rem; font-weight: 900; text-align: center; }
+      /* Sin tope ni barra interna: con 15rem el pie "LA TILDE ★" quedaba
+         cortado hasta desplazar la nota; la página del informe ya
+         desplaza entera, así que la nota crece con ella. */
+      .m5-report-note { max-height: none; overflow: visible; }
+      .m5-card .button { overflow-wrap: anywhere; }
+      .m5-rubric-note { margin: .55rem 0; padding: .65rem .8rem; border: 2px solid var(--ink); border-radius: .75rem; background: var(--hint-soft); }
+      .m5-rubric-note summary { font-weight: 900; cursor: pointer; }
+      .m5-rubric-note p, .m5-rubric-note li { line-height: 1.4; }
+      .mission-end[data-screen="report"] { max-width: 76rem; text-align: left; }
+      .mission-end[data-screen="report"] h1 { margin-bottom: .35rem; }
+      .mission-end[data-screen="report"] .reaction { max-width: 52rem; }
+      .m5-card { grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 760px) {
+        .m5-card { gap: .4rem; padding: .6rem .8rem; }
+        .m5-card.m5-review-card { padding-bottom: 5rem; }
+        .m5-card > .m4-intro { display: none; }
+        .m5-layout { grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr); align-items: stretch; gap: .6rem; }
+        .m5-layout > div.m5-fields { display: flex; flex-direction: column; gap: .4rem; }
+        .m5-layout > section.m5-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .35rem .5rem; }
+        .m5-layout > section.m5-panel > h2,
+        .m5-layout > section.m5-panel > div:nth-of-type(3),
+        .m5-layout > section.m5-panel > p.m5-privacy { grid-column: 1 / -1; }
+        .m5-layout > section.m5-panel > div:nth-of-type(2) { grid-column: 1 / -1; grid-row: 3; }
+        .m5-layout > section.m5-panel > .m5-recipient-purpose { grid-column: 1 / -1; grid-row: 2; }
+        .m5-layout > section.m5-panel > p.m5-privacy { display: none; }
+        .m5-layout > div.m5-fields > .m5-panel,
+        .m5-layout > div.m5-fields > fieldset { margin: 0; }
+        .m5-layout > div.m5-fields > .m5-panel > p:first-of-type { display: none; }
+        /* La nota de la lista sí se ve: es la guía del estudiante, no texto sobrante. */
+        .m5-layout > div.m5-fields > fieldset.m5-panel > p.m5-line-count { display: block; }
+        .m5-layout .m5-panel { padding: .55rem; }
+        .m5-layout .m5-panel h2 { margin-bottom: .3rem; font-size: .95rem; }
+        .m5-layout .m5-counter-grid { grid-template-columns: 1fr; gap: .2rem; margin: .25rem 0 0; }
+        .m5-layout .m5-counter { padding: .25rem .35rem; font-size: .75rem; }
+        .m5-layout .m5-checklist { gap: .2rem; margin-top: .25rem; }
+        .m5-layout .m5-checklist label { min-height: 0; align-items: center; gap: .3rem; padding: .12rem .25rem; font-size: .75rem; line-height: 1.1; }
+        .m5-layout .m5-checklist input { width: .95rem; height: .95rem; min-height: .95rem; padding: 0; border: 0; }
+        .m5-layout .m5-privacy { margin: .3rem 0 0; padding: .3rem .4rem; font-size: .68rem; line-height: 1.15; }
+        .m5-layout > section.m5-panel textarea { min-height: 6rem; }
+        .m5-layout > .m5-panel { gap: .35rem; }
+        .m5-layout > .m5-panel > div > label { margin-bottom: .1rem; font-size: .82rem; }
+        .m5-layout > .m5-panel > div > input,
+        .m5-layout > .m5-panel .m5-recipient-purpose select { min-height: 2.35rem; padding: .3rem .45rem; }
+        .m5-layout > .m5-panel .m5-recipient-purpose { gap: .35rem; }
+        .m5-layout > .m5-panel .m5-line-count { margin: .4rem 0 0; font-size: .85rem; }
+        .m5-review-layout { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .75fr); align-items: stretch; gap: .75rem; }
+        .m5-review-layout > aside { grid-template-columns: minmax(0, 1fr); align-items: start; gap: .6rem; }
+        .m5-review-layout > aside .m5-panel { padding: .7rem; }
+        .m5-review-layout .m5-fields textarea { min-height: 11rem; }
+        .m5-panel { padding: .8rem; }
+        .m5-fields textarea { min-height: 11rem; }
+        .m5-step-options .button { font-size: .9rem; }
+      }
+      @media (max-width: 480px) {
+        .m5-recipient-purpose { grid-template-columns: 1fr; }
+        .m5-counter-grid { grid-template-columns: 1fr; }
+        .m5-step-options { grid-template-columns: 1fr; }
+        .report-bar-row { grid-template-columns: 6rem minmax(0, 1fr) 1.5rem; gap: .3rem; font-size: .8rem; }
+      }
+      @media (min-width: 760px) and (max-height: 600px) {
+        .m5-card { gap: .25rem; margin-bottom: .1rem; padding: .35rem .7rem 0; }
+        .m5-layout { gap: .35rem; }
+        .m5-layout .m5-panel { padding: .4rem; }
+        .m5-layout > section.m5-panel textarea { min-height: 4.5rem; }
+        .m5-layout > div.m5-fields { gap: .25rem; }
+      }
+      @media print {
+        @page { margin: 1.5cm; }
+        html, body { width: auto; height: auto; overflow: visible; background: white !important; }
+        body * { visibility: hidden !important; }
+        #stage-content .m5-note-paper, #stage-content .m5-note-paper * { visibility: visible !important; }
+        #stage-content .m5-note-paper { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; border: 0; box-shadow: none; }
+        .m5-note-paper { border-color: #1d1730; box-shadow: none; }
+      }
+      @media (max-width: 480px) {
+      .m3-card { padding: .65rem; gap: .4rem; }
+      .m3-slot-group { padding: .3rem; }
+      .m3-slots { gap: .22rem; }
+      .m3-slot { min-height: 2.35rem; font-size: .7rem; }
+      .m3-card-pool { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-height: 700px) {
+      .m3-card { gap: .25rem; margin: .05rem auto .3rem; padding: .35rem; }
+      .m3-card .mission-heading { align-items: center; gap: .25rem; }
+      .m3-card .mission-heading .kicker, .m3-card .phase-label { display: none; }
+      .m3-card .mission-heading h1 { font-size: 1.15rem; line-height: 1; }
+      .m3-card .mission-heading p:not(.kicker) { margin-top: .15rem; padding: .18rem .3rem; font-size: .72rem; }
+      .m3-card .page-sticker { padding: .2rem .3rem; font-size: .65rem; }
+      .m3-card .m3-word { gap: .15rem; padding: .3rem; }
+      .m3-card .m3-word strong { font-size: 1.55rem; }
+      .m3-card .m3-step { padding: .25rem .4rem; font-size: .8rem; }
+      .m3-method-panel { max-height: 5rem; overflow-y: auto; padding: .35rem; font-size: .75rem; }
+      .m3-class-grid .button { min-height: 2.75rem; padding: .25rem; font-size: .78rem; }
+      .m3-syllables { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .m3-syllables .button { min-width: 0; min-height: 2.75rem; padding: .25rem; }
+      .m3-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-height: 460px) {
+      .m3-card .page-sticker { display: none; }
+    }
+    @media (min-width: 880px) {
+      /* El informe oculta la barra compacta y el progreso: tiene su
+         propio encabezado con "Empezar de nuevo" y "Portada". */
+      .page-shell.is-report .compact-bar,
+      .page-shell.is-report .progress-track { display: none !important; }
+      .welcome-card[data-screen="selected-profile"] { padding: clamp(1.5rem, 4vw, 2.5rem); }
+      .welcome-card[data-screen="selected-profile"] h1 {
+        font-size: clamp(2rem, 4.5vw, 3rem);
+        line-height: 1.05;
+      }
+      .welcome-card[data-screen="selected-profile"] .welcome-caption { margin: .6rem 0; font-size: 1rem; }
+      .welcome-card[data-screen="selected-profile"] .press-pass-preview { min-height: 4rem; margin: .8rem 0 .3rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-actions { gap: .65rem; margin-top: .75rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button { min-height: 3rem; padding: .6rem .8rem; font-size: .9rem; }
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action { min-height: 3.5rem; margin-top: .6rem; font-size: 1.05rem; }
+      .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .75rem; }
+      #feedback-sheet { position: relative; }
+      .sheet-close-x {
+        position: absolute;
+        top: .45rem;
+        right: .45rem;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--ink);
+        font-size: 1.35rem;
+        font-weight: 900;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .sheet-close-x:hover { background: var(--paper-deep); }
+      .sheet-close-x:active { transform: scale(.92); }
+      .feedback-sheet:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .6rem;
+        padding: 1rem 3.25rem 1rem 1.2rem;
+      }
+      .feedback-sheet .reaction,
+      .feedback-sheet .hint-card,
+      .feedback-sheet .sheet-actions { grid-column: 1 / -1; grid-row: auto; }
+      .feedback-sheet .reaction { grid-template-columns: 4rem minmax(0, 1fr); }
+      /* Estilo 7 (segunda revisión): el desplegable "Ir a la demo"
+         cortaba el texto ("Clasificar y dec"). El menú es más ancho y
+         el selector usa todo el ancho de su fila. Estas reglas viven en
+         styles.css; aquí se corrigen porque este <style> se añade
+         después y manda a igual especificidad. */
+      .mission-menu { width: min(22rem, calc(100vw - 1.75rem)); }
+      .demo-menu-item select { width: 100%; max-width: 100%; }
+      .demo-menu-item { display: grid; gap: .35rem; }
+      .demo-nav { display: flex; align-items: center; gap: .35rem; }
+      .demo-nav select { flex: 1 1 0; width: auto; min-width: 0; }
+      .demo-arrow { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; padding: 0; border: 2px solid var(--ink); border-radius: .5rem; background: var(--yellow); color: var(--ink); font-size: 1.1rem; font-weight: 900; line-height: 1; cursor: pointer; }
+      .demo-arrow:disabled { opacity: .35; cursor: default; }
+    }
+    .mission-card.m3-card {
+      max-width: 56rem !important;
+      gap: .8rem !important;
+      margin: .3rem auto 1rem !important;
+      padding: 1.2rem !important;
+    }
+    .m3-card .mission-heading h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .m3-card .mission-heading .kicker { font-size: .9rem !important; }
+    .m3-card .mission-heading p:not(.kicker) { font-size: 1rem !important; line-height: 1.4 !important; }
+    .m3-card .page-sticker { padding: .45rem .7rem !important; font-size: .9rem !important; }
+    .m3-card .m3-word {
+      gap: .45rem !important;
+      padding: .7rem !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: .55rem !important;
+      background: var(--yellow) !important;
+      box-shadow: var(--shadow-sm) !important;
+    }
+    .m3-card .m3-word small { font-size: .9rem !important; }
+    .m3-card .m3-word strong { font-size: clamp(2.5rem, 7vw, 3rem) !important; line-height: 1.1 !important; }
+    .m3-card .m3-step,
+    .m3-card .m3-method-panel,
+    .m3-card .m3-count,
+    .m3-card .m3-checklist li { font-size: 1rem !important; line-height: 1.45 !important; }
+    .m3-card .m3-step,
+    .m3-card .m3-method-panel,
+    .m3-card .m3-writing-support {
+      padding: .75rem !important;
+      border: 1px solid var(--ink) !important;
+      border-radius: .45rem !important;
+      background: var(--hint-soft) !important;
+    }
+    .m3-card .m3-method-panel { max-height: none !important; overflow: visible !important; }
+    .m3-card .m3-result { padding: .9rem !important; font-size: 1.35rem !important; }
+    .m3-builder,
+    .m3-writing-layout,
+    .m3-test-layout { grid-template-columns: minmax(0, 1fr) !important; gap: .8rem !important; }
+    .m3-builder > .m3-card-pool,
+    .m3-builder > .m3-slots-area,
+    .m3-test-layout > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .m3-card .m3-card-pool,
+    .m3-card .m3-slots { grid-template-columns: minmax(0, 1fr) !important; gap: .5rem !important; }
+    .m3-card .m3-slot-group { padding: .65rem !important; border: 2px solid var(--ink) !important; border-radius: .45rem !important; background: var(--white) !important; }
+    .m3-card .m3-slot-group legend { font-size: 1rem !important; }
+    .m3-card .m3-slot,
+    .m3-card .m3-card-token,
+    .m3-card .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; line-height: 1.35 !important; }
+    .m3-card .m3-card-token.is-placed { opacity: .7 !important; }
+    .m3-card .m3-textarea { min-height: 12rem !important; padding: .8rem !important; font-size: 1rem !important; line-height: 1.5 !important; }
+    .m3-card .m3-writing-editor,
+    .m3-card .m3-writing-support { gap: .7rem !important; }
+    .m3-card .m3-checklist { gap: .45rem !important; }
+    .m3-card .m3-checklist li { padding: .55rem .65rem !important; border-radius: .35rem !important; }
+    .m3-card .m3-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .5rem !important; }
+    .m3-card .m3-count { padding: .75rem !important; }
+    @media (max-width: 480px) {
+      .mission-card.m3-card { padding: 1rem !important; }
+    }
+    @media (max-height: 700px) {
+      .m3-card .mission-heading .kicker,
+      .m3-card .phase-label,
+      .m3-card .page-sticker { display: block !important; }
+      .m3-card .mission-heading h1 { font-size: clamp(1.7rem, 4vw, 2.4rem) !important; line-height: 1.06 !important; }
+      .m3-card .m3-step,
+      .m3-card .m3-method-panel { max-height: none !important; overflow: visible !important; font-size: 1rem !important; }
+      .m3-card .m3-class-grid .button,
+      .m3-card .m3-syllables .button { min-height: 3.5rem !important; font-size: 1rem !important; }
+    }
+    .mission-card.m4-card,
+    .mission-card.m5-card {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1rem !important;
+      width: min(100%, 58rem) !important;
+      max-width: 58rem !important;
+      margin: .4rem auto 1rem !important;
+      padding: clamp(1rem, 2.5vw, 1.5rem) !important;
+    }
+    .m4-card > *,
+    .m5-card > * { grid-column: 1 / -1 !important; min-width: 0 !important; }
+    .m4-card .mission-heading,
+    .m5-card .mission-heading { align-items: flex-start !important; gap: .75rem !important; }
+    .m4-card .mission-heading h1,
+    .m5-card .mission-heading h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .m4-card .mission-heading .kicker,
+    .m5-card .mission-heading .kicker,
+    .m4-card .mission-heading .m4-phase-label,
+    .m5-card .mission-heading .m5-heading-label,
+    .m4-card .page-sticker,
+    .m5-card .page-sticker { display: block !important; font-size: 1rem !important; line-height: 1.4 !important; }
+    .m4-card .m4-layout,
+    .m4-card .m4-news-layout,
+    .m5-card .m5-layout,
+    .m5-card .m5-review-layout,
+    .m5-card .m5-review-layout > aside,
+    .m5-card .m5-recipient-purpose,
+    .m5-card .m5-counter-grid,
+    .m5-card .m5-step-options,
+    .m5-card .m5-fields {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: .8rem !important;
+      min-width: 0 !important;
+    }
+    .m4-card .m4-layout > *,
+    .m4-card .m4-news-layout > *,
+    .m5-card .m5-layout > *,
+    .m5-card .m5-review-layout > *,
+    .m5-card .m5-review-layout > aside > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .m4-card .m4-panel,
+    .m4-card .m4-news,
+    .m4-card .m4-empty-panel,
+    .m5-card .m5-panel,
+    .m5-card .m5-step-card,
+    .m5-card .m5-note-paper {
+      min-width: 0 !important;
+      padding: 1rem !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: .65rem !important;
+      background: var(--white) !important;
+    }
+    .m4-card .m4-intro,
+    .m4-card .m4-hint-note,
+    .m4-card .m4-progress,
+    .m4-card .helper-note,
+    .m4-card .m4-panel h2,
+    .m5-card .m5-panel h2,
+    .m5-card .m5-panel p,
+    .m5-card .m5-step-card h3,
+    .m5-card .m5-privacy,
+    .m5-card .m5-review-status,
+    .m5-card .m5-line-count,
+    .m5-card .m5-field-label { font-size: 1rem !important; line-height: 1.5 !important; }
+    .m4-card .m4-prompt,
+    .m4-card .m4-own-sentence,
+    .m4-card .m4-selected-word,
+    .m5-card .m5-token,
+    .m5-card .m5-practice-word { font-size: clamp(1.5rem, 4vw, 2rem) !important; line-height: 1.35 !important; }
+    .m4-card .m4-options,
+    .m4-card .m4-rule-options,
+    .m4-card .m4-tilde-options,
+    .m4-card .m4-rules,
+    .m4-card .m4-form-analysis { grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
+    .m4-card .m4-form-analysis article { padding: .8rem !important; text-align: left !important; }
+    .m4-card .m4-form-analysis strong { font-size: 1.2rem !important; }
+    .m4-card .m4-form-analysis .syllable-map { justify-content: flex-start !important; flex-wrap: wrap !important; gap: .4rem !important; }
+    .m4-card .m4-form-analysis .syllable-chip { min-width: 2.5rem !important; padding: .4rem .55rem !important; font-size: 1rem !important; }
+    .m4-card .m4-form-analysis .syllable-chip small { display: block !important; font-size: .85rem !important; }
+    .m4-card .m4-news { gap: .4rem !important; padding: 1rem !important; }
+    .m4-card .m4-news h2 { font-size: 1.35rem !important; line-height: 1.25 !important; }
+    .m4-card .m4-news-line { padding: .45rem .5rem !important; font-size: 1rem !important; line-height: 1.6 !important; }
+    .m4-card .m4-word-link {
+      display: inline-flex !important;
+      min-height: 3.5rem !important;
+      align-items: center !important;
+      margin: .15rem .1rem !important;
+      padding: .35rem .55rem !important;
+      border: 2px solid transparent !important;
+      font: inherit !important;
+      font-weight: 700 !important;
+      vertical-align: middle !important;
+    }
+    .m4-card .m4-word-link:hover { border-color: var(--ink) !important; }
+    .m4-card .m4-rules .button,
+    .m4-card .m4-options .button,
+    .m4-card .m4-tilde-options .button,
+    .m4-card .m4-produced,
+    .m5-card .button,
+    .m5-card .m5-ignore-link,
+    .m5-card .m5-fields select,
+    .m5-card .m5-fields input,
+    .m5-card .m5-fields textarea,
+    .m5-card .m5-checklist label {
+      min-height: 3.5rem !important;
+      padding: .65rem .8rem !important;
+      font-size: 1rem !important;
+      line-height: 1.4 !important;
+    }
+    .m4-card .m4-produced { min-height: 12rem !important; }
+    .m5-card .m5-fields textarea { min-height: 8rem !important; }
+    .m5-card .m5-fields label { font-size: 1rem !important; line-height: 1.4 !important; }
+    .m5-card .m5-checklist { gap: .55rem !important; }
+    .m5-card .m5-checklist label { align-items: center !important; gap: .7rem !important; border: 1px solid var(--ink) !important; }
+    .m5-card .m5-checklist input { width: 1.4rem !important; height: 1.4rem !important; min-height: 1.4rem !important; flex: 0 0 auto !important; padding: 0 !important; }
+    .m5-card .m5-ignore-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      border: 2px solid var(--ink) !important;
+      border-radius: .45rem !important;
+      background: var(--hint-soft) !important;
+      color: var(--ink) !important;
+      text-underline-offset: .2em !important;
+    }
+    .m5-card .m5-ignore-link:hover { background: var(--yellow) !important; color: var(--ink) !important; }
+    .m5-card .m5-step-options .button,
+    .m5-card .m5-finding-nav .button { min-height: 2.75rem !important; font-size: .9rem !important; }
+    .m5-card .m5-note-paper { max-height: none !important; overflow: visible !important; padding: 1rem !important; }
+    .m5-card .m5-note-masthead { flex-wrap: wrap !important; font-size: .95rem !important; line-height: 1.4 !important; }
+    .mission-end[data-screen="report"] {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 1rem !important;
+      max-width: 58rem !important;
+      margin: .4rem auto 1rem !important;
+      padding: clamp(1rem, 2.5vw, 1.5rem) !important;
+      text-align: left !important;
+    }
+    .mission-end[data-screen="report"] > * { grid-column: 1 / -1 !important; min-width: 0 !important; }
+    .mission-end[data-screen="report"] h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; line-height: 1.06 !important; }
+    .mission-end[data-screen="report"] h2 { margin: .35rem 0 !important; font-size: 1.5rem !important; line-height: 1.2 !important; }
+    .mission-end[data-screen="report"] > p,
+    .mission-end[data-screen="report"] .m5-rubric-note p,
+    .mission-end[data-screen="report"] .m5-rubric-note li { font-size: 1rem !important; line-height: 1.5 !important; }
+    .mission-end[data-screen="report"] .end-score { padding: .8rem 1rem !important; font-size: 1.25rem !important; }
+    .mission-end[data-screen="report"] .reaction { grid-template-columns: 5rem minmax(0, 1fr) !important; gap: .8rem !important; max-width: none !important; }
+    .mission-end[data-screen="report"] .reaction-art { width: 5rem !important; height: 5rem !important; }
+    .mission-end[data-screen="report"] .reaction-art svg { width: 3.5rem !important; height: 3.5rem !important; }
+    .mission-end[data-screen="report"] .speech { padding: .8rem !important; font-size: 1.05rem !important; }
+    .mission-end[data-screen="report"] .history-list { grid-template-columns: minmax(0, 1fr) !important; gap: .5rem !important; }
+    .mission-end[data-screen="report"] .history-item { padding: .75rem !important; font-size: 1rem !important; line-height: 1.4 !important; }
+    .mission-end[data-screen="report"] .history-item small { font-size: .95rem !important; }
+    .mission-end[data-screen="report"] .report-bar-row { grid-template-columns: minmax(0, 1fr) 3rem !important; gap: .5rem !important; font-size: 1rem !important; }
+    .mission-end[data-screen="report"] .report-bar-track { grid-column: 1 / -1 !important; grid-row: 2 !important; height: 1.25rem !important; }
+    .mission-end[data-screen="report"] .report-bar-row strong { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important; }
+    .mission-end[data-screen="report"] .m5-practice .m5-step-options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .mission-end[data-screen="report"] .m5-practice .button { min-height: 3.5rem !important; padding: .7rem 1rem !important; font-size: 1.15rem !important; }
+    .mission-end[data-screen="report"] .m5-report-note { max-height: none !important; overflow: visible !important; }
+    .mission-end[data-screen="report"] .profile-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: .65rem !important; }
+    /* Décima tanda: en una columna el panel de acciones sube tras la
+       introducción (en escritorio va en la esquina superior derecha). */
+    .mission-end[data-screen="report"] .report-top-actions {
+      grid-row: 4 !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    }
+    /* Decimoséptima tanda: el informe va en dos columnas independientes
+       (cada una fluye sola); en una columna se apilan. */
+    .mission-end[data-screen="report"] .report-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: .6rem !important;
+      align-items: start !important;
+      min-width: 0 !important;
+    }
+    .mission-end[data-screen="report"] .report-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: .3rem !important;
+      min-width: 0 !important;
+    }
+    .mission-end[data-screen="report"] .profile-actions .button { min-height: 3.5rem !important; padding: .65rem .8rem !important; font-size: 1rem !important; }
+    @media (max-width: 480px) {
+      .mission-card.m4-card,
+      .mission-card.m5-card,
+      .mission-end[data-screen="report"] { padding: 1rem !important; }
+      .mission-end[data-screen="report"] .reaction { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+    @media (min-width: 1100px) {
+      .page-shell {
+        width: min(calc(100% - 3.5rem), 90rem) !important;
+      }
+      .paperhead {
+        padding: .25rem 1.5rem 0 !important;
+      }
+      .compact-bar {
+        min-height: 2.65rem !important;
+        gap: .55rem !important;
+      }
+      .compact-score,
+      .compact-streak,
+      .menu-toggle {
+        min-height: 2.35rem !important;
+      }
+      .menu-toggle {
+        width: 2.6rem !important;
+        height: 2.35rem !important;
+      }
+      .progress-track {
+        height: .55rem !important;
+        margin: .05rem 0 .2rem !important;
+      }
+      .stage {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(0, 1fr) auto !important;
+        align-content: start !important;
+        gap: .45rem 1rem !important;
+        padding: .45rem 1.5rem .65rem !important;
+      }
+      #stage-content {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+        min-height: 0 !important;
+        /* Estilo 1 (segunda revisión): el hueco crema de 300–500 px bajo
+           casi todas las tarjetas. La pantalla se centra en vertical
+           dentro de la fila: con margin auto el contenido corto queda
+           centrado y el largo sigue empezando arriba y desplazándose. */
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #stage-content > * {
+        margin-top: auto !important;
+        margin-bottom: auto !important;
+      }
+      #action-bar {
+        position: sticky !important;
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, .35fr) !important;
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        bottom: 0 !important;
+        gap: .55rem !important;
+        margin: 0 !important;
+        padding: .35rem !important;
+        border-radius: .65rem !important;
+        background: var(--paper) !important;
+        box-shadow: 0 -3px 0 rgba(29, 23, 48, .12) !important;
+      }
+      #action-bar:not(:has(#secondary-action:not([hidden]))) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      #action-bar .button {
+        min-height: 3rem !important;
+        padding: .45rem .8rem !important;
+        font-size: 1rem !important;
+      }
+      /* La barra fija cubría el contador en M5: la tarjeta necesita aire
+         abajo para que su contenido suba por encima de la barra al bajar. */
+      .m5-card { padding-bottom: 6rem !important; }
+      /* El aire no bastó: el borrador bajaba con toda la página y la
+         barra fija lo tapaba. Como en la revisión, el contenido baja
+         dentro de su propio área y la barra queda fija abajo sin
+         tapar nada. */
+      .stage:has(.m5-card) { overflow: hidden !important; }
+      .stage:has(.m5-card) > #stage-content { overflow-y: auto !important; overscroll-behavior: contain; }
+      .stage:has(.m5-card) > #action-bar { position: static !important; align-self: end !important; }
+      /* Novena tanda (remodelado): la hoja ya no empuja el contenido.
+         Antes era un elemento en flujo bajo la tarjeta: al abrirse
+         empujaba la barra y el pie hacia abajo y al cerrarse todo
+         volvía a subir (eso es lo que se veía "moverse" al hacer
+         clic). Ahora flota fija abajo, centrada con márgenes (sin
+         transform, para no romper la animación sheet-up), por encima
+         de la barra; abrirla o cerrarla no mueve nada más. */
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 1.5rem !important;
+        z-index: 40 !important;
+        /* Estilo 9 (segunda revisión): la hoja medía 48rem y la tarjeta
+           56rem, así que quedaba estrecha y centrada con hueco a ambos
+           lados. Ahora tiene el mismo ancho que la actividad. */
+        width: min(56rem, calc(100vw - 2rem)) !important;
+        max-height: min(40dvh, 22rem) !important;
+        margin: 0 auto !important;
+        padding: .65rem 3rem .65rem .65rem !important;
+        overflow: auto !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      /* Decimoquinta tanda: la hoja de M1 se veía en dos columnas (la
+         reacción en una columna estrecha a la izquierda y el mapa de
+         sílabas a la derecha) mientras M2 y M3 se veían en una sola.
+         Se fuerza una sola columna y todos los hijos a ancho completo,
+         con la especificidad alta del :has() para que nada la vuelva
+         a partir en dos. */
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .syllable-map,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .hint-card,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .sheet-actions {
+        grid-column: 1 / -1 !important;
+        grid-row: auto !important;
+      }
+      /* La hoja ya no reserva 24rem fijos: ese padding dejaba medio
+         metro de hueco invisible y movía la tarjeta aunque ya se viera
+         entera. Ahora abrirHoja() mide el solape real y solo sube lo
+         justo, solo cuando la hoja tapa de verdad la tarjeta. */
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction {
+        grid-template-columns: 4rem minmax(0, 1fr) !important;
+        gap: .5rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction-art {
+        width: 4rem !important;
+        height: 4rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .reaction-art svg {
+        width: 3rem !important;
+        height: 3rem !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .speech,
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .hint-card {
+        padding: .55rem !important;
+        font-size: 1rem !important;
+        line-height: 1.35 !important;
+      }
+      #stage:has(#feedback-sheet:not([hidden])) #feedback-sheet .sheet-actions .button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+      }
+      /* Decimoséptima tanda: la portada deja de estirarse con hueco abajo;
+         la tarjeta mide lo que ocupa su contenido y la ilustración llena
+         la columna derecha junto al formulario. */
+      .welcome-card:not([data-screen="selected-profile"]) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+        align-content: start !important;
+        gap: .5rem .9rem !important;
+        width: 100% !important;
+        max-width: 76rem !important;
+        margin: .1rem auto !important;
+        padding: 1rem 1.2rem !important;
+        text-align: left !important;
+        min-height: 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .kicker,
+      .welcome-card:not([data-screen="selected-profile"]) > h1,
+      .welcome-card:not([data-screen="selected-profile"]) > .welcome-caption,
+      .welcome-card:not([data-screen="selected-profile"]) > .how-it-works,
+      .welcome-card:not([data-screen="selected-profile"]) > .privacy-note {
+        grid-column: 1 / -1 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form {
+        grid-column: 1 !important;
+        align-content: start !important;
+        gap: .4rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form input,
+      .welcome-card:not([data-screen="selected-profile"]) .welcome-form .button {
+        min-height: 3rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-art {
+        grid-column: 2 !important;
+        align-self: start !important;
+        margin: 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-art img {
+        height: 13rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .profile-picker {
+        grid-column: 1 / -1 !important;
+      }
+      .profile-list {
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)) !important;
+        gap: .6rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .profile-actions {
+        grid-column: 1 / -1 !important;
+        margin-top: .4rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .profile-actions .button {
+        flex: 0 1 auto !important;
+        min-height: 3.25rem !important;
+        padding-inline: 1.5rem !important;
+        border-radius: 999px !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-actions {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: .6rem !important;
+        margin-top: .4rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .cover-actions .button {
+        flex: 0 1 auto !important;
+        min-height: 3.25rem !important;
+        padding-inline: 1.5rem !important;
+        border-radius: 999px !important;
+      }
+      .welcome-card .welcome-form .button[type="submit"] {
+        width: fit-content !important;
+        justify-self: center !important;
+        border-radius: 999px !important;
+      }
+      .mission-end:not([data-screen="report"]) {
+        max-width: 62rem !important;
+        padding: 1.6rem 1.8rem !important;
+        text-align: left !important;
+      }
+      .profile-picker .button,
+      .welcome-card:not([data-screen="selected-profile"]) > .button {
+        min-height: 3rem !important;
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .button:not(.button-wide) {
+        width: 100% !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) > .how-it-works {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+        margin: .15rem 0 !important;
+      }
+      .welcome-card:not([data-screen="selected-profile"]) .how-step {
+        min-height: 3rem !important;
+        padding: .35rem .45rem !important;
+        font-size: 1rem !important;
+      }
+      /* Decimoséptima tanda: la bienvenida es una credencial compacta con
+         avatar y puntaje en píldora; la tarjeta mide lo que ocupa y ya no
+         queda hueca abajo. El botón principal pasa a amarillo. */
+      .welcome-card[data-screen="selected-profile"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .6rem !important;
+        width: min(100%, 56rem) !important;
+        max-width: 56rem !important;
+        margin: .1rem auto !important;
+        padding: 1.1rem 1.4rem !important;
+        min-height: 0 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-welcome {
+        gap: 1rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-welcome .profile-avatar {
+        width: 5rem !important;
+        height: 5rem !important;
+        font-size: 1.8rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-welcome-info h1 {
+        font-size: clamp(1.8rem, 3.5vw, 2.6rem) !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+        width: fit-content !important;
+        justify-self: center !important;
+        min-height: 3.5rem !important;
+        margin-top: .2rem !important;
+        font-size: 1.1rem !important;
+        background: var(--yellow) !important;
+        color: var(--ink) !important;
+        border-radius: 999px !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin {
+        width: 100% !important;
+        margin: .1rem 0 !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+        min-height: 2.75rem !important;
+        font-size: 1rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+      }
+      .welcome-card[data-screen="selected-profile"] .profile-actions .button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+        border-radius: 999px !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) {
+        display: grid !important;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        align-content: start !important;
+        gap: .55rem .9rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .7rem .85rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .mission-heading {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .word-banner {
+        grid-column: 1 !important;
+        grid-row: 2 / span 4 !important;
+        align-self: stretch !important;
+        min-height: 12rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .syllable-list,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .choice-group,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .attempt-note,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) > .helper-note {
+        grid-column: 2 !important;
+        align-self: center !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .choice-group .choice-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .45rem !important;
+      }
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .choice-button,
+      .mission-card:not(.m3-card):not(.m4-card):not(.m5-card) .syllable-button {
+        min-height: 3rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-card.m3-card {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        align-content: start !important;
+        gap: .4rem .75rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .55rem .75rem !important;
+      }
+      .m3-card > .mission-heading,
+      .m3-card > .phase-label {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card > .m3-word {
+        grid-column: 1 !important;
+        /* Antes era fila 3: la caja de la palabra empezaba a la altura
+           de los botones de sílabas, un renglón por debajo de la
+           instrucción, y quedaba desnivelada. Ahora arranca en la
+           fila 2, a la misma altura que la primera instrucción, y su
+           contenido queda centrado en vertical. Solo afecta a guiado
+           y huecos: en prueba la palabra no es hija directa de la
+           tarjeta, y en construcción/texto no hay caja de palabra. */
+        grid-row: 2 / span 6 !important;
+        align-self: stretch !important;
+        align-content: center !important;
+        padding: .65rem !important;
+      }
+      .m3-card > .m3-step,
+      .m3-card > .m3-syllables,
+      .m3-card > .syllable-map,
+      .m3-card > .m3-count,
+      .m3-card > .m3-result,
+      .m3-card > .helper-note,
+      .m3-card > .m3-builder,
+      .m3-card > .m3-writing-layout,
+      .m3-card > .m3-test-layout,
+      .m3-card > .m3-method-panel {
+        grid-column: 2 !important;
+        margin-block: 0 !important;
+      }
+      .m3-card > .m3-writing-layout,
+      .m3-card > .m3-test-layout {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-builder {
+        display: grid !important;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+        gap: .45rem !important;
+      }
+      .m3-card .m3-builder > .m3-step,
+      .m3-card .m3-builder > .m3-slots-area {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-builder > .m3-card-pool {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+      }
+      .m3-card .m3-builder > .m3-slots-area {
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+      }
+      .m3-card.m3-builder {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+      }
+      .m3-card.m3-builder > .mission-heading,
+      .m3-card.m3-builder > .m3-step {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card.m3-builder > .m3-card-pool {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .25rem !important;
+      }
+      .m3-card.m3-builder .m3-card-pool > button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 48px !important;
+        height: auto !important;
+        padding: .25rem !important;
+        font-size: 1rem !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+      .m3-card.m3-builder .m3-slot {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 48px !important;
+        height: auto !important;
+        padding: .3rem !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+      .m3-card.m3-builder > .m3-slots-area {
+        display: grid !important;
+        grid-column: 2 !important;
+        grid-row: 3 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        align-items: start !important;
+        gap: .3rem !important;
+      }
+      .m3-card.m3-builder .m3-slots {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .m3-card.m3-builder .m3-slot-group:nth-of-type(2) .m3-slots {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      .m3-card.m3-builder .m3-slot-group {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-inline-size: 0 !important;
+        padding: .35rem !important;
+      }
+      .m3-card .m3-card-pool,
+      .m3-card .m3-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+      }
+      .m3-card .m3-slot,
+      .m3-card .m3-card-token,
+      .m3-card .button {
+        min-height: 3rem !important;
+        padding: .45rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m3-card .m3-writing-layout,
+      .m3-card .m3-test-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .55rem !important;
+      }
+      .m3-card .m3-writing-layout > *,
+      .m3-card .m3-test-layout > * {
+        grid-column: auto !important;
+        grid-row: auto !important;
+      }
+      .m3-card .m3-writing-layout > .m3-step,
+      .m3-card .m3-test-layout > .m3-step {
+        grid-column: 1 / -1 !important;
+      }
+      .m3-card .m3-textarea {
+        min-height: 7rem !important;
+        height: 8rem !important;
+        padding: .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-card.m4-card,
+      .mission-card.m5-card {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .6rem .8rem !important;
+        gap: .45rem .8rem !important;
+      }
+      .m4-card > .mission-heading,
+      .m5-card > .mission-heading {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-intro,
+      .m5-card > .m4-intro {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+        font-size: 1rem !important;
+        line-height: 1.3 !important;
+      }
+      .m4-card .m4-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr) !important;
+        /* Novena tanda: con start, la columna corta (el aside) quedaba
+           ~90 px más baja que la del editor. Con stretch, los dos
+           paneles igualan su altura. */
+        align-items: stretch !important;
+        gap: .6rem !important;
+      }
+      .m4-card .m4-layout > .m4-panel:first-child {
+        display: grid !important;
+        grid-column: 1 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .45rem !important;
+        padding: .65rem !important;
+      }
+      /* Estilo 4 (segunda revisión): en M4-C el panel es hijo único y
+         quedaba solo en la primera columna (~55% del ancho). Con un
+         solo panel, ocupa todo el ancho de la tarjeta. */
+      .m4-card .m4-layout > .m4-panel:only-child { grid-column: 1 / -1 !important; }
+      .m4-card .m4-layout > aside {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        padding: .65rem !important;
+      }
+      .m4-card .m4-layout > .m4-panel:first-child > h2 {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-prompt,
+      .m4-card .m4-selected-word {
+        grid-column: 1 / -1 !important;
+        align-self: center !important;
+        margin: 0 !important;
+        padding: .55rem !important;
+      }
+      .m4-card .m4-options,
+      .m4-card .m4-form-analysis {
+        grid-column: 1 / -1 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-rule-options,
+      .m4-card .m4-tilde-options,
+      .m4-card .m4-rules {
+        grid-column: 1 / -1 !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: 0 !important;
+      }
+      .m4-card .m4-form-analysis article {
+        padding: .45rem !important;
+      }
+      .m4-card .m4-form-analysis .syllable-chip {
+        min-height: 2.4rem !important;
+        padding: .3rem .4rem !important;
+        font-size: 1rem !important;
+      }
+      .m4-card .m4-news-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+        /* Estilo 5 (segunda revisión): el panel derecho quedaba mucho
+           más corto que la noticia y dejaba blanco debajo. Con stretch
+           ambos paneles igualan su altura. */
+        align-items: stretch !important;
+        gap: .6rem !important;
+      }
+      .m4-card .m4-news-layout > * {
+        grid-column: auto !important;
+      }
+      .m4-card .m4-news,
+      .m4-card .m4-panel,
+      .m4-card .m4-empty-panel {
+        padding: .65rem !important;
+      }
+      .m4-card .m4-layout > .m4-empty-panel {
+        align-self: start !important;
+        align-content: start !important;
+        justify-items: start !important;
+        min-height: 0 !important;
+        text-align: left !important;
+      }
+      .m4-card .m4-news-layout > .m4-empty-panel {
+        align-self: start !important;
+        align-content: start !important;
+        justify-items: start !important;
+        min-height: 0 !important;
+        text-align: left !important;
+      }
+      .m4-card .m4-news-line {
+        padding: .3rem .4rem !important;
+        line-height: 1.35 !important;
+      }
+      .m4-card .m4-word-link,
+      .m4-card .m4-options .button,
+      .m4-card .m4-rules .button,
+      .m4-card .m4-tilde-options .button,
+      .m4-card .m4-produced {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m4-card .m4-produced {
+        min-height: 8rem !important;
+      }
+      .mission-card.m5-card {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .m5-card .m5-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr) !important;
+        align-items: start !important;
+        gap: .6rem !important;
+      }
+      .m5-card .m5-layout > * {
+        grid-column: auto !important;
+      }
+      .m5-card .m5-layout > section.m5-panel,
+      .m5-card .m5-layout > div.m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start !important;
+        gap: .4rem !important;
+      }
+      .m5-card .m5-recipient-purpose {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .4rem !important;
+      }
+      .m5-card .m5-layout .m5-panel,
+      .m5-card .m5-panel,
+      .m5-card .m5-step-card,
+      .m5-card .m5-note-paper {
+        padding: .65rem !important;
+      }
+      .m5-card .m5-counter-grid {
+        gap: .3rem !important;
+        margin: .3rem 0 !important;
+      }
+      .m5-card .m5-counter {
+        padding: .35rem !important;
+        font-size: .85rem !important;
+      }
+      .m5-card .m5-checklist {
+        gap: .35rem !important;
+        margin-top: .25rem !important;
+      }
+      .m5-card .m5-checklist label {
+        min-height: 3rem !important;
+        padding: .4rem .5rem !important;
+        font-size: 1rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-fields select,
+      .m5-card .m5-fields input,
+      .m5-card .m5-fields textarea {
+        min-height: 3rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-fields textarea {
+        min-height: 11rem !important;
+        height: auto !important;
+      }
+      .m5-card .m5-review-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .75fr) minmax(0, .6fr) !important;
+        grid-template-areas:
+          "editor finding evidence"
+          "editor finding evidence"
+          "checklist checklist checklist"
+          !important;
+        /* Estilo 2 (segunda revisión): las columnas quedaban desiguales
+           y el área "requirements" vacía (el panel se quitó) dejaba
+           hueco. Ahora son dos columnas de igual altura y el "?" vive
+           dentro del panel de detectadas, no en una columna propia. */
+        align-items: stretch !important;
+        gap: .45rem .65rem !important;
+      }
+      @media (min-width: 760px) {
+        .stage:has(.m5-review-card) {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          padding-bottom: .1rem !important;
+        }
+        .stage:has(.m5-review-card) > #stage-content {
+          flex: 0 0 auto !important;
+          width: 100% !important;
+        }
+        .stage:has(.m5-review-card) > #action-bar {
+          position: static !important;
+          grid-row: auto !important;
+          margin-top: .4rem !important;
+        }
+      }
+      .m5-card .m5-review-layout > .m5-panel:first-child {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area {
+        display: grid !important;
+        grid-area: editor !important;
+        /* Estilo 2: el cuadro de la nota crece con la columna (antes
+           quedaba corto y dejaba un hueco blanco enorme debajo). */
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        align-content: stretch !important;
+        gap: .4rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > h2 {
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto auto auto minmax(11rem, 1fr) !important;
+        align-content: stretch !important;
+        gap: .35rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding {
+        grid-area: finding !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding .m5-step-card {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
+      .m5-card .m5-review-layout #m5-evidence-area {
+        grid-area: evidence !important;
+        display: flex !important;
+        flex-direction: column !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-evidence-area .m5-evidence {
+        flex: 1 1 auto !important;
+      }
+      .m5-card .m5-review-layout #m5-review-stale {
+        grid-area: finding !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar > fieldset {
+        grid-area: checklist !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      .m5-card .m5-review-layout > .m5-review-sidebar > .m5-requirements {
+        grid-area: requirements !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        grid-area: privacy !important;
+        margin: 0 !important;
+        padding: .45rem !important;
+        font-size: .85rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-line-count,
+      .m5-card .m5-review-sidebar .m5-panel > p {
+        font-size: .9rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements > p:last-child {
+        font-size: .82rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist label {
+        min-height: 2.5rem !important;
+        padding: .25rem .35rem !important;
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .2rem !important;
+        margin-top: .25rem !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset > p {
+        margin: .25rem 0 0 !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence h3 {
+        font-size: .9rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend,
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status {
+        margin: .15rem 0 !important;
+        font-size: .84rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list { gap: .15rem !important; margin-top: .2rem !important; }
+      .m5-card .m5-review-layout .m5-privacy {
+        font-size: .84rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        position: relative !important;
+        z-index: 3;
+        display: flex;
+        justify-content: flex-end;
+        align-self: start;
+        overflow: visible;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .m5-card .m5-engine-info { position: relative; }
+      .m5-card .m5-engine-info summary {
+        display: grid;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--hint-soft);
+        box-shadow: 0 2px 0 var(--ink);
+        font-size: 1.1rem;
+        font-weight: 900;
+        cursor: pointer;
+        list-style: none;
+      }
+      .m5-card .m5-engine-info summary::-webkit-details-marker { display: none; }
+      .m5-card .m5-engine-info summary:hover { background: var(--yellow); }
+      .m5-card .m5-engine-message {
+        position: absolute;
+        top: calc(100% + .45rem);
+        right: 0;
+        z-index: 10;
+        width: min(22rem, calc(100vw - 2rem));
+        padding: .65rem .75rem;
+        border: 2px solid var(--ink);
+        border-radius: .75rem;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        font-size: .82rem;
+        line-height: 1.3;
+      }
+      .m5-card .m5-engine-message p { margin: .2rem 0 0 !important; }
+      .m5-card .m5-engine-message strong { display: block; }
+      .m5-card .m5-review-layout .m5-finding-nav { gap: .2rem; margin: .2rem 0; }
+      .m5-card .m5-review-layout .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+        box-shadow: 0 1px 0 rgba(29, 23, 48, .12);
+      }
+      .m5-card .m5-review-layout .m5-token {
+        padding: .12rem .35rem !important;
+        font-size: .9rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding > p {
+        margin: .2rem 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements {
+        padding: .5rem !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements h2 {
+        margin-bottom: .25rem !important;
+        font-size: .95rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist input {
+        width: 1.15rem !important;
+        height: 1.15rem !important;
+        min-height: 1.15rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > input {
+        min-height: 2.5rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > textarea {
+        height: 5.2rem !important;
+        min-height: 5.2rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-fields > label {
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-review-card .mission-heading h1 {
+        font-size: 2.25rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-review-card .mission-heading > div:first-child { flex: 1 1 auto; min-width: 0; }
+      .m5-review-card .mission-heading .m5-heading-label {
+        max-width: none !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      @media (min-width: 760px) and (max-height: 740px) {
+        .m5-review-card {
+          gap: .3rem !important;
+          margin: .05rem auto .2rem !important;
+          padding: .2rem .7rem !important;
+        }
+        .m5-review-card .mission-heading { gap: .35rem !important; }
+        .m5-review-card .mission-heading h1 { font-size: 2rem !important; }
+        .m5-review-card .mission-heading .m5-heading-label {
+          margin-top: .35rem !important;
+          padding: .25rem .4rem !important;
+        }
+        .m5-review-card .m5-review-layout { row-gap: .2rem !important; }
+        .m5-review-card .m5-editor-area > .m5-fields { gap: .2rem !important; }
+        .m5-review-card .m5-editor-area .m5-fields > textarea {
+          height: 4.2rem !important;
+          min-height: 4.2rem !important;
+        }
+      }
+      @media (min-width: 1500px) and (min-height: 850px) {
+        .m5-review-card .m5-editor-area .m5-fields > textarea {
+          height: 15rem !important;
+          min-height: 15rem !important;
+        }
+      }
+      .m5-card .m5-finding-nav .button,
+      .m5-card .m5-step-options .button,
+      .m5-card .m5-ignore-link {
+        min-height: 2.75rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-ignore-link {
+        width: auto !important;
+      }
+      .m5-card .m5-step-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .m5-card .m5-step-card h3,
+      .m5-card .m5-panel h2 {
+        margin-block: .2rem !important;
+        font-size: 1rem !important;
+      }
+      /* Decimoséptima tanda: las secciones medias van en .report-columns,
+         dos columnas independientes (cada una fluye sola). Antes las
+         secciones iban emparejadas por filas y la fila "barras + historial"
+         dejaba un hueco en blanco bajo "Aún no hay ediciones anteriores"
+         (la nota no podía subir). Ahora el historial queda compacto arriba
+         y la nota sube justo debajo, sin hueco. */
+      .mission-end[data-screen="report"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        grid-template-areas:
+          "kicker kicker"
+          "title top-actions"
+          "intro top-actions"
+          "reaction reaction"
+          "score seals"
+          "columns columns" !important;
+        align-content: start !important;
+        gap: .3rem .8rem !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        padding: .45rem .65rem !important;
+      }
+      .mission-end[data-screen="report"] > :nth-child(1) { grid-area: kicker !important; }
+      .mission-end[data-screen="report"] > :nth-child(2) { grid-area: title !important; }
+      .mission-end[data-screen="report"] > :nth-child(3) { grid-area: intro !important; }
+      .mission-end[data-screen="report"] > :nth-child(4) { grid-area: reaction !important; }
+      .mission-end[data-screen="report"] > :nth-child(5) { grid-area: score !important; }
+      .mission-end[data-screen="report"] > :nth-child(6) { grid-area: seals !important; }
+      .mission-end[data-screen="report"] > :nth-child(7) { grid-area: columns !important; }
+      .mission-end[data-screen="report"] .report-columns {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: .8rem !important;
+      }
+      /* En .report-col (flex en columna) el align-self:end del h2 lo
+         alinearía a la derecha; aquí vuelve a estirarse a lo ancho. */
+      .mission-end[data-screen="report"] .report-col h2 {
+        align-self: stretch !important;
+      }
+      .mission-end[data-screen="report"] h1 {
+        margin: 0 !important;
+        font-size: clamp(1.7rem, 3vw, 2.4rem) !important;
+      }
+      .mission-end[data-screen="report"] h2 {
+        align-self: end !important;
+        margin: .2rem 0 0 !important;
+        font-size: 1.25rem !important;
+      }
+      .mission-end[data-screen="report"] > p,
+      .mission-end[data-screen="report"] .m5-rubric-note p,
+      .mission-end[data-screen="report"] .m5-rubric-note li {
+        margin: .1rem 0 !important;
+        font-size: 1rem !important;
+        line-height: 1.3 !important;
+      }
+      .mission-end[data-screen="report"] .reaction {
+        grid-template-columns: 3.5rem minmax(0, 1fr) !important;
+        gap: .5rem !important;
+        margin: 0 !important;
+      }
+      .mission-end[data-screen="report"] .reaction-art {
+        width: 3.5rem !important;
+        height: 3.5rem !important;
+      }
+      .mission-end[data-screen="report"] .reaction-art svg {
+        width: 2.6rem !important;
+        height: 2.6rem !important;
+      }
+      .mission-end[data-screen="report"] .speech,
+      .mission-end[data-screen="report"] .end-score {
+        margin: 0 !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-seal-row {
+        align-self: center !important;
+        gap: .25rem !important;
+        margin: 0 !important;
+      }
+      .mission-end[data-screen="report"] .m5-seal {
+        padding: .25rem .4rem !important;
+        font-size: .85rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bars {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .3rem .6rem !important;
+        margin: .1rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-row {
+        grid-template-columns: minmax(0, 1fr) 2rem !important;
+        gap: .2rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-track {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        height: .75rem !important;
+      }
+      .mission-end[data-screen="report"] .report-bar-row strong {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice .m5-practice-hidden {
+        display: none !important;
+        visibility: visible !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice {
+        /* Decimoctava tanda: la mini práctica crece para llenar su columna
+           (antes quedaba un hueco en blanco debajo) y su contenido es más
+           grande, para que no se vea vacía. */
+        align-self: stretch !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: .55rem !important;
+        padding: 1rem !important;
+        min-height: 24rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice-word {
+        font-size: 2rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice h3 {
+        font-size: 1.35rem !important;
+      }
+      /* Décima tanda: los botones del pie del informe suben a la esquina
+         superior derecha, junto al crédito de las creadoras. */
+      .mission-end[data-screen="report"].sticker > .report-top-actions {
+        grid-area: top-actions !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      }
+      .mission-end[data-screen="report"] .m5-practice .button {
+        min-height: 3.5rem !important;
+        padding: .7rem 1rem !important;
+        font-size: 1.15rem !important;
+      }
+      .mission-end[data-screen="report"] .profile-actions .button {
+        min-height: 2.6rem !important;
+        padding: .4rem .55rem !important;
+        font-size: 1rem !important;
+      }
+      .mission-end[data-screen="report"] .history-list {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .25rem !important;
+        margin: .1rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .history-item {
+        padding: .35rem .45rem !important;
+        font-size: 1rem !important;
+        line-height: 1.25 !important;
+      }
+      .mission-end:not([data-screen="report"]) {
+        max-width: 70rem !important;
+      }
+      .mission-end[data-screen="report"] .history-item small {
+        font-size: .9rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-report-note {
+        /* Estilo 10 (segunda revisión): esta regla volvía a poner
+           max-height 18rem con barra interna en escritorio y anulaba
+           la corrección de la sexta tanda. La nota crece con la página. */
+        max-height: none !important;
+        overflow: visible !important;
+        padding: .55rem !important;
+      }
+      .mission-end[data-screen="report"] .m5-report-note h2 {
+        margin: .25rem 0 !important;
+      }
+      .mission-end[data-screen="report"] .m5-rubric-note {
+        margin: .1rem 0 !important;
+        padding: .4rem .55rem !important;
+      }
+      .mission-end[data-screen="report"] .profile-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+        margin: .1rem 0 0 !important;
+      }
+    }
+    @media (min-width: 760px) and (max-width: 1239px) {
+      .stage:has(.m5-review-card) {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding-bottom: .1rem !important;
+      }
+      .stage:has(.m5-review-card) > #stage-content {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+      }
+      .stage:has(.m5-review-card) > #action-bar {
+        position: static !important;
+        grid-row: auto !important;
+        margin-top: .4rem !important;
+      }
+      .m5-review-card {
+        gap: .35rem !important;
+        margin: .1rem auto .2rem !important;
+        padding: .5rem .7rem !important;
+      }
+      .m5-review-card .mission-heading {
+        gap: .4rem !important;
+      }
+      .m5-review-card .mission-heading h1 {
+        font-size: 2rem !important;
+      }
+      .m5-review-card .mission-heading > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .m5-review-card .mission-heading .m5-heading-label {
+        max-width: none !important;
+        margin-top: .35rem !important;
+        padding: .3rem .45rem !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .75fr) minmax(0, .6fr) !important;
+        grid-template-areas:
+          "editor finding evidence"
+          "editor finding evidence"
+          "checklist checklist checklist" !important;
+        align-items: stretch !important;
+        gap: .35rem .55rem !important;
+      }
+      .m5-card .m5-review-layout > .m5-panel:first-child,
+      .m5-card .m5-review-layout > .m5-review-sidebar {
+        display: contents !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area {
+        display: grid !important;
+        grid-area: editor !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        align-content: stretch !important;
+        gap: .3rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > h2 {
+        margin: 0 !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area > .m5-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto auto auto minmax(11rem, 1fr) !important;
+        align-content: stretch !important;
+        gap: .25rem !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > label {
+        margin: 0 !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > input {
+        min-height: 2.5rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout .m5-editor-area .m5-fields > textarea {
+        height: auto !important;
+        min-height: 11rem !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding {
+        grid-area: finding !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding .m5-step-card {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
+      .m5-card .m5-review-layout #m5-evidence-area {
+        grid-area: evidence !important;
+        display: flex !important;
+        flex-direction: column !important;
+        min-width: 0 !important;
+      }
+      .m5-card .m5-review-layout #m5-evidence-area .m5-evidence {
+        flex: 1 1 auto !important;
+      }
+      .m5-card .m5-review-layout #m5-review-stale {
+        grid-area: finding !important;
+      }
+      .m5-card .m5-review-layout .m5-privacy {
+        position: relative !important;
+        z-index: 3;
+        display: flex;
+        grid-area: privacy !important;
+        justify-content: flex-end;
+        align-self: start;
+        overflow: visible;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      .m5-card .m5-engine-info { position: relative; }
+      .m5-card .m5-engine-info summary {
+        display: grid;
+        width: 2.25rem;
+        height: 2.25rem;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--hint-soft);
+        box-shadow: 0 2px 0 var(--ink);
+        font-size: 1.1rem;
+        font-weight: 900;
+        cursor: pointer;
+        list-style: none;
+      }
+      .m5-card .m5-engine-info summary::-webkit-details-marker { display: none; }
+      .m5-card .m5-engine-info summary:hover { background: var(--yellow); }
+      .m5-card .m5-engine-message {
+        position: absolute;
+        top: calc(100% + .45rem);
+        right: 0;
+        z-index: 10;
+        width: min(22rem, calc(100vw - 2rem));
+        padding: .65rem .75rem;
+        border: 2px solid var(--ink);
+        border-radius: .75rem;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        font-size: .82rem;
+        line-height: 1.3;
+      }
+      .m5-card .m5-engine-message p { margin: .2rem 0 0 !important; }
+      .m5-card .m5-engine-message strong { display: block; }
+      .m5-card .m5-review-layout .m5-finding-nav {
+        gap: .2rem;
+        margin: .2rem 0;
+      }
+      .m5-card .m5-review-layout .m5-finding-nav .button {
+        min-height: 2.2rem !important;
+        padding: .2rem .4rem !important;
+        font-size: .78rem !important;
+        line-height: 1.1 !important;
+        box-shadow: 0 1px 0 rgba(29, 23, 48, .12);
+      }
+      .m5-card .m5-review-layout .m5-token {
+        padding: .12rem .35rem !important;
+        font-size: .9rem !important;
+        line-height: 1.1 !important;
+      }
+      .m5-card .m5-review-layout #m5-current-finding > p {
+        margin: .2rem 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset {
+        grid-area: checklist !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: .35rem .5rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .2rem !important;
+        margin-top: .2rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-checklist label {
+        min-height: 2.3rem !important;
+        padding: .2rem .3rem !important;
+        font-size: .82rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar > fieldset > p {
+        margin: .2rem 0 0 !important;
+        font-size: .78rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements {
+        grid-area: requirements !important;
+        min-width: 0 !important;
+        padding: .45rem !important;
+      }
+      .m5-card .m5-review-sidebar > .m5-requirements h2 {
+        margin: 0 0 .2rem !important;
+        font-size: .9rem !important;
+      }
+      .m5-card .m5-review-sidebar .m5-panel > p,
+      .m5-card .m5-review-sidebar .m5-line-count {
+        margin: .2rem 0 !important;
+        font-size: .9rem !important;
+        line-height: 1.3 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-counter-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .2rem !important;
+        margin: .25rem 0 !important;
+      }
+      .m5-card .m5-review-sidebar .m5-counter {
+        padding: .25rem .35rem !important;
+        font-size: .78rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-card {
+        padding: .45rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-card h3 {
+        margin: .15rem 0 !important;
+        font-size: .9rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-step-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: .3rem !important;
+      }
+      .m5-card .m5-review-layout .m5-step-options .button {
+        min-width: 0 !important;
+        min-height: 3rem !important;
+        padding: .25rem .35rem !important;
+        font-size: 1rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence {
+        margin-top: .35rem !important;
+        padding: .35rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence h3 {
+        margin: 0 0 .15rem !important;
+        font-size: .9rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend,
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status,
+      .m5-card .m5-review-layout .m5-evidence-list {
+        font-size: .85rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-legend {
+        margin: .15rem 0 !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence .m5-review-status {
+        margin: .15rem 0 !important;
+        padding: .2rem .3rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list {
+        gap: .1rem !important;
+        margin-top: .2rem !important;
+      }
+      .m5-card .m5-review-layout .m5-evidence-list li {
+        padding: .1rem .25rem !important;
+        line-height: 1.2 !important;
+      }
+      .m5-card .m5-engine-message {
+        width: min(18rem, calc(100vw - 2rem));
+        padding: .5rem .6rem;
+        font-size: .8rem;
+        line-height: 1.25;
+      }
+      .m5-card .m5-engine-message p {
+        margin: .2rem 0 0 !important;
+        font-size: .85rem !important;
+        line-height: 1.25 !important;
+      }
+      .m5-card .m5-engine-info[open] {
+        width: 100%;
+      }
+      .m5-card .m5-engine-info[open] .m5-engine-message {
+        position: static;
+        width: 100%;
+        margin-top: .35rem;
+      }
+      .m5-card .m5-review-sidebar .m5-counter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (min-width: 760px) and (max-width: 1239px) and (max-height: 700px) {
+      .stage:has(.m5-review-card) {
+        display: grid !important;
+        grid-template-rows: minmax(0, 1fr) auto !important;
+        gap: .3rem !important;
+        overflow: hidden !important;
+        min-height: 0 !important;
+      }
+      .stage:has(.m5-review-card) > #stage-content {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+      }
+      .stage:has(.m5-review-card) > #action-bar {
+        align-self: end !important;
+        margin: 0 !important;
+      }
+    }
