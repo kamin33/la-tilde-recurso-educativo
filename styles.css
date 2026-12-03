@@ -967,6 +967,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
   .paperhead { padding-top: max(.5rem, env(safe-area-inset-top)); }
 }
 
+@media (max-width: 446px) {
+  /* En celular angosto se oculta "PÁG 02/5" (no es info importante)
+     para que quepan el logo, los puntos, la racha y el menú. */
+  .compact-page { display: none; }
+  .compact-logo { margin-right: auto; }
+}
+
 @media (max-width: 320px) {
   .compact-logo { display: none; }
   .compact-score, .compact-streak { padding: .15rem .4rem; }
