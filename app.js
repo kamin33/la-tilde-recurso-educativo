@@ -3276,9 +3276,9 @@ if (window.MENSAJES_REACCION) {
   ];
   window.MENSAJES_REACCION.aciertoNeutro = [
     "¡Bien! La fuerza está clara.",
-    "¡Exacto! Sigamos con el semáforo.",
+    "¡Exacto! Sigamos con la siguiente palabra.",
     "Ese oído editorial va fino.",
-    "¡Muy bien! Un paso más del semáforo."
+    "¡Muy bien! Sigamos con el siguiente paso."
   ];
   window.MENSAJES_REACCION.errorLeveSinTilde = [
     "Casi, casi. Escucha dónde cae la fuerza de voz.",
@@ -3458,7 +3458,7 @@ function actualizarBarraParaMision() {
     if (state.m3Fase === "guiado") {
       const listo = state.m3Paso === 2;
       actualizarBarraAccion(
-        listo ? state.m3Indice < m3GuiadoIdsActuales.length - 1 ? "Siguiente palabra →" : "Seguir: con huecos →" : "Sigue el semáforo",
+        listo ? state.m3Indice < m3GuiadoIdsActuales.length - 1 ? "Siguiente palabra →" : "Seguir: con huecos →" : "Sigue los pasos",
         listo ? avanzarGuiadoM3 : () => {},
         "",
         null,
@@ -3995,7 +3995,7 @@ function m3CabeceraMarkup(seccion, indice, total) {
   // Cabecera mínima: solo misión + sección y el título. La píldora
   // larga con la explicación de la fase se quitó porque distraía y
   // alargaba la cabecera; "Manual de estilo" es el nombre de la
-  // misión 3 y el semáforo es su actividad.
+  // misión 3 y los pasos son su actividad.
   return `<header class="mission-heading">
     <div>
       <p class="kicker">Misión 3 · ${escaparHTML(seccion)}</p>
@@ -4006,11 +4006,13 @@ function m3CabeceraMarkup(seccion, indice, total) {
 }
 
 function m4CabeceraMarkup(tituloFase, indice, total, contador = `${indice + 1} / ${total}`) {
+  // 15.6: el subtítulo de fase solo se muestra si hay texto (M4-A ya no
+  // lleva "A) Pares mínimos"; B y C conservan el suyo).
   return `<header class="mission-heading">
     <div>
       <p class="kicker">Página 4 · Fe de erratas</p>
       <h1 tabindex="-1">Fe de erratas</h1>
-      <p class="m4-phase-label">${escaparHTML(tituloFase)}</p>
+      ${tituloFase ? `<p class="m4-phase-label">${escaparHTML(tituloFase)}</p>` : ""}
     </div>
     <span class="page-sticker">${escaparHTML(contador)}</span>
   </header>`;
@@ -4060,7 +4062,7 @@ function renderizarGuiadoM3() {
          ${mapaSilabico(palabra)}
          <div class="m3-count">La fuerza cae en la ${escaparHTML(m3Posicion(palabra))}.</div>
          <p class="m3-step">3. ¿Cómo termina la palabra?</p>${m3TerminacionMarkup()}`
-      : `<p class="m3-step">4. Resultado del semáforo</p>
+      : `<p class="m3-step">4. Resultado</p>
          <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
          <div class="m3-result-why ${palabra.lleva_tilde ? "is-yes" : "is-no"}"><strong>Por qué</strong><span>${escaparHTML(explicaTilde(palabra))}</span></div>`;
   stage.innerHTML = `<section class="mission-card sticker m3-card">
@@ -4080,7 +4082,7 @@ function renderizarGuiadoM3() {
       renderizarGuiadoM3();
       // La sílaba se muestra SIN tilde: con tilde («sá») le adelantaba
       // al estudiante que la palabra lleva tilde, que es el resultado
-      // final del semáforo (paso 4), no el de este paso. La reacción
+      // final de los pasos (paso 4), no el de este paso. La reacción
       // tampoco puede nombrar la tilde todavía: por eso "aciertoNeutro".
       m3MostrarFeedback("aciertoNeutro", `¡La fuerza está en «${sinTildes(palabra.silabas[palabra.tonica])}»! Contando desde el final: ${m3Posicion(palabra)}.`, "ok");
     });
@@ -4098,7 +4100,7 @@ function renderizarGuiadoM3() {
       }
       state.m3Paso = 2;
       renderizarGuiadoM3();
-      m3MostrarFeedback("aciertoNeutro", `¡Bien observado! Termina en «${palabra.termina}». El resultado aparece en el semáforo.`, "ok");
+      m3MostrarFeedback("aciertoNeutro", `¡Bien observado! Termina en «${palabra.termina}». El resultado aparece en el siguiente paso.`, "ok");
     });
   });
   actualizarCabecera();
@@ -4166,7 +4168,7 @@ function renderizarHuecosM3() {
   } else if (state.m3Paso === 3) {
     pasoMarkup = `<p class="m3-step">4. Con esa clase y terminación, ¿lleva tilde?</p>${m3OpcionTildeMarkup()}`;
   } else {
-    pasoMarkup = `<p class="m3-step">5. Semáforo completo</p>
+    pasoMarkup = `<p class="m3-step">5. Pasos completos</p>
       <div class="m3-count">Contando desde el final: ${escaparHTML(m3Posicion(palabra))}.</div>
       <div class="m3-result ${palabra.lleva_tilde ? "is-yes" : "is-no"}">${palabra.lleva_tilde ? "Lleva tilde" : "No lleva tilde"}</div>
       <div class="m3-result-why ${palabra.lleva_tilde ? "is-yes" : "is-no"}"><strong>Por qué</strong><span>${escaparHTML(explicaTilde(palabra))}</span></div>`;
@@ -4399,15 +4401,15 @@ function renderizarTextoM3() {
   // 15.5: las 4 cosas son solo recomendaciones (sin validación ni verde).
   const recomendaciones = [
     "Usa conectores de secuencia (primero, luego, después, finalmente).",
-    "Menciona la sílaba tónica.",
+    "Explica el tipo de palabra: Según la posición de la sílaba tónica.",
     "Menciona las cuatro clases de palabras.",
-    "Menciona la terminación de la palabra."
+    "Explica la regla de terminación: Dile qué hacer si termina en N, S o vocal."
   ].map((etiqueta) => `<li>${etiqueta}</li>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-writing-card">
     ${m3CabeceraMarkup("D · Tu texto", 0, 1)}
     <div class="m3-writing-layout">
       <div class="m3-writing-editor">
-        <label class="m3-step" for="m3-manual-text">Explícale a un compañero de aula cómo saber si una palabra lleva tilde.</label>
+        <label class="m3-step" for="m3-manual-text">Explícale a un compañero el paso a paso que debe seguir para saber si una palabra lleva tilde.</label>
         <textarea id="m3-manual-text" class="m3-textarea" maxlength="4000" placeholder="Escribe con tus propias palabras…" aria-describedby="m3-word-count">${escaparHTML(texto)}</textarea>
         <p id="m3-word-count" class="attempt-note">${revision.cantidad} palabras · Entre ${MIN_PALABRAS_MANUAL_M3} y ${MAX_PALABRAS_MANUAL_M3}</p>
       </div>
@@ -4648,7 +4650,7 @@ function renderizarParesM4() {
   const opciones = par.formas.map((forma) => `<button class="button button-primary" type="button" data-m4-pair="${escaparHTML(forma)}"
     aria-pressed="${state.m4Seleccion === forma}" ${state.m4Resuelta || state.m4Respuesta ? "disabled" : ""}>${escaparHTML(forma)}</button>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m4-card">
-    ${m4CabeceraMarkup("A) Pares mínimos", state.m4Indice, pares.length)}
+    ${m4CabeceraMarkup("", state.m4Indice, pares.length)}
     <div class="m4-layout">
       <section class="m4-panel">
         <h2>¿Qué palabra completa el titular?</h2>
