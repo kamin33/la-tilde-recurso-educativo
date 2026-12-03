@@ -228,7 +228,7 @@
           <span class="podio-total">${fila.total}<small>pts</small></span>
         </li>`).join("");
       podio.hidden = false;
-      cont.innerHTML = `<div class="tabla-wrap"><table>
+      cont.innerHTML = `<div class="tabla-wrap" role="region" aria-label="Tabla de misiones" tabindex="0"><table>
         <caption class="sr">Ranking completo de misiones</caption>
         <thead><tr><th scope="col">#</th><th scope="col">Estudiante</th><th scope="col" class="num">Misiones</th><th scope="col" class="num">Textos</th><th scope="col" class="num">Total</th></tr></thead>
         <tbody>${filas.map((fila, i) => `<tr class="${i < 3 ? "top-" + (i + 1) : ""}">

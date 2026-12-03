@@ -653,7 +653,7 @@
         cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
         return;
       }
-      cont.innerHTML = `<div class="tabla-wrap"><table>
+      cont.innerHTML = `<div class="tabla-wrap" role="region" aria-label="Tabla de misiones" tabindex="0"><table>
         <thead><tr><th scope="col">#</th><th scope="col">Estudiante</th><th scope="col" class="num">Misiones</th><th scope="col" class="num">Textos</th><th scope="col" class="num">Total</th></tr></thead>
         <tbody>${filas.map((fila, i) => `<tr class="${i < 3 ? "top-" + (i + 1) : ""}">
           <td><span class="rank">${i + 1}</span></td><td class="nombre">${esc(fila.nombre)}</td>
