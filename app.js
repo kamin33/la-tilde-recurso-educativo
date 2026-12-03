@@ -3879,7 +3879,6 @@ function renderizarPortada() {
             <button id="delete-all" class="button button-coral" type="button">Borrar todo</button>
           </div>
         </details>
-        <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelector("#continue-profile").addEventListener("click", () => {
       if (cargarPerfil(id)) {
@@ -3919,7 +3918,6 @@ function renderizarPortada() {
           <button id="new-profile" class="button button-coral" type="button">Nuevo/a editor/a</button>
           <button id="delete-all" class="button" type="button">Borrar todo</button>
         </div>
-        <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelector("#new-profile").addEventListener("click", () => {
       state.crearPerfilVisible = true;
@@ -3952,7 +3950,6 @@ function renderizarPortada() {
             ${Object.keys(store.perfiles).length ? '<button id="delete-all" class="button button-coral" type="button">Borrar todo</button>' : ""}
           </div>` : ""}
         ${comoFuncionaMarkup()}
-        <p class="privacy-note">Tu progreso se guarda solo en este navegador.</p>
       </section>`;
     stage.querySelectorAll("[data-profile]").forEach((boton) => {
       boton.addEventListener("click", () => {
