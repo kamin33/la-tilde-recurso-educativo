@@ -99,6 +99,7 @@ const state = {
   // revisar; antes de revisar el estudiante puede cambiar de opinión.
   m3ClaseFija: false,
   m3TildeFija: false,
+  m3PruebaFallo: false,
   m4Parte: "pares",
   m4Indice: 0,
   m4Reparadas: [],
@@ -180,7 +181,8 @@ function reiniciarEstadoMision3() {
     m3Tilde: null,
     m3Resuelta: false,
     m3ClaseFija: false,
-    m3TildeFija: false
+    m3TildeFija: false,
+    m3PruebaFallo: false
   });
 }
 
@@ -3907,7 +3909,7 @@ function comprobarMision2() {
     const anterior = state.puntaje;
     state.racha += 1;
     state.mejorRacha = Math.max(state.mejorRacha, state.racha);
-    state.puntaje += [15, 12, 9, 6][state.pistaM2];
+    state.puntaje += [15, 10, 5, 0][state.pistaM2];
     state.resueltaM2 = true;
     state.feedbackM2 = retroalimentacion(
       tipoSegunTilde(tipoAcierto(), palabra.lleva_tilde),
@@ -4476,6 +4478,7 @@ function iniciarPruebaM3() {
   state.m3Clase = "";
   state.m3Tilde = null;
   state.m3Resuelta = false;
+  state.m3PruebaFallo = false;
   renderizarMision3();
 }
 
@@ -4542,6 +4545,7 @@ function comprobarPruebaM3() {
   const palabra = buscarPalabra(m3PruebaIdsActuales[state.m3Indice]);
   if (state.m3Clase !== palabra.clase || state.m3Tilde !== palabra.lleva_tilde) {
     m3ContarError(palabra);
+    state.m3PruebaFallo = true;
     const parteCorrecta = state.m3Clase === palabra.clase
       ? "La clase está bien; revisa tu decisión sobre la tilde."
       : state.m3Tilde === palabra.lleva_tilde
@@ -4565,10 +4569,11 @@ function comprobarPruebaM3() {
     return;
   }
   state.m3Resuelta = true;
-  const sumoPuntos = otorgarPuntosUnaVez(`m3-prueba:${palabra.palabra}`, 10);
-  celebrar(true, sumoPuntos ? 10 : 0);
+  const puntosM3 = state.m3PruebaFallo ? 5 : 10;
+  const sumoPuntos = otorgarPuntosUnaVez(`m3-prueba:${palabra.palabra}`, puntosM3);
+  celebrar(true, sumoPuntos ? puntosM3 : 0);
   actualizarSeleccionPruebaM3();
-  m3MostrarFeedback(tipoSegunTilde("acierto", palabra.lleva_tilde), `${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}${sumoPuntos ? " +10 puntos." : ""}`, "ok");
+  m3MostrarFeedback(tipoSegunTilde("acierto", palabra.lleva_tilde), `${claseBonita(palabra.clase)}: ${palabra.lleva_tilde ? "sí" : "no"} lleva tilde. ${explicaTilde(palabra)}${sumoPuntos ? ` +${puntosM3} puntos.` : ""}`, "ok");
 }
 
 function avanzarPruebaM3() {
@@ -4579,6 +4584,7 @@ function avanzarPruebaM3() {
   state.m3Resuelta = false;
   state.m3ClaseFija = false;
   state.m3TildeFija = false;
+  state.m3PruebaFallo = false;
   if (state.m3Indice >= m3PruebaIdsActuales.length) {
     state.m3Fase = "fin";
     completarMision("mision3");
@@ -4698,7 +4704,7 @@ function comprobarParMinimoM4() {
     const puntosAnteriores = state.puntaje;
     state.racha += 1;
     state.mejorRacha = Math.max(state.mejorRacha, state.racha);
-    state.puntaje += [15, 12, 9, 6][state.m4Pista];
+    state.puntaje += [15, 10, 5, 0][state.m4Pista];
     state.m4Resuelta = true;
     guardarProgreso();
     celebrar(true, state.puntaje - puntosAnteriores, stage.querySelector(`[data-m4-pair="${CSS.escape(state.m4Seleccion)}"]`));
