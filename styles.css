@@ -4592,3 +4592,264 @@ body:has(.welcome-card) {
   .page-shell.is-cover .welcome-card { animation: none; }
 }
 body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
+
+/* ==========================================================================
+   PORTADA EDITORIAL · AJUSTES (22.ª tanda)
+   Cabecera en una sola franja de cabezal y panel de administración
+   ordenado por intención: crear a la izquierda, borrar (cuidado) a la
+   derecha. La lista de perfiles se desplaza por dentro para que los
+   botones de la tarjeta nunca queden fuera de la ventana.
+   ========================================================================== */
+
+/* Zona 1 · Cabezal: nombre, filete vertical, sección + lema, fecha y
+   navegación agrupada en una cápsula oscura (oscuro = navegación). */
+.page-shell.is-cover .paperhead {
+  column-gap: 1.5rem;
+  align-items: center;
+  padding-top: clamp(.5rem, 1.4vh, .9rem) !important;
+}
+.page-shell.is-cover .masthead { align-items: center; gap: 1.5rem; }
+.page-shell.is-cover .masthead > div:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.1rem;
+  min-width: 0;
+}
+.page-shell.is-cover .newspaper-name {
+  grid-row: 1 / span 2;
+  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  line-height: .9;
+}
+.page-shell.is-cover .edition,
+.page-shell.is-cover .newspaper-tagline {
+  grid-column: 2;
+  min-width: 0;
+  padding-left: 1.1rem;
+  border-left: 3px solid var(--ink);
+}
+.page-shell.is-cover .edition {
+  display: block !important;
+  align-self: end;
+  margin: 0;
+  padding-top: .15rem;
+  padding-bottom: .1rem;
+  border-bottom: 0;
+  font-size: .72rem;
+  letter-spacing: .16em;
+}
+.page-shell.is-cover .newspaper-tagline {
+  display: block !important;
+  align-self: start;
+  margin: 0;
+  padding-bottom: .15rem;
+  font-size: clamp(.9rem, 1.1vw, 1.05rem);
+}
+.page-shell.is-cover .date-block {
+  padding: .3rem 0;
+  border-block: 0;
+}
+.page-shell.is-cover .edition-date {
+  display: block !important;
+  padding: .45rem .8rem;
+  border: 2px solid var(--ink);
+  border-radius: .4rem;
+  background: var(--white);
+  font-size: .78rem;
+  letter-spacing: .1em;
+}
+.page-shell.is-cover .header-links {
+  flex-wrap: nowrap;
+  gap: .3rem;
+  padding: .3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.page-shell.is-cover .header-links > #arena-open,
+.page-shell.is-cover .header-links > .tabla-puntos-link {
+  min-height: 3.5rem;
+  border: 0;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.page-shell.is-cover .header-links > .tabla-puntos-link { background: transparent; color: var(--paper); }
+.page-shell.is-cover .header-links > .tabla-puntos-link:hover { background: rgba(255, 253, 247, .14); }
+.page-shell.is-cover .header-links > *:hover { transform: translateY(-1px); box-shadow: none; }
+.page-shell.is-cover .header-links > *:active { transform: translateY(1px); box-shadow: none; }
+.page-shell.is-cover .header-rule { margin-top: clamp(.45rem, 1.2vh, .75rem); }
+
+/* Zona 2 · Administrar: fila desplegable con chevron; dentro, crear a la
+   izquierda y borrar a la derecha, separados por un filete. */
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin {
+  margin-top: 1.1rem !important;
+  padding: 0 !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: .6rem;
+  background: var(--paper);
+  overflow: hidden;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+  justify-content: space-between;
+  width: 100% !important;
+  padding: 0 1.1rem !important;
+  border-radius: 0 !important;
+  font-weight: 900;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary:hover { background: var(--paper-deep); }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary::before { display: none; }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary::after {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  font-size: .8rem;
+  line-height: 1;
+  content: "▾";
+  transition: transform var(--dur) var(--ease);
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin[open] summary { border-bottom: 1px solid rgba(29, 23, 48, .2); }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin[open] summary::after { transform: rotate(180deg); }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin .profile-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem !important;
+  margin: 0 !important;
+  padding: .9rem 1.1rem 1rem;
+  animation: portada-entra 260ms var(--ease) both;
+}
+.page-shell.is-cover .welcome-card .profile-admin .profile-actions .button {
+  flex: 0 1 auto !important;
+  min-width: 0;
+  background: var(--white) !important;
+  color: var(--ink) !important;
+}
+/* Cuidado: la primera acción de borrar abre el grupo de la derecha. */
+.page-shell.is-cover .welcome-card .profile-admin #delete-profile { margin-left: auto; }
+.page-shell.is-cover .welcome-card .profile-admin #delete-profile,
+.page-shell.is-cover .welcome-card .profile-admin #delete-all {
+  border-color: var(--bad) !important;
+  color: var(--bad) !important;
+  box-shadow: none !important;
+}
+.page-shell.is-cover .welcome-card .profile-admin #delete-profile { background: var(--white) !important; }
+.page-shell.is-cover .welcome-card .profile-admin #delete-all { background: var(--bad) !important; color: var(--white) !important; }
+.page-shell.is-cover .welcome-card .profile-admin #delete-profile:hover { background: var(--bad-soft) !important; }
+.page-shell.is-cover .welcome-card .profile-admin #delete-all:hover { background: #b82424 !important; }
+.page-shell.is-cover .privacy-note {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  border-top: 0;
+  padding-top: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+.page-shell.is-cover .privacy-note::before {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: .7rem;
+  line-height: 1;
+  content: "i";
+}
+
+/* Error 1 · La tarjeta no supera el alto del escenario; con muchos
+   perfiles la lista se desplaza por dentro y los botones quedan a la vista. */
+.page-shell.is-cover .welcome-card:has(.profile-picker) {
+  display: flex !important;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0 !important;
+}
+.page-shell.is-cover .welcome-card:has(.profile-picker) > * { flex: 0 0 auto; }
+.page-shell.is-cover .welcome-card:has(.profile-picker) > .profile-picker {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 1rem -.6rem 0;
+  padding: .2rem .6rem .7rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+.page-shell.is-cover #stage-content:has(.profile-picker) { min-height: 0; max-height: 100%; }
+
+/* Error 2 · Fichas parejas: filas de igual alto, nombre en una línea. */
+.page-shell.is-cover .profile-list { grid-auto-rows: 1fr; }
+.page-shell.is-cover .profile-card { min-height: 5rem; height: 100%; }
+.page-shell.is-cover .profile-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Error 3 · Cómo funciona: los cuatro pasos alineados y en una línea. */
+.page-shell.is-cover .how-step {
+  justify-content: flex-start;
+  padding: .6rem .7rem !important;
+  font-size: clamp(.82rem, .95vw, .95rem) !important;
+  text-align: left !important;
+  white-space: nowrap;
+}
+.page-shell.is-cover .how-step > span:last-child { text-align: left !important; }
+
+@media (min-width: 880px) and (max-height: 800px) {
+  .page-shell.is-cover .newspaper-name { font-size: clamp(2.4rem, 4vw, 3.4rem); }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-primary-action { min-height: 3.5rem !important; margin-top: 1rem !important; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome .profile-avatar { width: 5.5rem !important; height: 5.5rem !important; }
+}
+@media (max-width: 1099px) {
+  .page-shell.is-cover .date-block { display: none; }
+}
+@media (max-width: 879px) {
+  .page-shell.is-cover .header-links { width: fit-content; }
+  .page-shell.is-cover .how-step { white-space: normal; }
+}
+@media (max-width: 560px) {
+  .page-shell.is-cover .edition { display: none !important; }
+  .page-shell.is-cover .newspaper-name { font-size: 2.6rem; }
+  .page-shell.is-cover .masthead > div:first-child { grid-template-columns: minmax(0, 1fr); }
+  .page-shell.is-cover .newspaper-tagline { grid-column: 1; margin-top: .3rem; padding-left: 0; border-left: 0; font-size: .9rem; }
+  .page-shell.is-cover .header-links { width: 100%; }
+  .page-shell.is-cover .welcome-card .profile-admin #delete-profile { margin-left: 0; }
+  .page-shell.is-cover .welcome-card .profile-admin .profile-actions .button { flex: 1 1 100% !important; }
+}
+
+/* La credencial nunca recorta el panel abierto: si falta alto, se
+   desplaza el escenario. */
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] {
+  grid-template-rows: none !important;
+  grid-auto-rows: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  flex-shrink: 0;
+}
+
+/* Fichas en dos columnas anchas: nombre y metadatos caben en una línea. */
+@media (min-width: 880px) {
+  .page-shell.is-cover .profile-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .7rem !important; }
+  .page-shell.is-cover .profile-card { min-height: 4.6rem; padding-block: .65rem; }
+  .page-shell.is-cover .profile-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Filete inferior: marca dónde termina la lista desplazable. */
+.page-shell.is-cover .welcome-card:has(.profile-picker) > .profile-picker { border-bottom: 2px solid var(--ink); }
+
+@media (min-width: 880px) and (max-height: 800px) {
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] { padding-block: 1.25rem !important; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin { margin-top: .8rem !important; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin .profile-actions { padding-block: .7rem .8rem; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .7rem !important; }
+}
