@@ -816,6 +816,20 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .sheet-actions { margin-top: .5rem; }
 .sheet-actions .button { width: 100%; }
 
+/* Diálogo de confirmación propio (16.1): reemplaza al diálogo nativo */
+.confirm-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(29, 23, 48, .55); animation: confirm-fade 180ms var(--ease) both; }
+.confirm-card { width: min(26rem, 100%); padding: 1.2rem 1.3rem; border: 3px solid var(--ink); border-radius: 1rem; background: var(--paper); box-shadow: 6px 8px 0 rgba(29, 23, 48, .35); animation: confirm-pop 220ms var(--ease) both; }
+.confirm-title { margin: 0 0 .4rem; font-family: var(--display); font-size: 1.25rem; line-height: 1.25; }
+.confirm-message { margin: 0 0 1rem; font-size: 1rem; font-weight: 700; color: #2c2438; }
+.confirm-actions { display: flex; gap: .6rem; }
+.confirm-actions .button { flex: 1; min-height: 3rem; }
+.confirm-cancel { background: var(--white); }
+.confirm-accept { background: var(--yellow); }
+.confirm-accept-danger { background: var(--coral); color: var(--white); }
+@keyframes confirm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirm-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .confirm-actions { flex-direction: column; } }
+
 /* Mapa de sílabas: muestra dónde cae la fuerza (opcional en app.js) */
 .syllable-map { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .5rem 0; }
 .syllable-chip { min-width: 2.4rem; padding: .3rem .65rem; border: 2px solid var(--ink); border-radius: .7rem; background: var(--white); font-size: 1.1rem; font-weight: 900; text-align: center; }

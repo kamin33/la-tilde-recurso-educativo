@@ -3381,6 +3381,49 @@ function cerrarHoja() {
   // no hay nada que devolver: la tarjeta quedo siempre en su sitio.
 }
 
+// Diálogo de confirmación propio (16.1): reemplaza al diálogo nativo.
+// Devuelve una promesa: true si el usuario acepta, false si cancela
+// (botón Cancelar, tecla Escape o clic en el fondo). El foco cae en
+// Cancelar cuando la acción es destructiva, y en Aceptar si no lo es.
+function mostrarConfirmacion({ titulo, mensaje, aceptar = "Sí, continuar", cancelar = "Cancelar", peligroso = false }) {
+  document.querySelector(".confirm-overlay")?.remove();
+  return new Promise((resolver) => {
+    const overlay = document.createElement("div");
+    overlay.className = "confirm-overlay";
+    overlay.innerHTML = `
+      <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+        <h2 id="confirm-title" class="confirm-title">${escaparHTML(titulo)}</h2>
+        <p class="confirm-message">${escaparHTML(mensaje)}</p>
+        <div class="confirm-actions">
+          <button type="button" class="button confirm-cancel">${escaparHTML(cancelar)}</button>
+          <button type="button" class="button ${peligroso ? "confirm-accept-danger" : "confirm-accept"}">${escaparHTML(aceptar)}</button>
+        </div>
+      </div>`;
+    const cerrar = (valor) => {
+      overlay.remove();
+      document.removeEventListener("keydown", alTeclar, true);
+      resolver(valor);
+    };
+    const alTeclar = (evento) => {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        cerrar(false);
+      }
+    };
+    overlay.querySelector(".confirm-cancel").addEventListener("click", () => cerrar(false));
+    overlay.querySelector(".confirm-accept, .confirm-accept-danger").addEventListener("click", () => cerrar(true));
+    overlay.addEventListener("click", (evento) => {
+      if (evento.target === overlay) cerrar(false);
+    });
+    document.addEventListener("keydown", alTeclar, true);
+    document.body.append(overlay);
+    const foco = peligroso
+      ? overlay.querySelector(".confirm-cancel")
+      : overlay.querySelector(".confirm-accept, .confirm-accept-danger");
+    foco?.focus();
+  });
+}
+
 function abrirHoja(contenido, siguiente = null, etiqueta = "Siguiente", tono = "hint") {
   const sheet = document.querySelector("#feedback-sheet");
   sheet.dataset.tone = tono;
@@ -6214,12 +6257,16 @@ function renderizarInforme() {
     document.querySelector("#menu-toggle").click();
   });
   stage.querySelector("#restart-profile").addEventListener("click", () => {
-    if (window.confirm("¿Empezar de nuevo? Se reiniciará el progreso, pero las ediciones anteriores se conservarán.")) {
-      reiniciarProgresoPerfil();
-    }
+    mostrarConfirmacion({
+      titulo: "¿Empezar de nuevo?",
+      mensaje: "Se reiniciará el progreso, pero las ediciones anteriores se conservarán.",
+      aceptar: "Sí, empezar de nuevo",
+    }).then((ok) => {
+      if (ok) reiniciarProgresoPerfil();
+    });
   });
   stage.querySelector("#report-scores").addEventListener("click", () => {
-    window.location.href = "tabla-misiones.html";
+    window.open("tabla-misiones.html", "_blank", "noopener");
   });
   stage.querySelector("#report-cover").addEventListener("click", volverAPortada);
   conectarMiniPracticaInforme();
@@ -6301,13 +6348,19 @@ function renderizarPortada() {
     });
     stage.querySelector("#restart-profile")?.addEventListener("click", () => {
       if (!cargarPerfil(id)) return;
-      if (window.confirm("¿Empezar de nuevo? Se reiniciará el progreso, pero las ediciones anteriores se conservarán.")) {
-        reiniciarProgresoPerfil();
-      } else {
-        state.perfilId = "";
-        state.nombre = "";
-        state.misionActual = "portada";
-      }
+      mostrarConfirmacion({
+        titulo: "¿Empezar de nuevo?",
+        mensaje: "Se reiniciará el progreso, pero las ediciones anteriores se conservarán.",
+        aceptar: "Sí, empezar de nuevo",
+      }).then((ok) => {
+        if (ok) {
+          reiniciarProgresoPerfil();
+        } else {
+          state.perfilId = "";
+          state.nombre = "";
+          state.misionActual = "portada";
+        }
+      });
     });
     stage.querySelector("#new-profile-from-selected").addEventListener("click", () => {
       state.perfilEnVista = "";
@@ -6436,16 +6489,24 @@ function renderizarFormularioNuevo() {
 
 function borrarPerfil(id) {
   const perfil = store.perfiles[id];
-  if (!perfil || !window.confirm(`¿Borrar los datos de ${perfil.nombre}? Esta acción no se puede deshacer.`)) return;
-  delete store.perfiles[id];
-  if (store.ultimoPerfil === id) store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
-  if (state.perfilId === id) {
-    state.perfilId = "";
-    state.nombre = "";
-  }
-  state.perfilEnVista = "";
-  guardarStore();
-  renderizarPortada();
+  if (!perfil) return;
+  mostrarConfirmacion({
+    titulo: `¿Borrar los datos de ${perfil.nombre}?`,
+    mensaje: "Esta acción no se puede deshacer.",
+    aceptar: "Sí, borrar",
+    peligroso: true,
+  }).then((ok) => {
+    if (!ok) return;
+    delete store.perfiles[id];
+    if (store.ultimoPerfil === id) store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
+    if (state.perfilId === id) {
+      state.perfilId = "";
+      state.nombre = "";
+    }
+    state.perfilEnVista = "";
+    guardarStore();
+    renderizarPortada();
+  });
 }
 
 function borrarPerfilActual() {
@@ -6453,19 +6514,26 @@ function borrarPerfilActual() {
 }
 
 function borrarTodo() {
-  if (!window.confirm("¿Borrar todos los perfiles, progresos e historiales de este navegador?")) return;
-  store = crearStoreVacio();
-  try {
-    window.localStorage.removeItem(STORE_KEY);
-  } catch (error) {
-    console.warn("No se pudo borrar el almacenamiento del navegador.", error);
-  }
-  state.perfilId = "";
-  state.perfilEnVista = "";
-  state.crearPerfilVisible = false;
-  state.nombre = "";
-  state.misionActual = "portada";
-  renderizarPortada();
+  mostrarConfirmacion({
+    titulo: "¿Borrar todo?",
+    mensaje: "Se borrarán todos los perfiles, progresos e historiales de este navegador.",
+    aceptar: "Sí, borrar todo",
+    peligroso: true,
+  }).then((ok) => {
+    if (!ok) return;
+    store = crearStoreVacio();
+    try {
+      window.localStorage.removeItem(STORE_KEY);
+    } catch (error) {
+      console.warn("No se pudo borrar el almacenamiento del navegador.", error);
+    }
+    state.perfilId = "";
+    state.perfilEnVista = "";
+    state.crearPerfilVisible = false;
+    state.nombre = "";
+    state.misionActual = "portada";
+    renderizarPortada();
+  });
 }
 
 function prepararDemo() {
@@ -6577,20 +6645,27 @@ function seleccionarMisionDemo(idMision) {
 function reiniciarTodo() {
   cerrarMenu();
   if (DEMO) {
-    if (!window.confirm("¿Reiniciar el perfil demo? Los demás perfiles no se modificarán.")) return;
-    delete store.perfiles[DEMO_PROFILE_ID];
-    if (store.ultimoPerfil === DEMO_PROFILE_ID) {
-      store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
-    }
-    if (state.perfilId === DEMO_PROFILE_ID) {
-      state.perfilId = "";
-      state.nombre = "";
-    }
-    state.perfilEnVista = "";
-    state.crearPerfilVisible = false;
-    state.misionActual = "portada";
-    guardarStore();
-    renderizarPortada();
+    mostrarConfirmacion({
+      titulo: "¿Reiniciar el perfil demo?",
+      mensaje: "Los demás perfiles no se modificarán.",
+      aceptar: "Sí, reiniciar",
+      peligroso: true,
+    }).then((ok) => {
+      if (!ok) return;
+      delete store.perfiles[DEMO_PROFILE_ID];
+      if (store.ultimoPerfil === DEMO_PROFILE_ID) {
+        store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
+      }
+      if (state.perfilId === DEMO_PROFILE_ID) {
+        state.perfilId = "";
+        state.nombre = "";
+      }
+      state.perfilEnVista = "";
+      state.crearPerfilVisible = false;
+      state.misionActual = "portada";
+      guardarStore();
+      renderizarPortada();
+    });
   } else {
     borrarPerfilActual();
   }
