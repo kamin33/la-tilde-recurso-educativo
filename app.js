@@ -214,14 +214,11 @@ function leerPreferenciaMovimiento() {
   }
 }
 
-function leerModoBreve() {
-  try {
-    return window.localStorage.getItem(SHORT_MODE_KEY) === "true";
-  } catch (error) {
-    console.warn("No se pudo leer el modo de ejercicios breves; se usará la versión completa.", error);
-    return false;
-  }
-}
+function leerModoBreve() {
+  /* La app siempre arranca en la versión completa (normal). El modo breve
+     solo se activa con la casilla durante la sesión y no se recuerda. */
+  return false;
+}
 
 /* 2. Helpers de datos, nombres, pistas y mensajes */
 function crearErroresVacios() {
