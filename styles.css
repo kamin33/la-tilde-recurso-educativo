@@ -4878,7 +4878,7 @@ body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
   .page-shell.is-cover .newspaper-name { font-size: 2.1rem !important; }
   .page-shell.is-cover .welcome-card { padding-block: 1rem !important; }
   .page-shell.is-cover .welcome-card:has(.profile-picker) > .profile-picker {
-    min-height: 13rem;
+    min-height: 11rem;
   }
 }
 
