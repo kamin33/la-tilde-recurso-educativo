@@ -4853,3 +4853,9 @@ body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
   .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin .profile-actions { padding-block: .7rem .8rem; }
   .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .7rem !important; }
 }
+
+/* Fix: "Nuevo/a editor/a" en Administrar (estado 2) debe ser oscuro como en la lista (estado 1). */
+.page-shell.is-cover .welcome-card .profile-admin #new-profile-from-selected {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
