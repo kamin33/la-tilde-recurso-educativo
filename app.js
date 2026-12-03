@@ -729,10 +729,21 @@ function instalarAjustesEscritorio() {
       .mission-end[data-screen="report"] .report-top-actions .report-pills {
         grid-column: 1 / -1;
         display: flex;
+        flex-wrap: wrap;
         justify-content: flex-end;
         align-items: center;
         gap: .45rem;
         padding-bottom: .35rem;
+      }
+      /* Botón dorado oro brillante para ir a la tabla: se distingue del
+         amarillo plano de los demás botones. */
+      .mission-end[data-screen="report"] .report-top-actions .report-pills .report-scores-gold {
+        flex: none;
+        min-height: 2.6rem;
+        padding: .4rem .85rem;
+        font-size: .95rem;
+        background: linear-gradient(180deg, #fff6b0 0%, #ffd60a 45%, #eda900 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 var(--ink);
       }
       .mission-end[data-screen="report"] .report-top-actions .report-credits {
         grid-column: 1 / -1;
@@ -6186,10 +6197,10 @@ function renderizarInforme() {
         <div class="report-pills" aria-label="Puntaje, racha y menú">
           <span class="compact-score">★ <strong>${state.puntaje}</strong></span>
           <span class="compact-streak">🔥 <strong>${state.mejorRacha}</strong></span>
+          <button id="report-scores" class="button report-scores-gold" type="button">Tabla de puntuaciones</button>
           <button id="report-menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
         </div>
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
-        <button id="report-scores" class="button button-yellow" type="button">Tabla de puntuaciones</button>
         <button id="report-cover" class="button button-primary" type="button">Portada</button>
       </div>
     </section>`;

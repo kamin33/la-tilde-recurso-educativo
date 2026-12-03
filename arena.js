@@ -264,8 +264,8 @@
       '<button type="button" class="arena-btn" data-arena="unirse-sala" ' + (online ? '' : 'disabled') + '>Unirse a sala</button>' +
       '</div>' +
       '<p class="arena-error" id="arena-error" hidden></p>' +
-      '<div class="arena-actions"><button type="button" class="arena-btn" data-arena="leaderboard" ' + (online ? '' : 'disabled') + '>Ver leaderboard</button></div>' +
-      (online ? '' : '<p class="arena-note">Sin conexión a Supabase: puedes jugar solo en este dispositivo, pero el leaderboard y el versus necesitan conexión.</p>') +
+      '<div class="arena-actions"><button type="button" class="arena-btn" data-arena="leaderboard" ' + (online ? '' : 'disabled') + '>Ver tabla de posiciones</button></div>' +
+      (online ? '' : '<p class="arena-note">Sin conexión a Supabase: puedes jugar solo en este dispositivo, pero la tabla de posiciones y el versus necesitan conexión.</p>') +
       '<p class="arena-note">10 palabras · 10 segundos por palabra · 100 puntos por acierto + 10 por segundo restante + 20 por cada acierto seguido.</p>' +
       '</div></div>'
     );
@@ -585,7 +585,7 @@
       ((esVersus || esGrupal) && room && room.isHost ? '<button type="button" class="arena-btn arena-btn-primary" data-arena="revancha">Revancha</button>' : '') +
       ((esVersus || esGrupal) ? '<button type="button" class="arena-btn" data-arena="salir-sala">Salir de la sala</button>' : '') +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar de nuevo</button>' +
-      '<button type="button" class="arena-btn" data-arena="leaderboard">Leaderboard</button>' +
+      '<button type="button" class="arena-btn" data-arena="leaderboard">Tabla de posiciones</button>' +
       '<button type="button" class="arena-btn" data-arena="volver">Volver a la portada</button>' +
       '</div></div></div>'
     );
@@ -595,13 +595,13 @@
   async function renderLeaderboard() {
     show(
       '<div class="arena-card">' +
-      headerRow('Leaderboard', 'Los mejores puntajes de la Arena') +
+      headerRow('Tabla de posiciones', 'Los mejores puntajes de la Arena') +
       '<div class="arena-body"><p class="arena-sub">Cargando…</p></div></div>'
     );
     var rows = await fetchLeaderboard();
     var body;
     if (rows === null) {
-      body = '<p class="arena-sub">No se pudo cargar el leaderboard. Revisa la conexión e inténtalo de nuevo.</p>';
+      body = '<p class="arena-sub">No se pudo cargar la tabla de posiciones. Revisa la conexión e inténtalo de nuevo.</p>';
     } else if (!rows.length) {
       body = '<p class="arena-sub">Aún no hay puntajes. ¡Sé la primera persona en jugar!</p>';
     } else {
@@ -615,7 +615,7 @@
     }
     show(
       '<div class="arena-card">' +
-      headerRow('Leaderboard', 'Los mejores puntajes de la Arena') +
+      headerRow('Tabla de posiciones', 'Los mejores puntajes de la Arena') +
       '<div class="arena-body">' + body +
       '<div class="arena-actions"><button type="button" class="arena-btn" data-arena="leaderboard">Actualizar</button>' +
       '<button type="button" class="arena-btn arena-btn-primary" data-arena="solo">Jugar</button>' +

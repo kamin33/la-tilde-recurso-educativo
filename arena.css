@@ -230,7 +230,7 @@
 .arena-player-tag { font-size: 0.9rem; font-weight: 800; color: var(--violet, #6a4dff); text-transform: uppercase; letter-spacing: 0.08em; }
 .arena-player strong { font-size: 1.2rem; overflow-wrap: break-word; }
 .arena-wait { color: #5a5470; }
-.arena-board { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.arena-board { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; max-height: 23rem; overflow-y: auto; }
 .arena-board-row {
   display: flex; align-items: baseline; gap: 0.7rem;
   border: 2px solid var(--ink, #1d1730);

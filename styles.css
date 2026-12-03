@@ -132,6 +132,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 }
 
 .date-block { padding-bottom: .15rem; text-align: right; white-space: nowrap; }
+/* Arena y Tabla de puntos van en su propia fila, fuera del masthead,
+   para que el titulo respire y la cabecera sea responsive. */
+.header-links { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-top: .55rem; }
 .issue-number { margin-top: .25rem; color: var(--muted); }
 
 .header-rule {
@@ -855,7 +858,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 .page-footer .creator-credits { flex-basis: 100%; color: var(--ink); text-align: center; }
 
 /* Modo misión: se oculta lo decorativo */
-.is-mission .masthead, .is-mission .header-rule, .is-mission .page-footer { display: none; }
+.is-mission .masthead, .is-mission .header-links, .is-mission .header-rule, .is-mission .page-footer { display: none; }
 .is-cover .compact-bar, .is-cover .progress-track { display: none !important; }
 
 /* Entradas */
@@ -944,8 +947,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 }
 
 @media (max-width: 480px) {
-  /* En celular se oculta el texto de fecha, pero NO .date-block: ahí vive
-     el botón Arena y debe seguir visible y pulsable. */
+  /* En celular se oculta el texto de fecha; Arena y Tabla de puntos
+     viven en su propia fila (.header-links) y siguen visibles. */
   .newspaper-tagline, .edition, .edition-date, .issue-number { display: none; }
   .paperhead { padding-top: max(.5rem, env(safe-area-inset-top)); }
 }
