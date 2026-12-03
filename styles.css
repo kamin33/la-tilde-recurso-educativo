@@ -4881,3 +4881,18 @@ body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
     min-height: 13rem;
   }
 }
+
+/* Móvil: la credencial amarilla es más chica y va pegada al pie de la foto. */
+@media (max-width: 879px) {
+  .page-shell.is-cover .cover-art .press-pass-preview {
+    right: auto;
+    left: .5rem;
+    bottom: .5rem;
+    width: fit-content;
+    max-width: calc(100% - 1rem);
+    padding: .4rem .7rem;
+  }
+  .page-shell.is-cover .cover-art .press-pass-preview strong {
+    font-size: 1.1rem;
+  }
+}
