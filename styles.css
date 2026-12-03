@@ -4859,3 +4859,25 @@ body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
   background: var(--ink) !important;
   color: var(--paper) !important;
 }
+
+/* Móvil: la lista de perfiles necesita más alto vertical. */
+@media (max-width: 879px) {
+  /* Título más compacto para dejar aire a la lista. */
+  .page-shell.is-cover .welcome-card h1 {
+    font-size: clamp(1.5rem, 6.5vw, 1.9rem) !important;
+    line-height: 1.02 !important;
+  }
+  /* La lista crece: como mínimo se ven dos tarjetas y media. */
+  .page-shell.is-cover .welcome-card:has(.profile-picker) > .profile-picker {
+    min-height: 12rem;
+  }
+}
+@media (max-width: 560px) {
+  /* Cabecera más baja en el teléfono: sin lema y nombre más chico. */
+  .page-shell.is-cover .newspaper-tagline { display: none !important; }
+  .page-shell.is-cover .newspaper-name { font-size: 2.1rem !important; }
+  .page-shell.is-cover .welcome-card { padding-block: 1rem !important; }
+  .page-shell.is-cover .welcome-card:has(.profile-picker) > .profile-picker {
+    min-height: 13rem;
+  }
+}
