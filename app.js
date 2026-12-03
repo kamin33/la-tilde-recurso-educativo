@@ -3126,7 +3126,6 @@ function actualizarCabecera() {
   document.querySelector("#progress-track").hidden = !activo;
   document.querySelector("#page-footer").hidden = activo;
   document.querySelector("#demo-menu-item").hidden = !DEMO;
-  document.querySelector("#demo-reset").hidden = !DEMO;
   document.querySelector("#reduce-motion-toggle").checked = state.reduceMotion;
   document.querySelector("#mission-menu").hidden = !activo || document.querySelector("#menu-toggle").getAttribute("aria-expanded") !== "true";
   if (!activo) {
@@ -6190,6 +6189,7 @@ function renderizarInforme() {
           <button id="report-menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
         </div>
         <button id="restart-profile" class="button button-yellow" type="button">Empezar de nuevo</button>
+        <button id="report-scores" class="button button-yellow" type="button">Tabla de puntuaciones</button>
         <button id="report-cover" class="button button-primary" type="button">Portada</button>
       </div>
     </section>`;
@@ -6200,6 +6200,9 @@ function renderizarInforme() {
     if (window.confirm("¿Empezar de nuevo? Se reiniciará el progreso, pero las ediciones anteriores se conservarán.")) {
       reiniciarProgresoPerfil();
     }
+  });
+  stage.querySelector("#report-scores").addEventListener("click", () => {
+    window.location.href = "tabla-misiones.html";
   });
   stage.querySelector("#report-cover").addEventListener("click", volverAPortada);
   conectarMiniPracticaInforme();
@@ -6456,7 +6459,7 @@ function prepararDemo() {
   select.value = destinoDemoActual();
   if (!select.value) select.value = DESTINOS_DEMO[0].valor;
   select.onchange = () => seleccionarMisionDemo(select.value);
-  document.querySelector("#demo-reset").onclick = reiniciarDemo;
+  document.querySelector("#demo-reset").onclick = reiniciarTodo;
   actualizarFlechasDemo();
 }
 
@@ -6555,21 +6558,26 @@ function seleccionarMisionDemo(idMision) {
   else renderizar({ focusTitle: true, entering: true });
 }
 
-function reiniciarDemo() {
-  if (!DEMO || !window.confirm("¿Reiniciar el perfil demo? Los demás perfiles no se modificarán.")) return;
-  delete store.perfiles[DEMO_PROFILE_ID];
-  if (store.ultimoPerfil === DEMO_PROFILE_ID) {
-    store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
+function reiniciarTodo() {
+  cerrarMenu();
+  if (DEMO) {
+    if (!window.confirm("¿Reiniciar el perfil demo? Los demás perfiles no se modificarán.")) return;
+    delete store.perfiles[DEMO_PROFILE_ID];
+    if (store.ultimoPerfil === DEMO_PROFILE_ID) {
+      store.ultimoPerfil = Object.keys(store.perfiles)[0] || "";
+    }
+    if (state.perfilId === DEMO_PROFILE_ID) {
+      state.perfilId = "";
+      state.nombre = "";
+    }
+    state.perfilEnVista = "";
+    state.crearPerfilVisible = false;
+    state.misionActual = "portada";
+    guardarStore();
+    renderizarPortada();
+  } else {
+    borrarPerfilActual();
   }
-  if (state.perfilId === DEMO_PROFILE_ID) {
-    state.perfilId = "";
-    state.nombre = "";
-  }
-  state.perfilEnVista = "";
-  state.crearPerfilVisible = false;
-  state.misionActual = "portada";
-  guardarStore();
-  renderizarPortada();
 }
 
 function instalarControlModoBreve() {
@@ -6641,6 +6649,24 @@ document.querySelector("#errors-toggle").addEventListener("click", (evento) => {
   boton.setAttribute("aria-expanded", String(!abierto));
   errorSummary.hidden = abierto;
 });
+
+function cerrarMenu() {
+  const menu = document.querySelector("#mission-menu");
+  if (menu) menu.hidden = true;
+  const toggle = document.querySelector("#menu-toggle");
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Abrir menú");
+  }
+  const botonInforme = document.querySelector("#report-menu-toggle");
+  if (botonInforme) {
+    botonInforme.setAttribute("aria-expanded", "false");
+    botonInforme.setAttribute("aria-label", "Abrir menú");
+  }
+  actualizarBarraParaMision();
+}
+
+document.querySelector("#menu-close").addEventListener("click", cerrarMenu);
 
 document.querySelector("#menu-toggle").addEventListener("click", (evento) => {
   const boton = evento.currentTarget;

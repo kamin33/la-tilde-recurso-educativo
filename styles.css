@@ -1046,6 +1046,9 @@ body {
 .progress-track.is-complete { box-shadow: none; }
 .mission-menu { border: 3px solid var(--ink); border-radius: .8rem; background: var(--paper); box-shadow: .3rem .36rem 0 var(--ink); }
 .menu-title { margin: 0 0 .4rem; padding: .3rem .55rem; border-radius: .5rem; background: var(--violet); color: var(--white); font-size: .8rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.menu-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.menu-close { flex: none; width: 2rem; height: 2rem; padding: 0; border: 2px solid var(--white); border-radius: .5rem; background: transparent; color: var(--white); font-size: 1.25rem; font-weight: 900; line-height: 1; cursor: pointer; }
+.menu-close:hover { background: rgba(255, 255, 255, .22); }
 .menu-item + .menu-item { border-top: 2px solid var(--paper-deep); }
 .menu-item, .motion-setting { min-height: 3rem; font-size: .95rem; }
 
