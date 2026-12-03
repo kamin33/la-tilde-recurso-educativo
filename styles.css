@@ -4151,3 +4151,444 @@ body.reduce-motion *::after {
         margin: 0 !important;
       }
     }
+
+/* ==========================================================================
+   PORTADA EDITORIAL (21.ª tanda)
+   La portada se lee como la primera plana de un diario escolar: papel
+   sólido, filetes de tinta, etiqueta de sección y sombra de imprenta (sin
+   vidrio ni manchas de color). Va al final y con .page-shell.is-cover para
+   ganar a las tandas anteriores sin tocar las misiones.
+   ========================================================================== */
+body:has(.welcome-card) {
+  background-image: linear-gradient(rgba(255, 249, 233, .94), rgba(255, 249, 233, .94)), url("fondo.jpg");
+  background-size: cover, cover;
+  background-position: center, center;
+}
+
+/* Cabecera: nombre del diario a la izquierda, accesos a la derecha y
+   doble filete de imprenta debajo. Una sola franja = más alto útil. */
+.page-shell.is-cover .paperhead {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 2rem;
+  padding-top: clamp(.6rem, 1.6vh, 1.1rem) !important;
+  background: transparent;
+}
+.page-shell.is-cover .paperhead > * { grid-column: 1 / -1; }
+.page-shell.is-cover .masthead { grid-column: 1; align-items: flex-end; gap: 2rem; }
+.page-shell.is-cover .edition {
+  display: inline-block;
+  margin-bottom: .35rem;
+  padding-bottom: .2rem;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: .8rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.page-shell.is-cover .newspaper-name {
+  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+  line-height: .9;
+  letter-spacing: -.01em;
+}
+.page-shell.is-cover .newspaper-tagline {
+  margin-top: .45rem;
+  color: var(--ink);
+  font-size: clamp(.95rem, 1.2vw, 1.15rem);
+  font-style: italic;
+  font-weight: 700;
+}
+.page-shell.is-cover .date-block {
+  padding: .45rem 0;
+  border-block: 2px solid var(--ink);
+  text-align: left;
+}
+.page-shell.is-cover .edition-date { font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; }
+.page-shell.is-cover .issue-number:empty { display: none; }
+.page-shell.is-cover .header-links {
+  grid-column: 2;
+  gap: .75rem;
+  margin: 0;
+  padding-bottom: .1rem;
+}
+.page-shell.is-cover .header-links > #arena-open,
+.page-shell.is-cover .header-links > .tabla-puntos-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  font: 900 1.05rem var(--body);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.page-shell.is-cover .header-links > .tabla-puntos-link { background: var(--white); color: var(--ink); }
+.page-shell.is-cover .header-links > *:hover { transform: translate(-1px, -2px); box-shadow: .3rem .38rem 0 var(--ink); }
+.page-shell.is-cover .header-links > *:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); }
+.page-shell.is-cover .header-rule {
+  height: 7px;
+  margin-top: clamp(.5rem, 1.4vh, .9rem);
+  border-top: 4px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* Tarjeta: hoja de papel con borde de tinta y sombra dura de imprenta. */
+.page-shell.is-cover .welcome-card {
+  max-width: 68rem !important;
+  border: 3px solid var(--ink) !important;
+  border-radius: .6rem !important;
+  background: var(--white) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: .45rem .5rem 0 var(--ink) !important;
+  padding: clamp(1.2rem, 2.6vw, 2rem) clamp(1.2rem, 3vw, 2.4rem) !important;
+  text-align: left !important;
+  animation: portada-entra 360ms var(--ease) both;
+}
+.page-shell.is-cover .welcome-card::before { display: none !important; }
+/* La estrella es el sello del diario (la misma del puntaje): pequeña y fija. */
+.page-shell.is-cover .welcome-spark {
+  display: grid !important;
+  place-items: center;
+  top: clamp(1rem, 2.2vw, 1.6rem) !important;
+  right: clamp(1rem, 2.6vw, 2rem) !important;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  font-size: 1.35rem;
+  line-height: 1;
+  transform: rotate(-10deg);
+}
+/* Etiqueta de sección, como en un periódico. */
+.page-shell.is-cover .welcome-card .kicker {
+  display: inline-block;
+  justify-self: start;
+  width: fit-content;
+  margin: 0 0 .7rem !important;
+  padding: .35rem .7rem;
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: .8rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.page-shell.is-cover .welcome-card h1 {
+  max-width: 20ch;
+  margin: 0 !important;
+  padding-right: 3.5rem;
+  font-size: clamp(2.3rem, 4.4vw, 3.9rem) !important;
+  line-height: .95 !important;
+  letter-spacing: -.005em;
+}
+.page-shell.is-cover .welcome-caption {
+  margin: .7rem 0 0 !important;
+  color: var(--ink);
+  font-size: 1.1rem !important;
+  font-weight: 700;
+}
+.page-shell.is-cover .privacy-note {
+  grid-column: 1 / -1;
+  margin: clamp(.9rem, 2vh, 1.3rem) 0 0 !important;
+  padding-top: .7rem;
+  border-top: 1px solid rgba(29, 23, 48, .2);
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* Botones de la portada: grandes (56 px) y con la misma sombra dura. */
+.page-shell.is-cover .welcome-card .button {
+  min-height: 3.5rem !important;
+  padding: .6rem 1.6rem !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--shadow-sm);
+  font-size: 1.05rem !important;
+  font-weight: 900;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.page-shell.is-cover .welcome-card .button:hover { transform: translate(-1px, -2px); box-shadow: .3rem .38rem 0 var(--ink); }
+.page-shell.is-cover .welcome-card .button:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); }
+/* Acción principal = amarillo; borrar = coral solo en el borde (aviso, no error). */
+.page-shell.is-cover .welcome-form .button[type="submit"],
+.page-shell.is-cover .welcome-card .profile-primary-action {
+  background: var(--yellow) !important;
+  color: var(--ink) !important;
+}
+.page-shell.is-cover .welcome-card #new-profile { background: var(--ink) !important; color: var(--paper) !important; }
+.page-shell.is-cover .welcome-card #delete-all,
+.page-shell.is-cover .welcome-card #delete-profile {
+  border-color: var(--bad) !important;
+  background: var(--white) !important;
+  color: var(--bad) !important;
+  box-shadow: none;
+}
+.page-shell.is-cover .welcome-card #delete-all:hover,
+.page-shell.is-cover .welcome-card #delete-profile:hover { background: var(--bad-soft) !important; box-shadow: none; }
+.page-shell.is-cover .welcome-card > .profile-actions,
+.page-shell.is-cover .welcome-card > .cover-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  gap: .75rem !important;
+  margin-top: 1rem !important;
+}
+.page-shell.is-cover .welcome-card > .profile-actions .button,
+.page-shell.is-cover .welcome-card > .cover-actions .button { flex: 0 1 auto !important; }
+
+/* Estado 1 · ¿Quién edita hoy?: fichas de redacción con filete de color. */
+.page-shell.is-cover .profile-picker { margin-top: 1.1rem; }
+.page-shell.is-cover .profile-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)) !important;
+  gap: .9rem !important;
+}
+.page-shell.is-cover .profile-card {
+  position: relative;
+  gap: .9rem;
+  min-height: 5.75rem;
+  padding: .85rem 1rem .85rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: .5rem;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.page-shell.is-cover .profile-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: .45rem;
+  background: var(--acento, var(--turquoise));
+  border-right: 2px solid var(--ink);
+  content: "";
+}
+.page-shell.is-cover .profile-card:hover { transform: translate(-1px, -3px); box-shadow: .35rem .42rem 0 var(--ink); background: #fffbea; }
+.page-shell.is-cover .profile-card:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); }
+.page-shell.is-cover .profile-avatar { width: 3.5rem; height: 3.5rem; font-size: 1.3rem; }
+.page-shell.is-cover .profile-info strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.page-shell.is-cover .profile-meta { display: block; margin-top: .3rem; color: var(--muted); font-size: .85rem; line-height: 1.6; }
+.page-shell.is-cover .profile-points { border: 1.5px solid var(--ink); padding: 0 .5rem; white-space: nowrap; }
+/* "Continuar" sigue en el árbol accesible; a la vista queda la flecha. */
+.page-shell.is-cover .profile-go {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0;
+  transition: transform var(--dur) var(--ease);
+}
+.page-shell.is-cover .profile-go span { font-size: 1.25rem; }
+.page-shell.is-cover .profile-card:hover .profile-go { transform: translateX(3px); }
+
+/* Estado 2 · Credencial de prensa. */
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] {
+  max-width: 60rem !important;
+  gap: 0 !important;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome { gap: 1.4rem !important; align-items: center; }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome .profile-avatar {
+  width: 6.5rem !important;
+  height: 6.5rem !important;
+  border: 3px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: var(--shadow-sm);
+  font-size: 2.3rem !important;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome-info h1 {
+  font-size: clamp(2rem, 3.6vw, 3.1rem) !important;
+}
+.page-shell.is-cover .welcome-score { padding: .1rem .65rem; }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-primary-action {
+  justify-self: start !important;
+  width: auto !important;
+  min-width: 16rem;
+  min-height: 4rem !important;
+  margin: 1.4rem 0 0 calc(6.5rem + 1.4rem) !important;
+  font-size: 1.25rem !important;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin {
+  width: 100% !important;
+  margin: 1.2rem 0 0 !important;
+  padding-top: .5rem;
+  border-top: 1px solid rgba(29, 23, 48, .2);
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 3.5rem !important;
+  margin: 0 !important;
+  padding: 0 .9rem;
+  border-radius: .5rem;
+  color: var(--ink);
+  font-size: 1rem !important;
+  list-style: none;
+  transition: background-color var(--dur) var(--ease);
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary::-webkit-details-marker { display: none; }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin summary::before {
+  margin-right: .6rem;
+  content: "▸";
+  transition: transform var(--dur) var(--ease);
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-admin[open] summary::before { transform: rotate(90deg); }
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)) !important;
+  gap: .65rem !important;
+  margin-top: .5rem !important;
+}
+.page-shell.is-cover .welcome-card[data-screen="selected-profile"] .privacy-note { margin-top: .8rem !important; }
+
+/* Estado 3 · ¿Cómo te llamas?: texto a la izquierda, ilustración a la derecha. */
+.page-shell.is-cover .welcome-card:not([data-screen]):has(.welcome-form) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr) !important;
+  column-gap: clamp(1.4rem, 3vw, 2.4rem) !important;
+  row-gap: 0 !important;
+  align-content: start !important;
+}
+.page-shell.is-cover .welcome-card:has(.welcome-form) > :not(.cover-art):not(.welcome-spark) { grid-column: 1 !important; }
+.page-shell.is-cover .welcome-card:has(.welcome-form) > .cover-art {
+  position: relative;
+  grid-column: 2 !important;
+  grid-row: 1 / span 12 !important;
+  align-self: stretch !important;
+  min-height: 15rem;
+  margin: 0 !important;
+  border: 3px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: none;
+}
+.page-shell.is-cover .welcome-card:has(.welcome-form) > .cover-art img {
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  object-position: center 20%;
+}
+.page-shell.is-cover .cover-art .press-pass-preview {
+  position: absolute;
+  right: .9rem;
+  bottom: .9rem;
+  left: .9rem;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  justify-items: start;
+  gap: 0;
+  padding: .55rem .9rem;
+  border-radius: .35rem;
+  text-align: left;
+  transform: rotate(-1.5deg);
+}
+.page-shell.is-cover .cover-art .press-pass-preview strong { font-size: 1.5rem; line-height: 1.1; }
+.page-shell.is-cover .welcome-card:has(.welcome-form) .welcome-spark { display: none !important; }
+.page-shell.is-cover .welcome-card:has(.welcome-form) h1 { padding-right: 0; }
+.page-shell.is-cover .welcome-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: .5rem .75rem !important;
+  margin-top: 1.3rem;
+}
+.page-shell.is-cover .welcome-form label { grid-column: 1 / -1; font-size: 1rem; font-weight: 900; }
+.page-shell.is-cover .welcome-form input {
+  min-height: 3.75rem !important;
+  padding: .6rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: .5rem;
+  background: var(--paper);
+  font-size: 1.2rem;
+  font-weight: 700;
+  transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.page-shell.is-cover .welcome-form input:focus { outline: none; background: var(--white); box-shadow: 0 0 0 4px var(--yellow); }
+.page-shell.is-cover .welcome-form .button[type="submit"] { min-height: 3.75rem !important; width: auto !important; justify-self: stretch !important; }
+/* Cómo funciona: sumario numerado; los números sustituyen a los emojis. */
+.page-shell.is-cover .how-it-works {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 1.4rem 0 0 !important;
+  border-block: 2px solid var(--ink);
+  counter-reset: paso;
+}
+.page-shell.is-cover .how-step {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .15rem;
+  min-height: 0 !important;
+  padding: .6rem .8rem !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: .95rem !important;
+  counter-increment: paso;
+}
+.page-shell.is-cover .how-step + .how-step { border-left: 1px solid rgba(29, 23, 48, .25); }
+.page-shell.is-cover .how-step > span:first-child { display: none; }
+.page-shell.is-cover .how-step::before {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  line-height: 1;
+  content: counter(paso, decimal-leading-zero);
+}
+
+@keyframes portada-entra {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Proyector o portátil bajo: se recorta aire, nunca tamaño de botón. */
+@media (min-width: 880px) and (max-height: 800px) {
+  .page-shell.is-cover .newspaper-name { font-size: clamp(2.6rem, 5vw, 3.8rem); }
+  .page-shell.is-cover .welcome-card h1 { font-size: clamp(2.1rem, 3.6vw, 3.1rem) !important; }
+  .page-shell.is-cover .how-it-works { margin-top: 1rem !important; }
+}
+
+/* Tableta y móvil: una columna, accesos debajo del nombre. */
+@media (max-width: 879px) {
+  .page-shell.is-cover .paperhead { grid-template-columns: minmax(0, 1fr); }
+  .page-shell.is-cover .header-links { grid-column: 1; justify-content: flex-start; margin-top: .7rem; }
+  .page-shell.is-cover .welcome-card:not([data-screen]):has(.welcome-form) { grid-template-columns: minmax(0, 1fr) !important; }
+  .page-shell.is-cover .welcome-card:has(.welcome-form) > .cover-art { grid-column: 1 !important; grid-row: auto !important; min-height: 12rem; margin-top: 1.2rem !important; }
+  .page-shell.is-cover .how-it-works { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .page-shell.is-cover .how-step:nth-child(3) { border-left: 0; }
+  .page-shell.is-cover .how-step:nth-child(n + 3) { border-top: 1px solid rgba(29, 23, 48, .25); }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-primary-action { width: 100% !important; margin-left: 0 !important; }
+}
+@media (max-width: 560px) {
+  .page-shell.is-cover .masthead { gap: 1rem; }
+  .page-shell.is-cover .welcome-card { box-shadow: .3rem .35rem 0 var(--ink) !important; }
+  .page-shell.is-cover .welcome-card h1 { padding-right: 3rem; font-size: clamp(1.9rem, 9vw, 2.4rem) !important; }
+  .page-shell.is-cover .welcome-form { grid-template-columns: minmax(0, 1fr); }
+  .page-shell.is-cover .welcome-card > .profile-actions .button,
+  .page-shell.is-cover .welcome-card > .cover-actions .button { flex: 1 1 100% !important; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome { flex-direction: column; align-items: flex-start; gap: .9rem !important; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome-info h1 { padding-right: 0; font-size: clamp(1.7rem, 8vw, 2.2rem) !important; }
+  .page-shell.is-cover .profile-card { gap: .7rem; padding-right: .8rem; }
+  .page-shell.is-cover .profile-avatar { width: 2.9rem; height: 2.9rem; font-size: 1.05rem; }
+  .page-shell.is-cover .profile-go { width: 2.4rem; height: 2.4rem; }
+  .page-shell.is-cover .welcome-card[data-screen="selected-profile"] .profile-welcome .profile-avatar { width: 4.5rem !important; height: 4.5rem !important; font-size: 1.6rem !important; }
+  .page-shell.is-cover .header-links > #arena-open,
+  .page-shell.is-cover .header-links > .tabla-puntos-link { flex: 1 1 0; justify-content: center; padding: 0 .9rem; font-size: .95rem; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-shell.is-cover .welcome-card { animation: none; }
+}
+body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
