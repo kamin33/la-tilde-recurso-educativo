@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff9e9">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Tabla de puntos de las misiones de La Tilde: misiones M1–M5 más los textos revisados por las docentes.">
   <title>La Tilde — Tabla de puntos de misiones</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,36 +13,146 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <style>
     :root {
-      --paper: #fff9e9; --paper-deep: #f6e7c3; --white: #fffdf7; --ink: #1d1730;
-      --muted: #5a5470; --yellow: #ffd60a; --ok: #007a52; --ok-soft: #d2f5e3;
+      --bg: #fbf8f1; --surface: #ffffff; --surface-2: #f6f2e8; --line: #e8e1d0; --line-strong: #d6ccb5;
+      --ink: #1d1730; --muted: #625c74; --soft: #8a849a;
+      --yellow: #ffd60a; --yellow-deep: #f2c400; --yellow-soft: #fff6c7;
+      --turquoise: #00a396; --turquoise-soft: #e3f7f4;
+      --amber: #d98a00; --amber-soft: #fff3dc;
+      --blue: #2f66d0; --blue-soft: #e8effc;
+      --ok: #0a7a52; --ok-soft: #dff5ea; --bad: #c93636; --bad-soft: #fde8e6;
+      --r-sm: 8px; --r-md: 12px; --r-lg: 18px;
+      --shadow: 0 1px 2px rgba(29,23,48,.06), 0 4px 14px rgba(29,23,48,.05);
+      --shadow-lift: 0 2px 4px rgba(29,23,48,.08), 0 10px 24px rgba(29,23,48,.08);
+      --display: "Bowlby One SC", "Nunito", sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 17px; line-height: 1.5; }
-    .wrap { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    h1 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 2rem; margin: .2rem 0; letter-spacing: .02em; }
-    .kicker { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
-    .card { background: var(--white); border: 2px solid var(--ink); border-radius: 1rem; padding: 1rem 1.2rem; box-shadow: 0 4px 0 rgba(29,23,48,.12); }
-    table { width: 100%; border-collapse: collapse; background: var(--white); border: 2px solid var(--ink); border-radius: .8rem; overflow: hidden; }
-    th, td { padding: .6rem .8rem; border-bottom: 1px solid var(--paper-deep); text-align: left; }
-    th { background: var(--paper-deep); font-weight: 900; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--ink); color: #fff; padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 800; text-decoration: none; }
+    .skip:focus { top: .75rem; }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+    .topbar-in { max-width: 68rem; margin: 0 auto; padding: .6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .marca { display: flex; align-items: center; gap: .65rem; text-decoration: none; min-height: 44px; }
+    .marca-logo { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; background: var(--yellow); padding: .1rem .55rem; border-radius: var(--r-sm); }
+    .marca-sub { font-weight: 800; color: var(--muted); font-size: .95rem; }
+    .topnav { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+
+    .btn { font: inherit; font-weight: 800; font-size: .95rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .55rem 1.05rem; border-radius: var(--r-md); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; transition: transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .55; cursor: default; transform: none; }
+    .btn-primario { background: var(--yellow); color: var(--ink); border-color: var(--yellow-deep); box-shadow: 0 1px 0 rgba(29,23,48,.12); }
+    .btn-primario:hover { background: var(--yellow-deep); }
+    .btn-secundario { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+    .btn-secundario:hover { border-color: var(--ink); }
+    .btn-ghost { background: transparent; color: var(--ink); }
+    .btn-ghost:hover { background: var(--surface-2); }
+    .btn-salir { color: var(--bad); }
+    .btn-salir:hover { background: var(--bad-soft); }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .kicker { margin: 0 0 .35rem; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+    h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.1; letter-spacing: .01em; margin: 0; }
+    h2 { font-size: 1.25rem; font-weight: 900; margin: 0; letter-spacing: -.005em; }
+    .lead { color: var(--muted); max-width: 42rem; margin: .6rem 0 0; font-size: 1.02rem; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .estado { font-weight: 700; color: var(--muted); margin: .25rem 0 0; min-height: 1.4em; }
+    .estado.error { color: var(--bad); }
+    .aviso { background: var(--bad-soft); color: var(--bad); border: 1px solid #f3c4bf; border-radius: var(--r-md); padding: .75rem 1rem; font-weight: 700; margin: .5rem 0 1rem; }
+    .vacio { color: var(--muted); font-weight: 700; text-align: center; padding: 2.25rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--surface); margin: 0; }
+
+    .tabla-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 30rem; }
+    th, td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); font-weight: 800; background: var(--surface-2); }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr:last-child td { border-bottom: none; }
-    tr.primero td { background: var(--ok-soft); }
-    .mensaje { font-weight: 800; margin: .5rem 0; }
-    .vacio { color: var(--muted); font-weight: 700; }
-    .top-link { display: inline-block; margin-top: 1.2rem; font-weight: 900; color: var(--ink); }
-    button { font: inherit; font-weight: 900; padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: var(--ink); cursor: pointer; min-height: 3rem; margin-bottom: 1rem; }
+    tbody tr { transition: background-color .15s ease; }
+    tbody tr:hover { background: #fdfbf5; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .rank { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 .4rem; border-radius: 999px; font-weight: 900; font-size: .9rem; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+    tr.top-1 .rank { background: var(--yellow); }
+    tr.top-2 .rank { background: #e7e4ee; }
+    tr.top-3 .rank { background: #f5dcc3; }
+    .total { font-weight: 900; font-size: 1.05rem; }
+    .nombre { font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .marca-sub { display: none; }
+      .wrap { padding-top: 1.5rem; }
+      table { min-width: 0; }
+      th, td { padding: .7rem .6rem; }
+      th { letter-spacing: .04em; font-size: .7rem; }
+      .topnav .btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .topnav .btn { padding: .55rem .7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    .wrap { max-width: 56rem; }
+    .topbar-in { max-width: 56rem; }
+    .head-acciones { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+    .podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+    .podio li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; display: grid; gap: .2rem; transition: transform .15s ease, box-shadow .15s ease; }
+    .podio li:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+    .podio .p1 { background: var(--yellow-soft); border-color: #f1e3a1; }
+    .podio-puesto { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+    .podio-nombre { font-weight: 900; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podio-total { font-family: var(--display); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .podio-total small { font-family: "Nunito", sans-serif; font-weight: 800; font-size: .85rem; color: var(--muted); margin-left: .25rem; }
+    .podio-medalla { position: absolute; top: 1rem; right: 1rem; width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-weight: 900; font-size: .9rem; }
+    .p1 .podio-medalla { background: var(--yellow); }
+    .p2 .podio-medalla { background: #e7e4ee; }
+    .p3 .podio-medalla { background: #f5dcc3; }
+    .pie { color: var(--muted); font-size: .92rem; margin: 1rem 0 0; }
+
+    @media (max-width: 640px) {
+      .podio { grid-template-columns: minmax(0, 1fr); }
+      .head-acciones, .head-acciones .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <p class="kicker">La Tilde · Redacción escolar</p>
-    <h1>Tabla de puntos · Misiones</h1>
-    <p>Los puntos de las 5 misiones (M1–M5) más los puntos de los textos, una vez que las docentes los revisan (método M3-D, oración M4-C y nota M5). Esta tabla es solo de misiones: Arena tiene su propio ranking dentro del juego.</p>
-    <button id="recargar" type="button">Recargar tabla</button>
-    <p id="estado" class="mensaje" aria-live="polite"></p>
+  <a class="skip" href="#principal">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="marca" href="index.html" aria-label="La Tilde, ir al inicio">
+        <span class="marca-logo">La Tilde</span>
+        <span class="marca-sub">Tabla de misiones</span>
+      </a>
+      <nav class="topnav" aria-label="Navegación">
+        <a class="btn btn-ghost" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span class="btn-txt">Volver a La Tilde</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal" class="wrap">
+    <div class="page-head">
+      <div>
+        <p class="kicker">La Tilde · Redacción escolar</p>
+        <h1>Tabla de puntos de misiones</h1>
+        <p class="lead">Puntos de las misiones M1–M5 más los textos que las docentes ya revisaron: método M3-D, oración M4-C y nota M5.</p>
+      </div>
+      <div class="head-acciones">
+        <button id="recargar" class="btn btn-secundario" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+          Recargar tabla
+        </button>
+      </div>
+    </div>
+    <p id="estado" class="estado" aria-live="polite"></p>
+    <ol id="podio" class="podio" aria-label="Primeros tres puestos" hidden></ol>
     <div id="tabla"></div>
-    <a class="top-link" href="index.html">← Volver a La Tilde</a>
+    <p class="pie">Esta tabla es solo de misiones. Arena tiene su propio ranking dentro del juego.</p>
   </main>
 
   <script>
@@ -59,22 +170,27 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
-    function decir(mensaje) {
-      document.querySelector("#estado").textContent = mensaje;
+    function decir(mensaje, esError) {
+      const el = document.querySelector("#estado");
+      el.textContent = mensaje;
+      el.classList.toggle("error", !!esError);
     }
 
     async function cargarTabla() {
       const c = cliente();
-      if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión."); return; }
-      decir("Cargando…");
+      if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión.", true); return; }
+      decir("Cargando tabla…");
+      const boton = document.querySelector("#recargar");
+      boton.disabled = true;
       const [resPuntajes, resNotas, resM3d, resM4c] = await Promise.all([
         c.from("puntajes_misiones").select("player_name, puntos"),
         c.from("notas_m5").select("player_name, puntos, revisado"),
         c.from("textos_m3d").select("player_name, puntos, revisado"),
         c.from("oraciones_m4c").select("player_name, puntos, revisado")
       ]);
-      if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message); return; }
-      if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message); return; }
+      boton.disabled = false;
+      if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message, true); return; }
+      if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message, true); return; }
       // Las tablas nuevas aún pueden no existir: en ese caso valen 0.
       const mapa = new Map();
       for (const fila of (resPuntajes.data || [])) {
@@ -95,20 +211,33 @@
         .map((fila) => ({ ...fila, total: fila.misiones + fila.nota }))
         .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es-PE"));
       const cont = document.querySelector("#tabla");
+      const podio = document.querySelector("#podio");
+      const hora = new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
       if (!filas.length) {
-        cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
-        decir("");
+        podio.hidden = true;
+        cont.innerHTML = '<p class="vacio">Aún no hay puntajes. Aparecerán cuando los estudiantes completen misiones.</p>';
+        decir("Actualizado " + hora);
         return;
       }
-      cont.innerHTML = `<table>
-        <thead><tr><th>#</th><th>Nombre</th><th class="num">Misiones</th><th class="num">Nota</th><th class="num">Total</th></tr></thead>
-        <tbody>${filas.map((fila, i) => `<tr class="${i === 0 ? "primero" : ""}">
-          <td>${i + 1}.º</td><td>${esc(fila.nombre)}</td>
+      const puestos = ["Primer puesto", "Segundo puesto", "Tercer puesto"];
+      podio.innerHTML = filas.slice(0, 3).map((fila, i) => `
+        <li class="p${i + 1}">
+          <span class="podio-medalla" aria-hidden="true">${i + 1}</span>
+          <span class="podio-puesto">${puestos[i]}</span>
+          <span class="podio-nombre">${esc(fila.nombre)}</span>
+          <span class="podio-total">${fila.total}<small>pts</small></span>
+        </li>`).join("");
+      podio.hidden = false;
+      cont.innerHTML = `<div class="tabla-wrap" role="region" aria-label="Tabla de misiones" tabindex="0"><table>
+        <caption class="sr">Ranking completo de misiones</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Estudiante</th><th scope="col" class="num">Misiones</th><th scope="col" class="num">Textos</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody>${filas.map((fila, i) => `<tr class="${i < 3 ? "top-" + (i + 1) : ""}">
+          <td><span class="rank">${i + 1}</span></td><td class="nombre">${esc(fila.nombre)}</td>
           <td class="num">${fila.misiones}</td><td class="num">${fila.nota}</td>
-          <td class="num"><strong>${fila.total}</strong></td>
+          <td class="num total">${fila.total}</td>
         </tr>`).join("")}</tbody>
-      </table>`;
-      decir("");
+      </table></div>`;
+      decir(filas.length + (filas.length === 1 ? " estudiante" : " estudiantes") + " · actualizado " + hora);
     }
 
     document.querySelector("#recargar").addEventListener("click", cargarTabla);
