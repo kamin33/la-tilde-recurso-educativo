@@ -6459,7 +6459,6 @@ function prepararDemo() {
   select.value = destinoDemoActual();
   if (!select.value) select.value = DESTINOS_DEMO[0].valor;
   select.onchange = () => seleccionarMisionDemo(select.value);
-  document.querySelector("#demo-reset").onclick = reiniciarTodo;
   actualizarFlechasDemo();
 }
 
@@ -6701,6 +6700,7 @@ document.addEventListener("click", (evento) => {
 
 document.querySelector("#change-editor").addEventListener("click", volverAPortada);
 document.querySelector("#go-cover").addEventListener("click", volverAPortada);
+document.querySelector("#demo-reset").addEventListener("click", reiniciarTodo);
 document.querySelector("#reduce-motion-toggle").addEventListener("change", (evento) => {
   state.reduceMotion = evento.currentTarget.checked;
   document.body.classList.toggle("reduce-motion", state.reduceMotion);
