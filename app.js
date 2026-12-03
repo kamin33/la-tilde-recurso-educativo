@@ -5414,7 +5414,7 @@ function markupChecklistM5() {
   return `<fieldset class="m5-panel">
     <legend class="m5-field-label">Para publicar</legend>
     <p class="m5-line-count">Necesitas: destinatario, propósito, título y 25 a 50 palabras. Al publicar, tu nota se envía para que una docente la revise y le ponga puntos.</p>
-    <p class="m5-line-count">Procura tener 2 agudas con tilde, 2 graves con tilde y 2 esdrújulas.</p>
+    <p class="m5-line-count">Procura tener 1 aguda con tilde, 1 grave con tilde, 1 esdrújula y 1 sobreesdrújula.</p>
   </fieldset>`;
 }
 
