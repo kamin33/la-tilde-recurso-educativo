@@ -4896,12 +4896,3 @@ body.reduce-motion .page-shell.is-cover .welcome-card { animation: none; }
     font-size: 1.1rem;
   }
 }
-
-/* PC: la foto del capibara se ve completa, sin recorte por zoom. */
-@media (min-width: 880px) {
-  .page-shell.is-cover .welcome-card:has(.welcome-form) > .cover-art {
-    align-self: start !important;
-    aspect-ratio: 3 / 2;
-    min-height: 0 !important;
-  }
-}
