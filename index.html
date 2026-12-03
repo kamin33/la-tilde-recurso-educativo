@@ -1,101 +1,101 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff9e9">
-  <meta name="description" content="Recurso interactivo de tildación para la redacción escolar La Tilde.">
-  <title>La Tilde — Redacción escolar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="datos.js" defer></script>
-  <script src="mensajes.js" defer></script>
-  <script src="pares.js" defer></script>
-  <script src="textos.js" defer></script>
-  <script src="vigiladas.js" defer></script>
-  <script src="supabase-config.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="auto-update.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="arena-banco.js" defer></script>
-  <script src="arena.js" defer></script>
-  <script src="musica.js" defer></script>
-</head>
-<body>
-  <div class="page-shell">
-    <header class="paperhead">
-      <div class="masthead">
-        <div>
-          <p class="edition">Edición escolar de Comunicación</p>
-          <p class="newspaper-name">LA TILDE</p>
-          <p class="newspaper-tagline">La redacción donde las palabras tienen voz</p>
-        </div>
-        <div class="date-block">
-          <p id="edition-date" class="edition-date">Diario escolar</p>
-          <p class="issue-number">  </p>
-        </div>
-      </div>
-      <div class="header-links">
-        <button id="arena-open" type="button">Arena</button>
-        <a id="tabla-puntos-open" class="tabla-puntos-link" href="tabla-misiones.html">Tabla de puntos</a>
-      </div>
-      <div class="header-rule" aria-hidden="true"></div>
-
-      <div id="compact-bar" class="compact-bar" hidden>
-        <span class="compact-logo">LA TILDE</span>
-        <span id="compact-page" class="compact-page">PÁG 1/5</span>
-        <span class="compact-score">★ <strong id="score">0</strong></span>
-        <span class="compact-streak" title="Mejor racha">🔥 <strong id="streak">0</strong></span>
-        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
-      </div>
-      <div id="progress-track" class="progress-track" hidden role="progressbar" aria-label="Páginas del diario" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
-        <span id="progress-fill" class="progress-fill"></span>
-        <span class="progress-spark" aria-hidden="true">★</span>
-      </div>
-
-      <nav id="mission-menu" class="mission-menu" aria-label="Menú de la misión" hidden>
-        <p class="menu-title"><span>Menú de la redacción</span><button id="menu-close" class="menu-close" type="button" aria-label="Cerrar menú">×</button></p>
-        <p id="editor-name" class="menu-editor"></p>
-        <button id="errors-toggle" class="menu-item" type="button" aria-expanded="false" aria-controls="error-summary">Errores por clase</button>
-        <div id="error-summary" class="error-summary" hidden></div>
-        <button id="change-editor" class="menu-item" type="button">Cambiar de editor/a</button>
-        <button id="go-cover" class="menu-item" type="button">Portada</button>
-        <label class="motion-setting" for="reduce-motion-toggle">
-          <span>Reducir animaciones</span>
-          <input id="reduce-motion-toggle" type="checkbox">
-        </label>
-        <div id="demo-menu-item" class="menu-item demo-menu-item" hidden>
-          <span>Modo demo · Saltar a</span>
-          <span class="demo-nav">
-            <button id="demo-prev" class="demo-arrow" type="button" aria-label="Pantalla anterior">←</button>
-            <select id="demo-mission" aria-label="Saltar a una misión"></select>
-            <button id="demo-next" class="demo-arrow" type="button" aria-label="Pantalla siguiente">→</button>
-          </span>
-        </div>
-        <button id="demo-reset" class="menu-item" type="button">Reiniciar todo</button>
-      </nav>
-    </header>
-
-    <!-- El contenido de cada pantalla se dibuja en #stage-content.
-         La barra de acción y la hoja de feedback van DENTRO del escenario,
-         pegadas (sticky) debajo del contenido. -->
-    <main id="stage" class="stage" tabindex="-1">
-      <div id="stage-content"></div>
-
-      <div id="action-bar" class="action-bar" hidden>
-        <button id="primary-action" class="button button-primary" type="button"></button>
-        <button id="secondary-action" class="button button-yellow" type="button" hidden></button>
-      </div>
-      <section id="feedback-sheet" class="feedback-sheet" aria-live="polite" aria-label="Retroalimentación" hidden></section>
-    </main>
-
-    <footer id="page-footer" class="page-footer">
-      <span>LA TILDE ★ Aprender también es editar</span>
-      <span class="creator-credits">Creado por Valeria Rodriguez y Diana Flores</span>
-    </footer>
-  </div>
-
-</body></body>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9e9">
+  <meta name="description" content="Recurso interactivo de tildación para la redacción escolar La Tilde.">
+  <title>La Tilde — Redacción escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="datos.js" defer></script>
+  <script src="mensajes.js" defer></script>
+  <script src="pares.js" defer></script>
+  <script src="textos.js" defer></script>
+  <script src="vigiladas.js" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="auto-update.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="arena-banco.js" defer></script>
+  <script src="arena.js" defer></script>
+  <script src="musica.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="paperhead">
+      <div class="masthead">
+        <div>
+          <p class="edition">Edición escolar de Comunicación</p>
+          <p class="newspaper-name">LA TILDE</p>
+          <p class="newspaper-tagline">La redacción donde las palabras tienen voz</p>
+        </div>
+        <div class="date-block">
+          <p id="edition-date" class="edition-date">Diario escolar</p>
+          <p class="issue-number">  </p>
+        </div>
+      </div>
+      <div class="header-links">
+        <button id="arena-open" type="button">Arena</button>
+        <a id="tabla-puntos-open" class="tabla-puntos-link" href="puntos/">Tabla de puntos</a>
+      </div>
+      <div class="header-rule" aria-hidden="true"></div>
+
+      <div id="compact-bar" class="compact-bar" hidden>
+        <span class="compact-logo">LA TILDE</span>
+        <span id="compact-page" class="compact-page">PÁG 1/5</span>
+        <span class="compact-score">★ <strong id="score">0</strong></span>
+        <span class="compact-streak" title="Mejor racha">🔥 <strong id="streak">0</strong></span>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mission-menu" aria-label="Abrir menú">☰</button>
+      </div>
+      <div id="progress-track" class="progress-track" hidden role="progressbar" aria-label="Páginas del diario" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <span id="progress-fill" class="progress-fill"></span>
+        <span class="progress-spark" aria-hidden="true">★</span>
+      </div>
+
+      <nav id="mission-menu" class="mission-menu" aria-label="Menú de la misión" hidden>
+        <p class="menu-title"><span>Menú de la redacción</span><button id="menu-close" class="menu-close" type="button" aria-label="Cerrar menú">×</button></p>
+        <p id="editor-name" class="menu-editor"></p>
+        <button id="errors-toggle" class="menu-item" type="button" aria-expanded="false" aria-controls="error-summary">Errores por clase</button>
+        <div id="error-summary" class="error-summary" hidden></div>
+        <button id="change-editor" class="menu-item" type="button">Cambiar de editor/a</button>
+        <button id="go-cover" class="menu-item" type="button">Portada</button>
+        <label class="motion-setting" for="reduce-motion-toggle">
+          <span>Reducir animaciones</span>
+          <input id="reduce-motion-toggle" type="checkbox">
+        </label>
+        <div id="demo-menu-item" class="menu-item demo-menu-item" hidden>
+          <span>Modo demo · Saltar a</span>
+          <span class="demo-nav">
+            <button id="demo-prev" class="demo-arrow" type="button" aria-label="Pantalla anterior">←</button>
+            <select id="demo-mission" aria-label="Saltar a una misión"></select>
+            <button id="demo-next" class="demo-arrow" type="button" aria-label="Pantalla siguiente">→</button>
+          </span>
+        </div>
+        <button id="demo-reset" class="menu-item" type="button">Reiniciar todo</button>
+      </nav>
+    </header>
+
+    <!-- El contenido de cada pantalla se dibuja en #stage-content.
+         La barra de acción y la hoja de feedback van DENTRO del escenario,
+         pegadas (sticky) debajo del contenido. -->
+    <main id="stage" class="stage" tabindex="-1">
+      <div id="stage-content"></div>
+
+      <div id="action-bar" class="action-bar" hidden>
+        <button id="primary-action" class="button button-primary" type="button"></button>
+        <button id="secondary-action" class="button button-yellow" type="button" hidden></button>
+      </div>
+      <section id="feedback-sheet" class="feedback-sheet" aria-live="polite" aria-label="Retroalimentación" hidden></section>
+    </main>
+
+    <footer id="page-footer" class="page-footer">
+      <span>LA TILDE ★ Aprender también es editar</span>
+      <span class="creator-credits">Creado por Valeria Rodriguez y Diana Flores</span>
+    </footer>
+  </div>
+
+</body></body>
 </html>
