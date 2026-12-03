@@ -3,9 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Panel de La Tilde para que las docentes revisen y califiquen los textos de las misiones.">
-  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fff9e9">
   <title>La Tilde — Panel docente</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,279 +12,107 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <style>
     :root {
-      --bg: #fbf8f1; --surface: #ffffff; --surface-2: #f6f2e8; --line: #e8e1d0; --line-strong: #d6ccb5;
-      --ink: #1d1730; --muted: #625c74; --soft: #8a849a;
-      --yellow: #ffd60a; --yellow-deep: #f2c400; --yellow-soft: #fff6c7;
-      --turquoise: #00a396; --turquoise-soft: #e3f7f4;
-      --amber: #d98a00; --amber-soft: #fff3dc;
-      --blue: #2f66d0; --blue-soft: #e8effc;
-      --ok: #0a7a52; --ok-soft: #dff5ea; --bad: #c93636; --bad-soft: #fde8e6;
-      --r-sm: 8px; --r-md: 12px; --r-lg: 18px;
-      --shadow: 0 1px 2px rgba(29,23,48,.06), 0 4px 14px rgba(29,23,48,.05);
-      --shadow-lift: 0 2px 4px rgba(29,23,48,.08), 0 10px 24px rgba(29,23,48,.08);
-      --display: "Bowlby One SC", "Nunito", sans-serif;
+      --paper: #fff9e9; --paper-deep: #f6e7c3; --white: #fffdf7; --ink: #1d1730;
+      --muted: #5a5470; --yellow: #ffd60a; --coral: #ff5d5d; --turquoise: #00b3a6;
+      --violet: #6a4dff; --ok: #007a52; --ok-soft: #d2f5e3; --bad: #d92d2d;
+      --bad-soft: #ffe0de;
     }
     * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--ink); color: #fff; padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 800; text-decoration: none; }
-    .skip:focus { top: .75rem; }
-
-    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
-    .topbar-in { max-width: 68rem; margin: 0 auto; padding: .6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .marca { display: flex; align-items: center; gap: .65rem; text-decoration: none; min-height: 44px; }
-    .marca-logo { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; background: var(--yellow); padding: .1rem .55rem; border-radius: var(--r-sm); }
-    .marca-sub { font-weight: 800; color: var(--muted); font-size: .95rem; }
-    .topnav { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-
-    .btn { font: inherit; font-weight: 800; font-size: .95rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .55rem 1.05rem; border-radius: var(--r-md); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; transition: transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: .55; cursor: default; transform: none; }
-    .btn-primario { background: var(--yellow); color: var(--ink); border-color: var(--yellow-deep); box-shadow: 0 1px 0 rgba(29,23,48,.12); }
-    .btn-primario:hover { background: var(--yellow-deep); }
-    .btn-secundario { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
-    .btn-secundario:hover { border-color: var(--ink); }
-    .btn-ghost { background: transparent; color: var(--ink); }
-    .btn-ghost:hover { background: var(--surface-2); }
-    .btn-salir { color: var(--bad); }
-    .btn-salir:hover { background: var(--bad-soft); }
-    .btn svg { width: 18px; height: 18px; flex: none; }
-
-    .wrap { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-    .kicker { margin: 0 0 .35rem; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
-    h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.1; letter-spacing: .01em; margin: 0; }
-    h2 { font-size: 1.25rem; font-weight: 900; margin: 0; letter-spacing: -.005em; }
-    .lead { color: var(--muted); max-width: 42rem; margin: .6rem 0 0; font-size: 1.02rem; }
-    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-    .estado { font-weight: 700; color: var(--muted); margin: .25rem 0 0; min-height: 1.4em; }
-    .estado.error { color: var(--bad); }
-    .aviso { background: var(--bad-soft); color: var(--bad); border: 1px solid #f3c4bf; border-radius: var(--r-md); padding: .75rem 1rem; font-weight: 700; margin: .5rem 0 1rem; }
-    .vacio { color: var(--muted); font-weight: 700; text-align: center; padding: 2.25rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--surface); margin: 0; }
-
-    .tabla-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 30rem; }
-    th, td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
-    th { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); font-weight: 800; background: var(--surface-2); }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tbody tr { transition: background-color .15s ease; }
-    tbody tr:hover { background: #fdfbf5; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .rank { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 .4rem; border-radius: 999px; font-weight: 900; font-size: .9rem; background: var(--surface-2); font-variant-numeric: tabular-nums; }
-    tr.top-1 .rank { background: var(--yellow); }
-    tr.top-2 .rank { background: #e7e4ee; }
-    tr.top-3 .rank { background: #f5dcc3; }
-    .total { font-weight: 900; font-size: 1.05rem; }
-    .nombre { font-weight: 800; }
-
-    @media (max-width: 640px) {
-      .marca-sub { display: none; }
-      .wrap { padding-top: 1.5rem; }
-      table { min-width: 0; }
-      th, td { padding: .7rem .6rem; }
-      th { letter-spacing: .04em; font-size: .7rem; }
-      .topnav .btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-      .topnav .btn { padding: .55rem .7rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
-    }
-    /* Login */
-    .login { min-height: calc(100vh - 12rem); display: grid; place-items: center; }
-    .login-card { width: min(100%, 27rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 2rem 1.75rem; }
-    .login-card .lead { font-size: .98rem; }
-    .login-form { margin-top: 1.5rem; display: grid; gap: .45rem; }
-    .campo-label { font-weight: 800; font-size: .92rem; }
-    .campo { font: inherit; font-weight: 700; width: 100%; min-height: 46px; padding: .6rem .85rem; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); color: var(--ink); transition: border-color .15s ease, box-shadow .15s ease; }
-    .campo:hover { border-color: var(--soft); }
-    .campo:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--yellow-soft), 0 0 0 4px var(--yellow-deep); }
-    .campo[aria-invalid="true"] { border-color: var(--bad); }
-    .campo-error { color: var(--bad); font-weight: 700; font-size: .9rem; margin: 0; }
-    .login-form .btn { width: 100%; margin-top: .6rem; }
-
-    /* Resumen */
-    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0 0 .5rem; }
-    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1rem 1.1rem; box-shadow: var(--shadow); }
-    .stat dt { font-size: .8rem; font-weight: 800; color: var(--muted); }
-    .stat dd { margin: .2rem 0 0; font-size: 1.75rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .stat-pend dd { color: var(--bad); }
-    .stat-ok dd { color: var(--ok); }
-
-    /* Secciones */
-    .seccion { margin-top: 2.5rem; }
-    .seccion-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .seccion-nota { color: var(--muted); margin: .3rem 0 0; font-size: .95rem; max-width: 40rem; }
-    .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
-    .segmento { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); }
-    .segmento button { font: inherit; font-weight: 800; font-size: .92rem; min-height: 38px; padding: .35rem .85rem; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; transition: background-color .15s ease, color .15s ease; }
-    .segmento button:hover { color: var(--ink); }
-    .segmento button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(29,23,48,.1); }
-    .conteo { min-width: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--line); font-size: .78rem; line-height: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
-    button[aria-selected="true"] .conteo { background: var(--yellow); }
-    .buscar { position: relative; }
-    .buscar svg { position: absolute; left: .75rem; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--soft); pointer-events: none; }
-    .buscar .campo { width: 15rem; padding-left: 2.3rem; min-height: 44px; }
-
-    /* Tarjeta de estudiante */
-    .lista { display: grid; gap: .65rem; }
-    .alumno { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); transition: box-shadow .15s ease, border-color .15s ease; }
-    .alumno:hover { border-color: var(--line-strong); }
-    .alumno[open] { box-shadow: var(--shadow-lift); border-color: var(--line-strong); }
-    .alumno summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .9rem; padding: .9rem 1.1rem; border-radius: var(--r-lg); }
-    .alumno summary::-webkit-details-marker { display: none; }
-    .avatar { width: 2.6rem; height: 2.6rem; border-radius: 999px; display: grid; place-items: center; font-weight: 900; font-size: .95rem; background: var(--yellow-soft); color: var(--ink); border: 1px solid #f1e3a1; }
-    .alumno-info { min-width: 0; display: grid; }
-    .alumno-nombre { font-weight: 900; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .alumno-fecha { color: var(--soft); font-size: .85rem; font-weight: 600; }
-    .chips { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-    .chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 800; padding: .2rem .55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); white-space: nowrap; }
-    .chip::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: var(--line-strong); }
-    .chip.is-pend { color: var(--ink); border-color: #f3c4bf; background: var(--bad-soft); }
-    .chip.is-pend::before { background: var(--bad); }
-    .chip.is-ok { color: var(--ok); border-color: #b9e5cf; background: var(--ok-soft); }
-    .chip.is-ok::before { background: var(--ok); }
-    .chip.is-falta { border-style: dashed; color: var(--soft); }
-    .alumno-lado { display: flex; align-items: center; gap: .75rem; }
-    .pts { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .pts small { font-weight: 700; color: var(--soft); font-size: .8rem; }
-    .chev { width: 20px; height: 20px; color: var(--soft); transition: transform .2s ease; }
-    .alumno[open] .chev { transform: rotate(180deg); }
-    .alumno-cuerpo { padding: 0 1.1rem 1.1rem; display: grid; gap: .75rem; border-top: 1px solid var(--line); padding-top: 1rem; margin: 0 0 0; }
-
-    .texto-bloque { --acento: var(--ink); --acento-soft: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--acento); border-radius: var(--r-md); padding: .9rem 1rem; background: #fffefb; }
-    .bloque-m3d { --acento: var(--amber); --acento-soft: var(--amber-soft); }
-    .bloque-m4c { --acento: var(--turquoise); --acento-soft: var(--turquoise-soft); }
-    .bloque-m5 { --acento: var(--blue); --acento-soft: var(--blue-soft); }
-    .texto-head { display: flex; align-items: center; gap: .5rem .65rem; flex-wrap: wrap; margin-bottom: .45rem; }
-    .texto-tag { font-size: .75rem; font-weight: 900; letter-spacing: .04em; padding: .15rem .5rem; border-radius: var(--r-sm); background: var(--acento-soft); color: var(--ink); }
-    .texto-titulo { font-weight: 900; margin: 0; }
-    .texto-meta { color: var(--soft); font-size: .85rem; font-weight: 700; }
-    .texto-estado { margin-left: auto; font-size: .8rem; font-weight: 800; color: var(--bad); }
-    .texto-estado.ok { color: var(--ok); }
-    .nota-cuerpo { white-space: pre-wrap; margin: 0; font-size: 1rem; line-height: 1.65; max-width: 62ch; }
-    .nota-meta { color: var(--muted); margin: .5rem 0 0; font-size: .9rem; }
-    .nota-meta b { color: var(--ink); }
-    .texto-falta { display: flex; align-items: center; gap: .5rem; color: var(--soft); font-weight: 700; font-size: .92rem; margin: 0; padding: .6rem .9rem; border: 1px dashed var(--line-strong); border-radius: var(--r-md); }
-    .acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .85rem; padding-top: .85rem; border-top: 1px dashed var(--line); }
-    .puntos-campo { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: .9rem; color: var(--muted); }
-    .puntos-campo .campo { width: 6rem; text-align: center; font-variant-numeric: tabular-nums; }
-    .mensaje { font-weight: 700; font-size: .9rem; margin: .5rem 0 0; }
-    .mensaje:empty { display: none; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Nunito", system-ui, sans-serif; font-size: 17px; line-height: 1.5; }
+    .wrap { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 2rem; margin: .2rem 0; letter-spacing: .02em; }
+    h2 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 1.3rem; margin: 2rem 0 .6rem; }
+    .kicker { font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+    .card { background: var(--white); border: 2px solid var(--ink); border-radius: 1rem; padding: 1rem 1.2rem; box-shadow: 0 4px 0 rgba(29,23,48,.12); margin-bottom: 1rem; }
+    .nota-head { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: baseline; }
+    .nota-head strong { font-size: 1.15rem; }
+    .nota-fecha { color: var(--muted); font-size: .95rem; }
+    .nota-titulo { font-size: 1.25rem; font-weight: 900; margin: .4rem 0; }
+    .nota-cuerpo { white-space: pre-wrap; margin: .4rem 0; }
+    .nota-meta { color: var(--muted); margin: .2rem 0; }
+    .pill { display: inline-block; font-weight: 900; font-size: .95rem; padding: .15rem .6rem; border-radius: 999px; border: 2px solid var(--ink); }
+    .pill-revisada { background: var(--ok-soft); color: #0a5c36; border-color: var(--ok); }
+    .pill-pendiente { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+    .pill-puntos { background: var(--yellow); }
+    .acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; }
+    input[type="number"], input[type="password"] { font: inherit; font-weight: 800; padding: .5rem .7rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--white); color: var(--ink); }
+    input[type="number"] { width: 6.5rem; }
+    input[type="password"] { width: min(100%, 18rem); }
+    button { font: inherit; font-weight: 900; padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: var(--ink); cursor: pointer; min-height: 3rem; }
+    button.secundario { background: var(--white); }
+    button:disabled { opacity: .55; cursor: default; }
+    .mensaje { font-weight: 800; margin: .5rem 0; }
     .mensaje.error { color: var(--bad); }
-    .mensaje.ok { color: var(--ok); }
-
-    @media (max-width: 860px) {
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .alumno summary { grid-template-columns: auto minmax(0, 1fr) auto; }
-      .chips { grid-column: 2 / -1; grid-row: 2; justify-content: flex-start; }
-    }
-    @media (max-width: 640px) {
-      .toolbar, .segmento, .buscar, .buscar .campo { width: 100%; }
-      .segmento button { flex: 1; justify-content: center; }
-      .page-head .btn { width: 100%; }
-      .alumno summary { gap: .6rem .75rem; padding: .85rem; }
-      .chips { grid-column: 1 / -1; }
-      .alumno-cuerpo { padding: .85rem; }
-      .acciones .btn { flex: 1 1 auto; }
-    }
+    .mensaje.ok { color: #0a5c36; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border: 2px solid var(--ink); border-radius: .8rem; overflow: hidden; }
+    th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--paper-deep); text-align: left; }
+    th { background: var(--paper-deep); font-weight: 900; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    h3 { font-family: "Bowlby One SC", "Nunito", sans-serif; font-size: 1.1rem; margin: 1.2rem 0 .5rem; }
+    .notas-dos-columnas { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    @media (max-width: 700px) { .notas-dos-columnas { grid-template-columns: minmax(0, 1fr); } }
+    details.nota-detalle { margin-bottom: 1rem; }
+    details.nota-detalle summary { cursor: pointer; list-style: none; }
+    details.nota-detalle summary::-webkit-details-marker { display: none; }
+    .nota-resumen { display: flex; gap: .5rem; align-items: flex-start; }
+    .nota-toggle { flex: none; font-weight: 900; font-size: 1.1rem; line-height: 1.4; transition: transform .15s ease; }
+    details.nota-detalle[open ] .nota-toggle { transform: rotate(90deg); }
+    .nota-resumen-texto { flex: 1 1 auto; min-width: 0; }
+    .top-link { display: inline-block; margin-top: 1rem; font-weight: 900; color: var(--ink); }
+    .vacio { color: var(--muted); font-weight: 700; }
+    /* 15.5: dentro de la tarjeta de un estudiante, cada texto tiene su
+       propio bloque con su color y sus controles de calificación. */
+    .texto-bloque { border: 2px solid var(--ink); border-radius: .7rem; padding: .7rem .8rem; margin-top: .7rem; }
+    .bloque-m3d { border-color: var(--violet); background: #f3efff; }
+    .bloque-m4c { border-color: var(--turquoise); background: #e9fbf8; }
+    .bloque-m5 { background: var(--white); }
+    .texto-titulo { font-weight: 900; font-size: 1.05rem; margin: 0 0 .3rem; }
+    .texto-falta { color: var(--muted); font-weight: 700; margin: .5rem 0 0; }
+    .estudiante-resumen { color: var(--muted); font-size: .9rem; margin: .25rem 0 0; }
   </style>
 </head>
 <body>
-  <a class="skip" href="#principal">Saltar al contenido</a>
-  <header class="topbar">
-    <div class="topbar-in">
-      <a class="marca" href="index.html" aria-label="La Tilde, ir al inicio">
-        <span class="marca-logo">La Tilde</span>
-        <span class="marca-sub">Panel docente</span>
-      </a>
-      <nav class="topnav" aria-label="Navegación del panel">
-        <a class="btn btn-ghost" href="index.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-          <span class="btn-txt">Volver a La Tilde</span>
-        </a>
-        <a id="nav-tabla" class="btn btn-ghost" href="tabla-misiones.html" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          <span class="btn-txt">Tabla pública</span>
-        </a>
-        <button id="salir" class="btn btn-ghost btn-salir" type="button" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-          <span class="btn-txt">Cerrar sesión</span>
-        </button>
-      </nav>
-    </div>
-  </header>
+  <main class="wrap">
+    <p class="kicker">La Tilde · Solo docentes</p>
+    <h1>Panel docente</h1>
+    <p>Acá se revisan los textos que envían los estudiantes: el método de Misión 3, la oración de Misión 4 y la nota de Misión 5. Cada estudiante tiene una tarjeta con sus textos; ponle puntos a cada uno y márcalo como revisado. Esos puntos se suman en la tabla de misiones.</p>
 
-  <main id="principal" class="wrap">
-    <section id="login" class="login" aria-labelledby="login-titulo">
-      <div class="login-card">
-        <p class="kicker">Solo docentes</p>
-        <h1 id="login-titulo">Panel docente</h1>
-        <p class="lead">Aquí se califican los textos de las Misiones 3, 4 y 5. La clave la tienen Valeria y Diana.</p>
-        <form id="login-form" class="login-form" novalidate>
-          <label class="campo-label" for="clave">Clave del panel</label>
-          <input id="clave" class="campo" type="password" autocomplete="off" aria-describedby="login-error">
-          <p id="login-error" class="campo-error" hidden>Clave incorrecta. Revisa e intenta de nuevo.</p>
-          <button id="entrar" class="btn btn-primario" type="submit">Entrar al panel</button>
-        </form>
+    <section id="login" class="card">
+      <h2 style="margin-top:0">Clave del panel</h2>
+      <p>Escribe la clave para entrar. Solo la conocen Valeria y Diana.</p>
+      <div class="acciones">
+        <input id="clave" type="password" placeholder="Clave" autocomplete="off">
+        <button id="entrar" type="button">Entrar</button>
       </div>
+      <p id="login-error" class="mensaje error" hidden>Clave incorrecta, intenta de nuevo.</p>
     </section>
 
     <div id="contenido" hidden>
-      <div class="page-head">
-        <div>
-          <p class="kicker">Solo docentes</p>
-          <h1>Panel docente</h1>
-          <p class="lead">Cada estudiante tiene una tarjeta con su método (M3-D), su oración (M4-C) y su nota (M5). Pon puntos a cada texto: al guardarlos queda revisado y se suma a la tabla de misiones.</p>
-        </div>
-        <button id="recargar" type="button" class="btn btn-secundario">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-          Recargar textos
-        </button>
+      <div class="acciones">
+        <button id="recargar" type="button" class="secundario">Recargar textos</button>
+        <span id="estado" class="mensaje" aria-live="polite"></span>
+      </div>
+      <p id="aviso-tablas" class="mensaje error" hidden></p>
+
+      <h2>Textos para revisar</h2>
+      <div class="notas-dos-columnas">
+        <section aria-label="Pendientes">
+          <h3>Pendientes</h3>
+          <div id="notas-pendientes"></div>
+        </section>
+        <section aria-label="Revisadas">
+          <h3>Revisadas</h3>
+          <div id="notas-revisadas"></div>
+        </section>
       </div>
 
-      <dl class="stats">
-        <div class="stat"><dt>Estudiantes</dt><dd id="st-estudiantes">–</dd></div>
-        <div class="stat stat-pend"><dt>Textos por calificar</dt><dd id="st-pendientes">–</dd></div>
-        <div class="stat stat-ok"><dt>Textos revisados</dt><dd id="st-revisados">–</dd></div>
-        <div class="stat"><dt>Puntos otorgados</dt><dd id="st-puntos">–</dd></div>
-      </dl>
-      <p id="estado" class="estado" aria-live="polite"></p>
-      <p id="aviso-tablas" class="aviso" hidden></p>
+      <h2>Tabla de misiones</h2>
+      <p>Solo misiones (M1–M5) + puntos de textos revisados (método M3-D, oración M4-C y nota M5). Arena va aparte, con su propio ranking.</p>
+      <div id="tabla"></div>
 
-      <section class="seccion" aria-labelledby="t-textos">
-        <div class="seccion-head">
-          <h2 id="t-textos">Textos de los estudiantes</h2>
-          <div class="toolbar">
-            <div class="segmento" role="tablist" aria-label="Filtrar por estado">
-              <button type="button" role="tab" id="tab-pend" aria-controls="notas-pendientes" aria-selected="true">Pendientes <span class="conteo" id="n-pend">0</span></button>
-              <button type="button" role="tab" id="tab-rev" aria-controls="notas-revisadas" aria-selected="false" tabindex="-1">Revisadas <span class="conteo" id="n-rev">0</span></button>
-            </div>
-            <label class="buscar">
-              <span class="sr">Buscar estudiante por nombre</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="buscar" class="campo" type="search" placeholder="Buscar estudiante" autocomplete="off">
-            </label>
-          </div>
-        </div>
-        <div id="notas-pendientes" class="lista" role="tabpanel" aria-labelledby="tab-pend"></div>
-        <div id="notas-revisadas" class="lista" role="tabpanel" aria-labelledby="tab-rev" hidden></div>
-        <p id="sin-resultados" class="vacio" hidden>Ningún estudiante coincide con la búsqueda.</p>
-      </section>
-
-      <section class="seccion" aria-labelledby="t-tabla">
-        <div class="seccion-head">
-          <div>
-            <h2 id="t-tabla">Tabla de misiones</h2>
-            <p class="seccion-nota">Puntos de las misiones M1–M5 más los textos ya revisados. Arena lleva su propio ranking aparte.</p>
-          </div>
-          <a class="btn btn-secundario" href="tabla-misiones.html">Ver tabla pública</a>
-        </div>
-        <div id="tabla"></div>
-      </section>
+      <a class="top-link" href="tabla-misiones.html">Ver la tabla pública de misiones →</a><br>
+      <a class="top-link" href="index.html">← Volver a La Tilde</a>
     </div>
   </main>
 
@@ -300,7 +126,6 @@
     // por accidente. No compartas esta página con los estudiantes.
     // =====================================================================
     const CLAVE_DOCENTE = "latilde2026";
-    const SESION_KEY = "latilde-panel-docente";
 
     let sb = null;
     function cliente() {
@@ -317,9 +142,8 @@
       }[c]));
     }
     function fechaVisible(iso) {
-      if (!iso) return "";
       try {
-        return new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        return new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
       } catch (e) { return String(iso || ""); }
     }
     function decir(mensaje, esError) {
@@ -330,27 +154,17 @@
     function contarPalabras(texto) {
       return String(texto || "").trim() ? String(texto || "").trim().split(/\s+/).filter(Boolean).length : 0;
     }
-    function normalizar(texto) {
-      return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    }
-    function iniciales(nombre) {
-      const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
-      return ((partes[0] || "?")[0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
-    }
 
     async function cargarTodo() {
       const c = cliente();
       if (!c) { decir("No se pudo conectar con Supabase. Revisa la conexión.", true); return; }
-      decir("Cargando textos…");
-      const boton = document.querySelector("#recargar");
-      boton.disabled = true;
+      decir("Cargando…");
       const [resNotas, resPuntajes, resM3d, resM4c] = await Promise.all([
         c.from("notas_m5").select("id, player_name, titulo, cuerpo, destinatario, proposito, puntos, revisado, created_at").order("created_at", { ascending: false }).limit(200),
         c.from("puntajes_misiones").select("player_name, puntos"),
         c.from("textos_m3d").select("player_name, texto, puntos, revisado, created_at, updated_at").order("updated_at", { ascending: false }).limit(200),
         c.from("oraciones_m4c").select("player_name, oracion, puntos, revisado, created_at, updated_at").order("updated_at", { ascending: false }).limit(200)
       ]);
-      boton.disabled = false;
       if (resNotas.error) { decir("Error al cargar las notas: " + resNotas.error.message, true); return; }
       if (resPuntajes.error) { decir("Error al cargar los puntajes: " + resPuntajes.error.message, true); return; }
       // Si las tablas nuevas aún no existen (falta ejecutar el SQL), el
@@ -370,7 +184,7 @@
       const oracionesM4c = resM4c.error ? [] : (resM4c.data || []);
       pintarEstudiantes(notas, textosM3d, oracionesM4c);
       pintarTabla(resPuntajes.data || [], notas, textosM3d, oracionesM4c);
-      decir("Actualizado " + new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }));
+      decir("");
     }
 
     // 15.5: una tarjeta por estudiante con sus tres textos (método M3-D,
@@ -398,102 +212,82 @@
       }
       return [...mapa.values()].sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)));
     }
-    function textosDe(g) {
-      const textos = [];
-      if (g.m3d) textos.push(g.m3d);
-      if (g.m4c) textos.push(g.m4c);
-      textos.push(...g.notas);
-      return textos;
-    }
 
     function controlesCalificacionHTML(tabla, clave, puntos, revisado, etiqueta) {
       return `
         <div class="acciones">
-          <label class="puntos-campo">Puntos <input class="campo" type="number" min="0" step="1" inputmode="numeric" value="${puntos == null ? "" : esc(puntos)}" data-puntos aria-label="Puntos para ${esc(etiqueta)}"></label>
-          <button type="button" class="btn btn-primario" data-guardar data-tabla="${esc(tabla)}" data-clave="${esc(clave)}">Guardar puntos</button>
-          <button type="button" class="btn btn-secundario" data-revisado data-tabla="${esc(tabla)}" data-clave="${esc(clave)}" data-actual="${revisado ? "1" : "0"}">${revisado ? "Volver a pendiente" : "Marcar como revisado"}</button>
+          <label>Puntos <input type="number" min="0" step="1" value="${puntos == null ? "" : esc(puntos)}" data-puntos aria-label="Puntos para ${esc(etiqueta)}"></label>
+          <button type="button" data-guardar data-tabla="${esc(tabla)}" data-clave="${esc(clave)}">Guardar puntos</button>
+          <button type="button" class="secundario" data-revisado data-tabla="${esc(tabla)}" data-clave="${esc(clave)}" data-actual="${revisado ? "1" : "0"}">${revisado ? "Quitar revisada" : "Marcar revisada"}</button>
         </div>
         <p class="mensaje" aria-live="polite"></p>`;
     }
 
-    function chipHTML(etiqueta, filas) {
-      if (!filas.length) return `<span class="chip is-falta" title="${etiqueta}: no enviado">${etiqueta}<span class="sr">: no enviado</span></span>`;
-      const ok = filas.every((f) => f.revisado);
-      return `<span class="chip ${ok ? "is-ok" : "is-pend"}" title="${etiqueta}: ${ok ? "revisado" : "por calificar"}">${etiqueta}${filas.length > 1 ? " ×" + filas.length : ""}<span class="sr">: ${ok ? "revisado" : "por calificar"}</span></span>`;
-    }
-
-    function encabezadoTexto(tag, titulo, meta, revisado) {
-      return `
-        <div class="texto-head">
-          <span class="texto-tag">${tag}</span>
-          <p class="texto-titulo">${titulo}</p>
-          ${meta ? `<span class="texto-meta">${meta}</span>` : ""}
-          <span class="texto-estado ${revisado ? "ok" : ""}">${revisado ? "Revisado" : "Por calificar"}</span>
-        </div>`;
-    }
-
-    const ICONO_FALTA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
-
     function tarjetaEstudianteHTML(g) {
-      const textos = textosDe(g);
+      const textos = [];
+      if (g.m3d) textos.push(g.m3d);
+      if (g.m4c) textos.push(g.m4c);
+      textos.push(...g.notas);
       const pendientes = textos.filter((t) => !t.revisado).length;
-      const revisados = textos.filter((t) => t.revisado);
-      const puntos = revisados.reduce((acc, t) => acc + (Number(t.puntos) || 0), 0);
+      const puntos = textos.filter((t) => t.revisado).reduce((acc, t) => acc + (Number(t.puntos) || 0), 0);
+      const tieneAlguno = textos.length > 0;
+      const revisada = tieneAlguno && pendientes === 0;
+      const resumen = [
+        g.m3d ? "Método \u2713" : "Método \u2014",
+        g.m4c ? "Oración \u2713" : "Oración \u2014",
+        g.notas.length ? `Nota${g.notas.length > 1 ? "s" : ""} \u2713${g.notas.length > 1 ? " (" + g.notas.length + ")" : ""}` : "Nota \u2014",
+        pendientes ? `falta calificar ${pendientes}` : "todo calificado"
+      ].join(" \u00b7 ");
 
       let cuerpo = "";
       if (g.m3d) {
         cuerpo += `
-          <article class="texto-bloque bloque-m3d">
-            ${encabezadoTexto("M3-D", "Método", contarPalabras(g.m3d.texto) + " palabras", g.m3d.revisado)}
+          <div class="texto-bloque bloque-m3d">
+            <p class="texto-titulo">Método M3-D \u00b7 ${contarPalabras(g.m3d.texto)} palabras</p>
             <p class="nota-cuerpo">${esc(g.m3d.texto)}</p>
             ${controlesCalificacionHTML("textos_m3d", g.nombre, g.m3d.puntos, g.m3d.revisado, "el método M3-D de " + g.nombre)}
-          </article>`;
+          </div>`;
       } else {
-        cuerpo += `<p class="texto-falta">${ICONO_FALTA} Aún no envió su método (M3-D).</p>`;
+        cuerpo += `<p class="texto-falta">Aún no envió su método (M3-D).</p>`;
       }
       if (g.m4c) {
         cuerpo += `
-          <article class="texto-bloque bloque-m4c">
-            ${encabezadoTexto("M4-C", "Oración", "", g.m4c.revisado)}
+          <div class="texto-bloque bloque-m4c">
+            <p class="texto-titulo">Oración M4-C</p>
             <p class="nota-cuerpo">${esc(g.m4c.oracion)}</p>
             ${controlesCalificacionHTML("oraciones_m4c", g.nombre, g.m4c.puntos, g.m4c.revisado, "la oración M4-C de " + g.nombre)}
-          </article>`;
+          </div>`;
       } else {
-        cuerpo += `<p class="texto-falta">${ICONO_FALTA} Aún no envió su oración (M4-C).</p>`;
+        cuerpo += `<p class="texto-falta">Aún no envió su oración (M4-C).</p>`;
       }
       for (const nota of g.notas) {
         cuerpo += `
-          <article class="texto-bloque bloque-m5">
-            ${encabezadoTexto("M5", "Nota · " + esc(nota.titulo), esc(fechaVisible(nota.created_at)), nota.revisado)}
+          <div class="texto-bloque bloque-m5">
+            <p class="texto-titulo">Nota M5 \u00b7 ${esc(nota.titulo)}</p>
             <p class="nota-cuerpo">${esc(nota.cuerpo)}</p>
-            <p class="nota-meta"><b>Para:</b> ${esc(nota.destinatario)} · <b>Propósito:</b> ${esc(nota.proposito)}</p>
+            <p class="nota-meta">Para: ${esc(nota.destinatario)} \u00b7 Propósito: ${esc(nota.proposito)}</p>
             ${controlesCalificacionHTML("notas_m5", nota.id, nota.puntos, nota.revisado, "la nota M5 de " + g.nombre)}
-          </article>`;
+          </div>`;
       }
       if (!g.notas.length) {
-        cuerpo += `<p class="texto-falta">${ICONO_FALTA} Aún no envió su nota (M5).</p>`;
+        cuerpo += `<p class="texto-falta">Aún no envió su nota (M5).</p>`;
       }
 
-      const ptsTexto = revisados.length ? `${esc(puntos)} <small>pts</small>` : `<small>sin puntos</small>`;
       return `
-        <details class="alumno" data-nombre="${esc(g.nombre)}">
-          <summary>
-            <span class="avatar" aria-hidden="true">${esc(iniciales(g.nombre))}</span>
-            <span class="alumno-info">
-              <span class="alumno-nombre">${esc(g.nombre)}</span>
-              <span class="alumno-fecha">${g.ultima ? "Último envío: " + esc(fechaVisible(g.ultima)) : "Sin envíos"}${pendientes ? " · " + pendientes + " por calificar" : ""}</span>
-            </span>
-            <span class="chips">
-              ${chipHTML("Método", g.m3d ? [g.m3d] : [])}
-              ${chipHTML("Oración", g.m4c ? [g.m4c] : [])}
-              ${chipHTML("Nota", g.notas)}
-            </span>
-            <span class="alumno-lado">
-              <span class="pts">${ptsTexto}</span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </span>
+        <details class="card nota-detalle">
+          <summary class="nota-resumen">
+            <span class="nota-toggle" aria-hidden="true">\u25b8</span>
+            <div class="nota-resumen-texto">
+              <div class="nota-head">
+                <strong>${esc(g.nombre)}</strong>
+                <span class="nota-fecha">${esc(fechaVisible(g.ultima))}</span>
+                <span class="pill ${revisada ? "pill-revisada" : "pill-pendiente"}">${revisada ? "Revisada" : "Pendiente"}</span>
+                <span class="pill pill-puntos">\u2605 ${puntos === 0 && !textos.some((t) => t.revisado) ? "sin puntos" : esc(puntos) + " pts"}</span>
+              </div>
+              <p class="estudiante-resumen">${esc(resumen)}</p>
+            </div>
           </summary>
-          <div class="alumno-cuerpo">${cuerpo}</div>
+          ${cuerpo}
         </details>`;
     }
 
@@ -506,20 +300,15 @@
           const input = bloque.querySelector("[data-puntos]");
           const valor = Number(input.value);
           const msg = bloque.querySelector(".mensaje");
-          if (input.value.trim() === "" || !Number.isFinite(valor) || valor < 0 || !Number.isInteger(valor)) {
+          if (!Number.isFinite(valor) || valor < 0 || !Number.isInteger(valor)) {
             msg.textContent = "Pon un número entero de puntos (0 o más).";
             msg.classList.add("error");
-            input.setAttribute("aria-invalid", "true");
-            input.focus();
             return;
           }
-          input.removeAttribute("aria-invalid");
           boton.disabled = true;
-          boton.textContent = "Guardando…";
           const columna = tabla === "notas_m5" ? "id" : "player_name";
           const { error } = await cliente().from(tabla).update({ puntos: valor, revisado: true }).eq(columna, clave);
           boton.disabled = false;
-          boton.textContent = "Guardar puntos";
           if (error) {
             msg.textContent = "No se pudo guardar: " + error.message;
             msg.classList.add("error");
@@ -529,11 +318,6 @@
           msg.classList.remove("error");
           msg.classList.add("ok");
           cargarTodo();
-        });
-      });
-      cont.querySelectorAll("[data-puntos]").forEach((input) => {
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") input.closest(".acciones").querySelector("[data-guardar]").click();
         });
       });
       cont.querySelectorAll("[data-revisado]").forEach((boton) => {
@@ -564,66 +348,21 @@
       const grupos = agruparPorEstudiante(notas, textosM3d, oracionesM4c);
       const pendientes = [];
       const revisadas = [];
-      let nPend = 0, nRev = 0, totalPuntos = 0;
       for (const g of grupos) {
-        const textos = textosDe(g);
-        for (const t of textos) {
-          if (t.revisado) { nRev++; totalPuntos += Number(t.puntos) || 0; } else { nPend++; }
-        }
+        const textos = [];
+        if (g.m3d) textos.push(g.m3d);
+        if (g.m4c) textos.push(g.m4c);
+        textos.push(...g.notas);
         const todoRevisado = textos.length > 0 && textos.every((t) => t.revisado);
         (todoRevisado ? revisadas : pendientes).push(g);
       }
-      document.querySelector("#st-estudiantes").textContent = grupos.length;
-      document.querySelector("#st-pendientes").textContent = nPend;
-      document.querySelector("#st-revisados").textContent = nRev;
-      document.querySelector("#st-puntos").textContent = totalPuntos;
-      document.querySelector("#n-pend").textContent = pendientes.length;
-      document.querySelector("#n-rev").textContent = revisadas.length;
-
-      // Al recargar se conservan las tarjetas que estaban abiertas.
-      const abiertas = new Set([...document.querySelectorAll(".alumno[open]")].map((d) => d.dataset.nombre));
       const contPend = document.querySelector("#notas-pendientes");
       const contRev = document.querySelector("#notas-revisadas");
-      contPend.innerHTML = pendientes.length ? pendientes.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">No hay textos por calificar. Todo al día.</p>';
-      contRev.innerHTML = revisadas.length ? revisadas.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">Todavía no hay estudiantes con todo revisado.</p>';
-      document.querySelectorAll(".alumno").forEach((d) => { if (abiertas.has(d.dataset.nombre)) d.open = true; });
+      contPend.innerHTML = pendientes.length ? pendientes.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">No hay estudiantes aquí.</p>';
+      contRev.innerHTML = revisadas.length ? revisadas.map(tarjetaEstudianteHTML).join("") : '<p class="vacio">No hay estudiantes aquí.</p>';
       conectarCalificacion(contPend);
       conectarCalificacion(contRev);
-      filtrar();
     }
-
-    function filtrar() {
-      const q = normalizar(document.querySelector("#buscar").value);
-      const panel = document.querySelector('[role="tabpanel"]:not([hidden])');
-      let visibles = 0;
-      document.querySelectorAll(".alumno").forEach((d) => {
-        const ok = !q || normalizar(d.dataset.nombre).includes(q);
-        d.hidden = !ok;
-        if (ok && panel.contains(d)) visibles++;
-      });
-      const hayTarjetas = panel.querySelector(".alumno");
-      document.querySelector("#sin-resultados").hidden = !(q && hayTarjetas && visibles === 0);
-    }
-
-    function elegirPestana(boton) {
-      document.querySelectorAll('[role="tab"]').forEach((t) => {
-        const activa = t === boton;
-        t.setAttribute("aria-selected", activa ? "true" : "false");
-        t.tabIndex = activa ? 0 : -1;
-        document.getElementById(t.getAttribute("aria-controls")).hidden = !activa;
-      });
-      filtrar();
-    }
-    document.querySelectorAll('[role="tab"]').forEach((t, i, todas) => {
-      t.addEventListener("click", () => elegirPestana(t));
-      t.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const otra = todas[(i + (e.key === "ArrowRight" ? 1 : -1) + todas.length) % todas.length];
-        otra.focus();
-        elegirPestana(otra);
-      });
-    });
-    document.querySelector("#buscar").addEventListener("input", filtrar);
 
     function combinarTabla(puntajes, notas, textosM3d, oracionesM4c) {
       const mapa = new Map();
@@ -653,69 +392,29 @@
         cont.innerHTML = '<p class="vacio">Aún no hay puntajes.</p>';
         return;
       }
-      cont.innerHTML = `<div class="tabla-wrap" role="region" aria-label="Tabla de misiones" tabindex="0"><table>
-        <thead><tr><th scope="col">#</th><th scope="col">Estudiante</th><th scope="col" class="num">Misiones</th><th scope="col" class="num">Textos</th><th scope="col" class="num">Total</th></tr></thead>
-        <tbody>${filas.map((fila, i) => `<tr class="${i < 3 ? "top-" + (i + 1) : ""}">
-          <td><span class="rank">${i + 1}</span></td><td class="nombre">${esc(fila.nombre)}</td>
+      cont.innerHTML = `<table>
+        <thead><tr><th>#</th><th>Nombre</th><th class="num">Misiones</th><th class="num">Nota</th><th class="num">Total</th></tr></thead>
+        <tbody>${filas.map((fila, i) => `<tr>
+          <td>${i + 1}.º</td><td>${esc(fila.nombre)}</td>
           <td class="num">${fila.misiones}</td><td class="num">${fila.nota}</td>
-          <td class="num total">${fila.total}</td>
+          <td class="num"><strong>${fila.total}</strong></td>
         </tr>`).join("")}</tbody>
-      </table></div>`;
+      </table>`;
     }
 
-    function mostrarPanel() {
-      document.querySelector("#login").hidden = true;
-      document.querySelector("#contenido").hidden = false;
-      document.querySelector("#salir").hidden = false;
-      document.querySelector("#nav-tabla").hidden = false;
-      cargarTodo();
-    }
-    function mostrarLogin() {
-      document.querySelector("#contenido").hidden = true;
-      document.querySelector("#salir").hidden = true;
-      document.querySelector("#nav-tabla").hidden = true;
-      document.querySelector("#login").hidden = false;
-      document.querySelector("#notas-pendientes").innerHTML = "";
-      document.querySelector("#notas-revisadas").innerHTML = "";
-      document.querySelector("#tabla").innerHTML = "";
-      const clave = document.querySelector("#clave");
-      clave.value = "";
-      clave.focus();
-    }
-
-    document.querySelector("#login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.querySelector("#clave");
-      const error = document.querySelector("#login-error");
-      if (input.value === CLAVE_DOCENTE) {
-        error.hidden = true;
-        input.removeAttribute("aria-invalid");
-        try { sessionStorage.setItem(SESION_KEY, "1"); } catch (err) {}
-        mostrarPanel();
+    document.querySelector("#entrar").addEventListener("click", entrar);
+    document.querySelector("#clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+    function entrar() {
+      const valor = document.querySelector("#clave").value;
+      if (valor === CLAVE_DOCENTE) {
+        document.querySelector("#login").hidden = true;
+        document.querySelector("#contenido").hidden = false;
+        cargarTodo();
       } else {
-        error.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        input.select();
+        document.querySelector("#login-error").hidden = false;
       }
-    });
-    document.querySelector("#salir").addEventListener("click", () => {
-      try { sessionStorage.removeItem(SESION_KEY); } catch (err) {}
-      mostrarLogin();
-    });
+    }
     document.querySelector("#recargar").addEventListener("click", cargarTodo);
-
-    // La sesión dura mientras la pestaña siga abierta. Supabase se carga
-    // con defer, así que se espera a DOMContentLoaded antes de cargar.
-    function iniciar() {
-      let activa = false;
-      try { activa = sessionStorage.getItem(SESION_KEY) === "1"; } catch (err) {}
-      if (activa) mostrarPanel(); else document.querySelector("#clave").focus();
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", iniciar);
-    } else {
-      iniciar();
-    }
   </script>
 </body>
 </html>

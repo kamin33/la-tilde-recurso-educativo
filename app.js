@@ -4398,11 +4398,12 @@ function evaluarTextoManualM3(texto) {
 function renderizarTextoM3() {
   const texto = textoManualM3();
   const revision = evaluarTextoManualM3(texto);
-  // 15.5: las 4 cosas son solo recomendaciones (sin validación ni verde).
+  // 15.7: 3 recomendaciones (sin validación ni verde). "Tipo" y
+  // "clase" decían lo mismo con dos palabras distintas y confundían,
+  // así que quedaron fusionadas en un solo ítem.
   const recomendaciones = [
     "Usa conectores de secuencia (primero, luego, después, finalmente).",
-    "Explica el tipo de palabra: Según la posición de la sílaba tónica.",
-    "Menciona las cuatro clases de palabras.",
+    "Explica el tipo de palabra: según la posición de la sílaba tónica, es aguda, grave, esdrújula o sobreesdrújula.",
     "Explica la regla de terminación: Dile qué hacer si termina en N, S o vocal."
   ].map((etiqueta) => `<li>${etiqueta}</li>`).join("");
   stage.innerHTML = `<section class="mission-card sticker m3-card m3-writing-card">
@@ -4416,7 +4417,6 @@ function renderizarTextoM3() {
       <aside class="m3-writing-support" aria-label="Recomendaciones">
         <h2>Recomendaciones</h2>
         <ul class="m3-checklist" aria-label="Recomendaciones">${recomendaciones}</ul>
-        <p class="helper-note">Son solo recomendaciones: no se validan ni dan puntos. Lo único que se revisa es que tu texto tenga entre ${MIN_PALABRAS_MANUAL_M3} y ${MAX_PALABRAS_MANUAL_M3} palabras.</p>
       </aside>
     </div>
   </section>`;
@@ -4846,7 +4846,7 @@ function renderizarCorreccionTextoM4() {
       erroresPracticaTextoM4().length,
       `${contarErroresPracticaReparadosM4()} / ${erroresPracticaTextoM4().length} corregidas`
     )}
-    <p class="m4-intro">3 de las siguientes 4 oraciones contienen una palabra con error tilde, ¡encuéntralas!</p>
+    <p class="m4-intro">3 de las siguientes 4 oraciones contienen una palabra con error de tildación, ¡encuéntralas!</p>
     <p class="m4-progress">Corregidas: ${contarErroresPracticaReparadosM4()} de ${erroresPracticaTextoM4().length}</p>
     <div class="m4-news-layout">
       ${renderizarNoticiaM4()}
