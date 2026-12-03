@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.md",
+      "**/*.sql",
+      "arena-multijugador.muse-github-snapshot-sync.json",
+      "sonido_de_fondo.mp3",
+      "capibara-editor-mascota.webp",
+      "arena-banco-check.js",
+      "arena-test.js"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": true
+  }
+}
